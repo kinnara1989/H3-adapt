@@ -43,6 +43,14 @@ bash experiments/mxfp8_omni_quick.sh
 
 服务脚本通过 `FASTH3_TRANSFORMER_MXFP8=1` 开启 MXFP8，未设置或设置为 `0` 时保持 BF16。
 
+## 最新视频产物
+
+`videos/latest/` 只保留最新代表性结果：
+
+- `v1_t2va_f362_bf16_run3.mp4` / `v1_t2va_f362_mxfp8_run3.mp4`：V1 362 帧 BF16 与 MXFP8；
+- `omni_va_f124_bf16.mp4` / `omni_va_f124_mxfp8.mp4`：Omni 124 帧 BF16 与 MXFP8；
+- `MD5SUMS.txt`：文件校验值。
+
 ## 范围说明
 
 归档只包含源码、脚本、CSV、日志摘要和 Markdown 报告，不包含 32GB profiling trace、模型权重和 MP4 大文件。所有实验均只优化 DiT；VAE、音频和文本编码没有纳入 DiT 性能结论。

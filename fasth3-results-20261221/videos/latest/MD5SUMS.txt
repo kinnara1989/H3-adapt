@@ -1,0 +1,4 @@
+8fa98a918b60151265af8bf40dfa2b3c  H3-adapt/fasth3-results-20261221/videos/latest/omni_va_f124_bf16.mp4
+a846c0ba61dd9204920b2a901bc4e115  H3-adapt/fasth3-results-20261221/videos/latest/omni_va_f124_mxfp8.mp4
+86e79b00d4f025d16eb655a7a9a6ef1b  H3-adapt/fasth3-results-20261221/videos/latest/v1_t2va_f362_bf16_run3.mp4
+db81c4323559ec5024c9217ebe5712eb  H3-adapt/fasth3-results-20261221/videos/latest/v1_t2va_f362_mxfp8_run3.mp4
