@@ -1,0 +1,2 @@
+40efaefd83a1203cf94b19819b5209c8613d68a299b19aedd7876557ca2a8324  0001_vllm_omni_worktree.patch
+f76938a34e03412e757dd9fcc5716bf5cdfc68f61953fdd9016d2e24ac149d7e  0002_tile_permute_newfile.patch
