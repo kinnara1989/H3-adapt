@@ -47,6 +47,7 @@ bash experiments/mxfp8_omni_quick.sh
 
 `videos/latest/` 只保留最新代表性结果：
 
+- `v1_t2va_f362_mxfp8_fastest_25.074s.mp4` 对应最新 4 卡最快结果：E2E 25.074 s、DiT 22.291 s、1344×768 / 362 帧 / 24 fps + AAC 32 kHz stereo，开启 MXFP8、preencode MP4、prompt cache、head-chunk overlap、shared activation quant、fused gate untile 和 VAE stack tiling；音频 PCM 与上一版逐样本一致，视频相对上一版 SSIM 0.9854（VAE tile 合批带来的数值舍入差异）；
 - `v1_t2va_f362_bf16_run3.mp4` / `v1_t2va_f362_mxfp8_run3.mp4`：V1 362 帧 BF16 与 MXFP8；
 - `omni_va_f124_bf16.mp4` / `omni_va_f124_mxfp8.mp4`：Omni 124 帧 BF16 与 MXFP8；
 - `MD5SUMS.txt`：文件校验值。
