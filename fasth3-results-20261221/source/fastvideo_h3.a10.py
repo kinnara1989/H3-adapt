@@ -32,11 +32,16 @@ from vllm_omni.diffusion.attention.ops.video_tiles import (
 logger = init_logger(__name__)
 
 
+def _h3_tile_order() -> str:
+    return os.environ.get("FASTH3_TILE_ORDER", "thw").strip().lower()
+
+
 @functools.lru_cache(maxsize=32)
 def _get_h3_tile_metadata(
     prefix_segments: tuple[int, ...],
     video_shape: tuple[int, int, int],
     device: torch.device,
+    tile_order: str = "thw",
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, int, int]:
     """Official FastVideo H3 geometry: pure prefix chunks + 3-D video tiles."""
     block_size = (4, 4, 4)
@@ -49,8 +54,31 @@ def _get_h3_tile_metadata(
         if remainder:
             prefix_sizes.append(remainder)
 
-    video_indices = get_tile_partition_indices(video_shape, block_size, device) + prefix_len
-    video_sizes = construct_variable_block_sizes(video_shape, block_size, device)
+    if tile_order in ("twh", "t,w,h"):
+        t_size, h_size, w_size = video_shape
+        tile_t, tile_h, tile_w = block_size
+        nt = math.ceil(t_size / tile_t)
+        nh = math.ceil(h_size / tile_h)
+        nw = math.ceil(w_size / tile_w)
+        indices = torch.arange(t_size * h_size * w_size, device=device, dtype=torch.long).reshape(
+            t_size, h_size, w_size
+        )
+        all_sizes = construct_variable_block_sizes(video_shape, block_size, device).view(nt, nh, nw)
+        tiles = []
+        sizes_list = []
+        for tt in range(nt):
+            t0, t1 = tt * tile_t, min((tt + 1) * tile_t, t_size)
+            for ww in range(nw):
+                w0, w1 = ww * tile_w, min((ww + 1) * tile_w, w_size)
+                for hh in range(nh):
+                    h0, h1 = hh * tile_h, min((hh + 1) * tile_h, h_size)
+                    tiles.append(indices[t0:t1, h0:h1, w0:w1].flatten())
+                    sizes_list.append(all_sizes[tt, hh, ww])
+        video_indices = torch.cat(tiles, dim=0) + prefix_len
+        video_sizes = torch.stack(sizes_list).to(torch.int32)
+    else:
+        video_indices = get_tile_partition_indices(video_shape, block_size, device) + prefix_len
+        video_sizes = construct_variable_block_sizes(video_shape, block_size, device)
     partition = torch.cat([torch.arange(prefix_len, device=device, dtype=torch.long), video_indices])
     sizes = torch.cat([torch.tensor(prefix_sizes, device=device, dtype=torch.int32), video_sizes.to(torch.int32)])
     non_pad = get_non_pad_index(sizes, block_elements)
@@ -62,6 +90,35 @@ def _get_h3_tile_metadata(
             f"sizes_sum={int(sizes.sum())}, total={total}"
         )
     return partition, sizes, non_pad, untile, len(prefix_sizes), int(video_sizes.numel())
+
+
+@functools.lru_cache(maxsize=32)
+def _get_h3_tile128_npu_indices(
+    prefix_segments: tuple[int, ...],
+    regions: tuple[tuple[int, tuple[int, int, int]], ...],
+    device: torch.device,
+):
+    """Cache static tile128 NPU gather/pad/block metadata per layout."""
+    partition, sizes, non_pad, untile, prefix_blocks, spans = _get_h3_multiregion_tile_metadata(
+        prefix_segments, regions, device
+    )
+    logical_blocks = int(sizes.numel())
+    pair_pad = logical_blocks % 2
+    kernel_blocks = logical_blocks + pair_pad
+    total_tiled = kernel_blocks * 128
+    full_index = torch.zeros(total_tiled, device=device, dtype=torch.int64)
+    full_index[non_pad] = partition
+    pad_mask = torch.ones(total_tiled, device=device, dtype=torch.bool)
+    pad_mask[non_pad] = False
+    has_pad = total_tiled != int(non_pad.numel())
+    block_sizes = torch.zeros(kernel_blocks, device=device, dtype=torch.int32)
+    block_sizes[:logical_blocks] = sizes.to(torch.int32)
+    sizes_f = sizes.to(torch.float32).view(1, 1, -1, 1).clamp_min(1)
+    return (
+        partition, sizes, non_pad, untile, prefix_blocks, spans,
+        full_index, pad_mask, has_pad, block_sizes, sizes_f,
+        logical_blocks, pair_pad, kernel_blocks, total_tiled,
+    )
 
 
 def _get_h3_layout(
@@ -81,6 +138,49 @@ def _get_h3_layout(
     return tuple(int(x) for x in prefix if int(x) > 0), target.latent_grid, target.start
 
 
+@functools.lru_cache(maxsize=128)
+def _h3_p2_factor_shapes(block_size: int) -> tuple[tuple[int, int, int], ...]:
+    out = []
+    for a in range(1, block_size + 1):
+        if block_size % a:
+            continue
+        for b in range(1, block_size + 1):
+            if block_size % (a * b):
+                continue
+            c = block_size // (a * b)
+            out.append((a, b, c))
+    return tuple(out)
+
+
+def _h3_p2_best_tile_shape(shape: tuple[int, int, int], block_size: int) -> tuple[tuple[int, int, int], bool]:
+    t, h, w = (int(shape[0]), int(shape[1]), int(shape[2]))
+    rem_tile = _h3_p2_residual_shape(h, w, block_size)
+    rem_blocks_per_t = math.ceil(h / rem_tile[1]) * math.ceil(w / rem_tile[2])
+    best = None
+    for shape_try in _h3_p2_factor_shapes(block_size):
+        a, b, c = shape_try
+        spatial = math.ceil(h / b) * math.ceil(w / c)
+        rem = t % a
+        nb = (t // a) * spatial + (rem * rem_blocks_per_t if rem else 0)
+        key = (nb, -a, -b)
+        if best is None or key < best[0]:
+            best = (key, shape_try)
+    assert best is not None
+    return best[1], True
+
+
+def _h3_p2_residual_shape(h: int, w: int, block_size: int) -> tuple[int, int, int]:
+    best = None
+    for a, b, c in _h3_p2_factor_shapes(block_size):
+        if a != 1:
+            continue
+        nb = math.ceil(h / b) * math.ceil(w / c)
+        if best is None or nb < best[0]:
+            best = (nb, (a, b, c))
+    assert best is not None
+    return best[1]
+
+
 @functools.lru_cache(maxsize=32)
 def _get_h3_multiregion_tile_metadata(
     prefix_segments: tuple[int, ...],
@@ -92,7 +192,19 @@ def _get_h3_multiregion_tile_metadata(
     Reference images stay dense. Video spans come from packed Ref2VA metadata,
     so audio/video references may be interleaved in their original input order.
     """
-    tile_shape, block_size = (4, 4, 8), 128
+    shape_env = os.environ.get("FASTH3_P2_TILE_SHAPE", "4,4,8")
+    if shape_env in ("4,4,8", ""):
+        tile_shape = (4, 4, 8)
+    elif shape_env == "auto":
+        tile_shape = None
+    else:
+        try:
+            tile_shape = tuple(int(v) for v in shape_env.split(","))
+        except ValueError as exc:
+            raise ValueError(f"invalid FASTH3_P2_TILE_SHAPE {shape_env!r}") from exc
+        if len(tile_shape) != 3 or math.prod(tile_shape) != 128 or any(v <= 0 for v in tile_shape):
+            raise ValueError(f"FASTH3_P2_TILE_SHAPE must be three positive ints with product 128, got {shape_env!r}")
+    block_size = 128
     if not regions or regions[-1][0] != sum(prefix_segments):
         raise ValueError("P2 video regions must end with the target at the prefix boundary")
     intervals = [(start, start + math.prod(shape)) for start, shape in regions]
@@ -121,8 +233,42 @@ def _get_h3_multiregion_tile_metadata(
     block_cursor = len(dense_sizes)
     spans = []
     for start, shape in regions:
-        partitions.append(get_tile_partition_indices(shape, tile_shape, device) + start)
-        sizes = construct_variable_block_sizes(shape, tile_shape, device).to(torch.int32)
+        if shape_env == "auto":
+            base_shape, use_hybrid = _h3_p2_best_tile_shape(shape, block_size)
+        else:
+            base_shape = tile_shape
+            use_hybrid = True
+        t_total, h, w = (int(shape[0]), int(shape[1]), int(shape[2]))
+        base_t = int(base_shape[0])
+        if use_hybrid and t_total % base_t and block_size == 128:
+            full_t = (t_total // base_t) * base_t
+            rem_t = t_total - full_t
+            if full_t > 0:
+                parts_idx = [get_tile_partition_indices((full_t, h, w), base_shape, device) + start]
+                size_parts_region = [
+                    construct_variable_block_sizes((full_t, h, w), base_shape, device).to(torch.int32)
+                ]
+            else:
+                parts_idx = []
+                size_parts_region = []
+            # Residual temporal slab: keep one temporal coordinate per block so
+            # edge padding does not multiply across spatial tiles.
+            rem_shape = _h3_p2_residual_shape(h, w, block_size)
+            if rem_t > 0:
+                rem_offset = start + full_t * h * w
+                parts_idx.append(get_tile_partition_indices((rem_t, h, w), rem_shape, device) + rem_offset)
+                size_parts_region.append(
+                    construct_variable_block_sizes((rem_t, h, w), rem_shape, device).to(torch.int32)
+                )
+            parts_idx = torch.cat(parts_idx)
+            region_sizes = torch.cat(size_parts_region)
+            partitions.append(parts_idx)
+            size_parts.append(region_sizes)
+            spans.append((block_cursor, block_cursor + int(region_sizes.numel())))
+            block_cursor += int(region_sizes.numel())
+            continue
+        partitions.append(get_tile_partition_indices(shape, base_shape, device) + start)
+        sizes = construct_variable_block_sizes(shape, base_shape, device).to(torch.int32)
         size_parts.append(sizes)
         spans.append((block_cursor, block_cursor + sizes.numel()))
         block_cursor += sizes.numel()
@@ -161,10 +307,11 @@ def _get_h3_npu_tile64_indices(
     prefix_segments: tuple[int, ...],
     video_shape: tuple[int, int, int],
     device: torch.device,
+    tile_order: str = "thw",
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     """Cache static NPU tile64 gather/pad metadata (shape depends only on layout)."""
     partition, sizes, non_pad, _untile, _prefix_blocks, _video_blocks = _get_h3_tile_metadata(
-        prefix_segments, video_shape, device
+        prefix_segments, video_shape, device, tile_order
     )
     logical_blocks = int(sizes.numel())
     pair_pad = logical_blocks % 2
@@ -232,7 +379,7 @@ class MiniMaxH3VSAImpl(FastVideoVSAImpl):
             video_blocks = sum(end - start for start, end in spans)
         elif block_size == 64:
             partition, sizes, non_pad, untile, prefix_blocks, video_blocks = _get_h3_tile_metadata(
-                prefix_segments, video_shape, query.device
+                prefix_segments, video_shape, query.device, _h3_tile_order()
             )
             spans = ((prefix_blocks, prefix_blocks + video_blocks),)
         else:
@@ -333,61 +480,96 @@ class MiniMaxH3VSAImpl(FastVideoVSAImpl):
             if gate.shape[0] != query.shape[0] or gate.shape[2:] != query.shape[2:] or gate.shape[1] < query.shape[1]:
                 raise ValueError(f"gate_compress shape {gate.shape} cannot cover query shape {query.shape}")
             gate = gate[:, : query.shape[1]]
+        defer_gate = bool(attn_metadata.extra.get("_vsa_defer_gate"))
 
         block_size = attn_metadata.extra.get("vsa_h3_tile_size", 64)
         sparsity = attn_metadata.extra.get("vsa_h3_sparsity")
+        batch, _, heads, head_dim = query.shape
         if block_size == 128:
             if attn_metadata.extra.get("vsa_h3_ref_policy") != "p2_multi_region":
                 raise ValueError("FastH3 Omni tile 128 requires p2_multi_region routing")
             regions = tuple((span.start, span.latent_grid) for span in attn_metadata.video_layout.video_spans)
-            partition, sizes, non_pad, untile, prefix_blocks, spans = _get_h3_multiregion_tile_metadata(
-                prefix_segments, regions, query.device
-            )
+            (
+                partition, sizes, non_pad, untile, prefix_blocks, spans,
+                full_index, pad_mask, has_pad, block_sizes, sizes_f,
+                logical_blocks, pair_pad, kernel_blocks, total_tiled,
+            ) = _get_h3_tile128_npu_indices(prefix_segments, regions, query.device)
             video_blocks = sum(end - start for start, end in spans)
+            pad_idx = None
         elif block_size == 64:
             partition, sizes, non_pad, untile, prefix_blocks, video_blocks = _get_h3_tile_metadata(
-                prefix_segments, video_shape, query.device
+                prefix_segments, video_shape, query.device, _h3_tile_order()
             )
             spans = ((prefix_blocks, prefix_blocks + video_blocks),)
-        else:
-            raise ValueError(f"unsupported VSA-H3 tile size: {block_size}")
-
-        logical_blocks = int(sizes.numel())
-        pair_pad = logical_blocks % 2
-        kernel_blocks = logical_blocks + pair_pad
-        total_tiled = kernel_blocks * block_size
-        batch, _, heads, head_dim = query.shape
-
-        block_sizes = None
-        if block_size == 64:
+            logical_blocks = int(sizes.numel())
+            pair_pad = logical_blocks % 2
+            kernel_blocks = logical_blocks + pair_pad
+            total_tiled = kernel_blocks * block_size
+            block_sizes = None
             full_index, pad_idx, sizes_f, block_sizes = _get_h3_npu_tile64_indices(
-                prefix_segments, video_shape, query.device
+                prefix_segments, video_shape, query.device, _h3_tile_order()
             )
             has_pad = pad_idx.numel() > 0
         else:
-            full_index = torch.zeros(total_tiled, device=query.device, dtype=torch.int64)
-            full_index[non_pad] = partition
-            pad_mask = torch.ones(total_tiled, device=query.device, dtype=torch.bool)
-            pad_mask[non_pad] = False
-            has_pad = total_tiled != int(non_pad.numel())
-            pad_idx = None
-
-            # Tile128 Ref2VA uses the same variable-size block metadata. Keep
-            # it available for the generalized fused transpose/pool kernel.
-            block_sizes = torch.zeros(kernel_blocks, device=query.device, dtype=torch.int32)
-            block_sizes[:logical_blocks] = sizes.to(torch.int32)
-            sizes_f = sizes.to(torch.float32).view(1, 1, -1, 1).clamp_min(1)
+            raise ValueError(f"unsupported VSA-H3 tile size: {block_size}")
 
         fused_layout = block_size in (64, 128) and os.environ.get("FASTH3_FUSED_LAYOUT", "1") == "1"
         q_sum = k_sum = v_sum = None
         if fused_layout:
             from vllm_omni.diffusion.attention.ops.h3_fused_layout import transpose_pad_pool
-            if (block_size == 128 and query.dtype == torch.bfloat16
-                    and os.environ.get('FASTH3_POOL3', '0') == '1'):
+            if (os.environ.get('FASTH3_FUSED_LAYOUT_V5', '0') == '1'
+                    and block_size == 128 and query.dtype == torch.bfloat16 and query.shape[0] == 1
+                    and query.is_contiguous()):
+                from vllm_omni.diffusion.attention.ops.h3_fused_layout import gather_transpose_pad_pool_v5
+                q_bnhd, q_sum = gather_transpose_pad_pool_v5(
+                    query, full_index, block_sizes, logical_blocks, block_size, rows=32, head_tile=4
+                )
+                k_bnhd, k_sum = gather_transpose_pad_pool_v5(
+                    key, full_index, block_sizes, logical_blocks, block_size, rows=32, head_tile=4
+                )
+                v_bnhd, v_sum = gather_transpose_pad_pool_v5(
+                    value, full_index, block_sizes, logical_blocks, block_size, rows=32, head_tile=4
+                )
+            elif (block_size in (64, 128) and query.dtype == torch.bfloat16
+                    and os.environ.get('FASTH3_GATHER3', '0') == '1'
+                    and query.stride(-1) == 1 and query.stride(2) == 128
+                    and key.stride(-1) == 1 and key.stride(2) == 128
+                    and value.stride(-1) == 1 and value.stride(2) == 128
+                    and query.shape == key.shape == value.shape
+                    and query.stride(0) == key.stride(0) == value.stride(0)
+                    and query.stride(1) == key.stride(1) == value.stride(1)):
+                from vllm_omni.diffusion.attention.ops.h3_fused_layout import gather_transpose_pad_pool3
+                q_bnhd, k_bnhd, v_bnhd, q_sum, k_sum, v_sum = gather_transpose_pad_pool3(
+                    query, key, value, full_index, block_sizes, logical_blocks, block_size
+                )
+            elif (block_size in (64, 128) and query.dtype == torch.bfloat16
+                    and os.environ.get('FASTH3_POOL3', '1') == '1'):
                 from vllm_omni.diffusion.attention.ops.h3_fused_layout import transpose_pad_pool3
                 q_bnhd, k_bnhd, v_bnhd, q_sum, k_sum, v_sum = transpose_pad_pool3(
                     query.index_select(1, full_index), key.index_select(1, full_index),
                     value.index_select(1, full_index), block_sizes, logical_blocks, block_size
+                )
+            elif os.environ.get("FASTH3_GATHER_LAYOUT", "0") == "2":
+                from vllm_omni.diffusion.attention.ops.h3_fused_layout import gather_transpose_pad_pool_block
+                q_bnhd, q_sum = gather_transpose_pad_pool_block(
+                    query, full_index, block_sizes, logical_blocks, block_size, True
+                )
+                k_bnhd, k_sum = gather_transpose_pad_pool_block(
+                    key, full_index, block_sizes, logical_blocks, block_size, True
+                )
+                v_bnhd, v_sum = gather_transpose_pad_pool_block(
+                    value, full_index, block_sizes, logical_blocks, block_size, True
+                )
+            elif os.environ.get("FASTH3_GATHER_LAYOUT", "0") == "1":
+                from vllm_omni.diffusion.attention.ops.h3_fused_layout import gather_transpose_pad_pool
+                q_bnhd, q_sum = gather_transpose_pad_pool(
+                    query, full_index, block_sizes, logical_blocks, block_size, True
+                )
+                k_bnhd, k_sum = gather_transpose_pad_pool(
+                    key, full_index, block_sizes, logical_blocks, block_size, True
+                )
+                v_bnhd, v_sum = gather_transpose_pad_pool(
+                    value, full_index, block_sizes, logical_blocks, block_size, True
                 )
             else:
                 q_bnhd, q_sum = transpose_pad_pool(
@@ -487,8 +669,18 @@ class MiniMaxH3VSAImpl(FastVideoVSAImpl):
         pair_enabled = os.environ.get("FASTH3_BSA_PAIR", "1") == "1" and (
             block_size == 64 or (block_size == 128 and os.environ.get("FASTH3_BSA_PAIR_128", "0") == "1")
         )
+        fuse_pair_gate = (
+            os.environ.get("FASTH3_FUSED_PAIR_GATE_UNTILE", "0") == "1"
+            and pair_enabled
+            and gate is not None
+            and fused_layout
+            and block_size in (64, 128)
+            and query.dtype == torch.bfloat16
+            and gate.dtype == torch.bfloat16
+        )
+        pair_parts = None
         if (os.environ.get('FASTH3_QTRIM') == '1' and block_size == 128 and not pair_enabled
-                and query.dtype == torch.bfloat16 and (batch, heads, head_dim) == (1, 14, 128)
+                and query.dtype == torch.bfloat16 and batch == 1 and 0 < heads <= 15 and head_dim == 128
                 and math.isclose(self.softmax_scale, 128**-0.5, rel_tol=1e-14) and _bsa_inner_precise() == 4
                 and kernel_blocks <= 2048 and all(t.is_contiguous() for t in (q_bnhd,k_bnhd,v_bnhd))):
             from vllm_omni.diffusion.attention.ops.h3_qtrim import qtrim
@@ -505,9 +697,15 @@ class MiniMaxH3VSAImpl(FastVideoVSAImpl):
         elif pair_enabled:
             from vllm_omni.diffusion.attention.ops.bsa_pair import paired_block_sparse_attention
 
-            out_bnhd = paired_block_sparse_attention(
-                q_bnhd, k_bnhd, v_bnhd, block_sparse_mask, block_size, self.softmax_scale
-            )
+            if fuse_pair_gate:
+                pair_parts = paired_block_sparse_attention(
+                    q_bnhd, k_bnhd, v_bnhd, block_sparse_mask, block_size, self.softmax_scale, return_parts=True
+                )
+                out_bnhd = None
+            else:
+                out_bnhd = paired_block_sparse_attention(
+                    q_bnhd, k_bnhd, v_bnhd, block_sparse_mask, block_size, self.softmax_scale
+                )
         else:
             out_bnhd, _ = torch.ops.mindiesd.block_sparse_attention(
                 query=q_bnhd,
@@ -522,24 +720,53 @@ class MiniMaxH3VSAImpl(FastVideoVSAImpl):
                 inner_precise=_bsa_inner_precise(),
             )
 
-        if gate is not None:
+        if defer_gate and gate is None:
+            if fused_layout:
+                v_pool = v_sum / sizes_f
+            else:
+                v_pool = (
+                    v_bnhd[:, :, : logical_blocks * block_size]
+                    .view(batch, heads, logical_blocks, block_size, head_dim)
+                    .to(torch.float32)
+                    .sum(dim=3)
+                    / sizes_f
+                )
+            compressed = torch.matmul(torch.softmax(scores, dim=-1), v_pool)
+            self._h3_deferred_compressed = compressed.to(torch.bfloat16).contiguous()
+            self._h3_deferred_untile = untile
+            self._h3_deferred_block_size = int(block_size)
+        elif gate is not None:
             _gate_done_ev = attn_metadata.extra.get("_gate_compress_done_event") if attn_metadata is not None else None
             if _gate_done_ev is not None and hasattr(torch, "npu"):
                 torch.npu.current_stream().wait_event(_gate_done_ev)
-            if (fused_layout and block_size == 128 and gate.dtype == out_bnhd.dtype == torch.bfloat16
+            if fuse_pair_gate and pair_parts is not None:
+                from vllm_omni.diffusion.attention.ops.h3_fused_layout import pair_combine_gate_untile
+                o_s, lse_s, o_e, lse_e, empty = pair_parts
+                compressed = torch.matmul(torch.softmax(scores, dim=-1), v_sum / sizes_f)
+                return pair_combine_gate_untile(
+                    o_s, o_e, lse_s, lse_e, empty, gate, compressed, untile, block_size
+                )
+            if (fused_layout and block_size in (64, 128) and gate.dtype == out_bnhd.dtype == torch.bfloat16
                     and os.environ.get("FASTH3_FUSED_GATE_UNTILE", "0") == "1"):
                 from vllm_omni.diffusion.attention.ops.h3_fused_layout import gate_untile
                 compressed = torch.matmul(torch.softmax(scores, dim=-1), v_sum / sizes_f)
                 return gate_untile(out_bnhd, gate, compressed, untile, block_size)
             if fused_layout:
-                gate_bnhd, _ = transpose_pad_pool(
-                    gate.index_select(1, full_index),
-                    block_sizes,
-                    logical_blocks,
-                    block_size,
-                    False,
-                    out_blocks=logical_blocks,
-                )
+                if os.environ.get("FASTH3_GATHER_LAYOUT", "0") == "1":
+                    from vllm_omni.diffusion.attention.ops.h3_fused_layout import gather_transpose_pad_pool
+                    gate_bnhd, _ = gather_transpose_pad_pool(
+                        gate, full_index, block_sizes, logical_blocks, block_size, False,
+                        out_blocks=logical_blocks,
+                    )
+                else:
+                    gate_bnhd, _ = transpose_pad_pool(
+                        gate.index_select(1, full_index),
+                        block_sizes,
+                        logical_blocks,
+                        block_size,
+                        False,
+                        out_blocks=logical_blocks,
+                    )
                 v_pool = v_sum / sizes_f
             else:
                 gate_tiled = gate.index_select(1, full_index)
@@ -569,6 +796,11 @@ class MiniMaxH3VSAImpl(FastVideoVSAImpl):
                     batch, heads, logical_blocks, block_size, head_dim
                 )
                 out_bnhd = out_head.view(batch, heads, logical_blocks * block_size, head_dim)
+
+        if defer_gate and gate is None and os.environ.get("FASTH3_UNTILE_FUSED", "1") == "1":
+            from vllm_omni.diffusion.attention.ops.h3_fused_layout import untile_only
+
+            return untile_only(out_bnhd, untile, block_size)
 
         out_bnhd = out_bnhd[:, :, : logical_blocks * block_size]
         out_bshd = out_bnhd.permute(0, 2, 1, 3).contiguous()

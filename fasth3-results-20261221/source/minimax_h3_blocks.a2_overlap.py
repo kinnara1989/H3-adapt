@@ -6,11 +6,14 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from contextlib import nullcontext
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+import os
 from typing import TYPE_CHECKING, Any
 
 import torch
+import torch.distributed as dist
 import torch.nn as nn
+from vllm.logger import init_logger
 from vllm.model_executor.layers.linear import (
     ColumnParallelLinear,
     MergedColumnParallelLinear,
@@ -49,6 +52,7 @@ if TYPE_CHECKING:
 
 _BF16_DTYPE = torch.bfloat16
 _FP32_DTYPE = torch.float32
+logger = init_logger(__name__)
 
 # Optional NPU overlap: run the VSA compression-gate projection on a dedicated
 # stream while the main stream performs the Q/K/V Ulysses all-to-all. The
@@ -57,6 +61,18 @@ _FP32_DTYPE = torch.float32
 # and a done event is waited on the main stream before the gate all-to-all.
 _GATE_OVERLAP_STREAMS: dict[str, Any] = {}
 _GATE_OVERLAP_DISABLED = False
+_V2_PROF_COUNT = 0
+
+
+def _maybe_prefetch_qkv(attention, tensor, kind: str) -> None:
+    if os.environ.get("FASTH3_HEAD_CHUNK_VQ_PREFETCH", "0") != "1":
+        return
+    try:
+        from vllm_omni.diffusion.attention.h3_head_chunk_overlap import begin_qkv_prefetch
+
+        begin_qkv_prefetch(attention, tensor, kind)
+    except Exception:
+        pass
 
 
 def _gate_overlap_enabled() -> bool:
@@ -78,6 +94,87 @@ def _get_gate_overlap_stream(device: torch.device) -> Any:
         stream = torch.npu.Stream(device=device)
         _GATE_OVERLAP_STREAMS[key] = stream
     return stream
+
+
+_MSPLIT_STREAMS: dict[str, Any] = {}
+_MSPLIT_CTX: dict[str, Any] = {}
+
+
+def set_msplit_context(active: bool, blocks=None) -> None:
+    _MSPLIT_CTX.clear()
+    _MSPLIT_CTX["active"] = bool(active)
+    if active:
+        _MSPLIT_CTX["blocks"] = list(blocks) if blocks is not None else None
+        _MSPLIT_CTX["pending_norm"] = None
+        _MSPLIT_CTX["pending_norm_event"] = None
+        _MSPLIT_CTX["keepalive"] = []
+        _MSPLIT_CTX["debug_left"] = 50
+
+
+def _get_msplit_stream(device: torch.device) -> Any:
+    key = str(device)
+    stream = _MSPLIT_STREAMS.get(key)
+    if stream is None:
+        stream = torch.npu.Stream(device=device)
+        _MSPLIT_STREAMS[key] = stream
+    return stream
+
+
+def _msplit_launch_rows(kernel, start: int, count: int, device_type: str, *args, **kwargs) -> None:
+    off = 0
+    while off < count:
+        chunk = min(65535, count - off)
+        kernel[(chunk,)](*args, int(start + off), **kwargs)
+        off += chunk
+
+
+def _msplit_gate_rms_norm_rows(
+    res_out, mod_out, residual, gate, branch, weight, shift, scale, indices, eps,
+    start: int, count: int,
+) -> None:
+    from vllm_omni.diffusion.layers import indexed_modulation as im
+    from vllm.triton_utils import triton
+
+    hidden_size = residual.shape[1]
+    _msplit_launch_rows(
+        im._indexed_gate_rms_norm_scale_shift_kernel,
+        start, count, residual.device.type,
+        res_out, mod_out, residual, gate, branch, weight, shift, scale, indices,
+        hidden_size, eps,
+        residual.stride(0), gate.stride(0), branch.stride(0),
+        shift.stride(0), scale.stride(0), indices.stride(0),
+        block_n=triton.next_power_of_2(hidden_size), num_warps=8,
+    )
+
+
+def _msplit_indexed_gate_rows(output, x, gate, other, indices, start: int, count: int) -> None:
+    from vllm_omni.diffusion.layers import indexed_modulation as im
+    from vllm.triton_utils import triton
+
+    hidden_size = output.shape[1]
+    _msplit_launch_rows(
+        im._indexed_gate_kernel,
+        start, count, output.device.type,
+        output, x, gate, other, indices,
+        hidden_size,
+        output.stride(0), x.stride(0), gate.stride(0), other.stride(0), indices.stride(0),
+        block_n=triton.next_power_of_2(hidden_size), num_warps=8,
+    )
+
+
+def _msplit_rms_norm_rows(output, x, weight, shift, scale, indices, eps, start: int, count: int) -> None:
+    from vllm_omni.diffusion.layers import indexed_modulation as im
+    from vllm.triton_utils import triton
+
+    hidden_size = x.shape[1]
+    _msplit_launch_rows(
+        im._rms_norm_indexed_scale_shift_kernel,
+        start, count, x.device.type,
+        output, x, weight, shift, scale, indices,
+        hidden_size, eps,
+        x.stride(0), shift.stride(0), scale.stride(0), indices.stride(0),
+        block_n=triton.next_power_of_2(hidden_size), num_warps=8,
+    )
 
 
 
@@ -224,6 +321,16 @@ def _norm(size: int, *, eps: float, dtype: torch.dtype = _BF16_DTYPE) -> RMSNorm
     return RMSNorm(size, eps=eps, dtype=dtype)
 
 
+class _SplitWeightProxy:
+    """Minimal layer proxy carrying one pre-split MXFP8 weight shard."""
+
+    __slots__ = ("weight", "weight_scale")
+
+    def __init__(self, weight: torch.Tensor, weight_scale: torch.Tensor | None) -> None:
+        self.weight = weight
+        self.weight_scale = weight_scale
+
+
 class MiniMaxH3Attention(nn.Module):
     # Full sparse checkpoints pin a ratio; legacy adapters use backend top-k.
     vsa_sparsity: float | None = None
@@ -368,12 +475,10 @@ class MiniMaxH3Attention(nn.Module):
         return torch.cat((x_rot, x_pass), dim=-1)
 
     @torch.compiler.disable
-    def _run_packed_attention(
+    def _build_packed_attention_metadata(
         self,
-        q: torch.Tensor,
-        k: torch.Tensor,
-        v: torch.Tensor,
         *,
+        device: torch.device,
         cu_seqlens: torch.Tensor,
         max_seqlen: int,
         packed_total: int,
@@ -382,18 +487,13 @@ class MiniMaxH3Attention(nn.Module):
         vsa_prefix_segments: tuple[int, ...] = (),
         gate_compress: torch.Tensor | None = None,
         gate_ready_event: Any = None,
+        gate_done_event: Any = None,
+        gate_is_batched: bool = False,
         reference_kv_state: MiniMaxH3ReferenceKVTier2State | None = None,
         reference_kv_layer_index: int | None = None,
         reference_kv_compact: bool = False,
         vdn_window: VDNLayout | None = None,
-    ) -> torch.Tensor:
-        """Run packed attention as a small eager island.
-
-        On a compact reuse step Q contains target rows only. Tier2 captures
-        reference K/V after Ulysses has exchanged sequence rows for head shards,
-        then prepends the balanced cached head shard as a K/V-only prefix. This
-        avoids both rebuilding reference QKV and redistributing cached K/V.
-        """
+    ) -> AttentionMetadata:
         if not 0 < max_seqlen <= packed_total:
             raise ValueError(
                 f"max_seqlen must be within the packed sequence, got {max_seqlen} for length {packed_total}"
@@ -450,7 +550,7 @@ class MiniMaxH3Attention(nn.Module):
             # kernel runs, so a global key mask cannot pass its query-length
             # check. Ring consumes valid_kv_length directly.
             if used_kv < kv_total and not no_mask and not use_ring:
-                attn_mask = torch.arange(kv_total, device=q.device)[None] < used_kv
+                attn_mask = torch.arange(kv_total, device=device)[None] < used_kv
 
         extra: dict[str, Any] = {
             "cu_seqlens_q": cu_seqlens,
@@ -466,9 +566,11 @@ class MiniMaxH3Attention(nn.Module):
             "vsa_h3_ref_keep_rate": self.vsa_ref_keep_rate,
         }
         if gate_compress is not None:
-            extra["gate_compress"] = gate_compress.unsqueeze(0)
+            extra["gate_compress"] = gate_compress if gate_is_batched else gate_compress.unsqueeze(0)
             if gate_ready_event is not None:
                 extra["_gate_compress_ready_event"] = gate_ready_event
+            if gate_done_event is not None:
+                extra["_gate_compress_done_event"] = gate_done_event
             if video_layout is not None and video_layout.video_spans:
                 extra["vsa_h3_prefix_segments"] = vsa_prefix_segments
         if vdn_window is not None:
@@ -486,7 +588,7 @@ class MiniMaxH3Attention(nn.Module):
                 if kv_video_layout is not None:
                     extra["minimax_h3_reference_kv_video_layout"] = kv_video_layout
 
-        metadata = AttentionMetadata(
+        return AttentionMetadata(
             attn_mask=attn_mask,
             packed_padding=(
                 PackedPaddingMetadata(
@@ -501,6 +603,48 @@ class MiniMaxH3Attention(nn.Module):
             extra=extra,
             video_layout=video_layout,
         )
+
+    def _run_packed_attention(
+        self,
+        q: torch.Tensor,
+        k: torch.Tensor,
+        v: torch.Tensor,
+        *,
+        cu_seqlens: torch.Tensor,
+        max_seqlen: int,
+        packed_total: int,
+        num_requests: int = 1,
+        video_layout: VideoTokenLayout | None = None,
+        vsa_prefix_segments: tuple[int, ...] = (),
+        gate_compress: torch.Tensor | None = None,
+        gate_ready_event: Any = None,
+        reference_kv_state: MiniMaxH3ReferenceKVTier2State | None = None,
+        reference_kv_layer_index: int | None = None,
+        reference_kv_compact: bool = False,
+        vdn_window: VDNLayout | None = None,
+    ) -> torch.Tensor:
+        """Run packed attention as a small eager island.
+
+        On a compact reuse step Q contains target rows only. Tier2 captures
+        reference K/V after Ulysses has exchanged sequence rows for head shards,
+        then prepends the balanced cached head shard as a K/V-only prefix. This
+        avoids both rebuilding reference QKV and redistributing cached K/V.
+        """
+        metadata = self._build_packed_attention_metadata(
+            device=q.device,
+            cu_seqlens=cu_seqlens,
+            max_seqlen=max_seqlen,
+            packed_total=packed_total,
+            num_requests=num_requests,
+            video_layout=video_layout,
+            vsa_prefix_segments=vsa_prefix_segments,
+            gate_compress=gate_compress,
+            gate_ready_event=gate_ready_event,
+            reference_kv_state=reference_kv_state,
+            reference_kv_layer_index=reference_kv_layer_index,
+            reference_kv_compact=reference_kv_compact,
+            vdn_window=vdn_window,
+        )
         return self.attention(
             q.unsqueeze(0),
             k.unsqueeze(0),
@@ -508,18 +652,182 @@ class MiniMaxH3Attention(nn.Module):
             metadata,
         ).squeeze(0)
 
+    def _project_qkv_prequant(self, x: torch.Tensor):
+        if os.environ.get("FASTH3_SHARE_ACT_QUANT", "0") != "1":
+            return None
+        gate_layer = self.to_gate_compress
+        if gate_layer is None or x.ndim != 2:
+            return None
+        try:
+            qm = self.qkv_proj.quant_method
+            gm = gate_layer.quant_method
+            for name, layer, method in (
+                ("qkv_proj", self.qkv_proj, qm),
+                ("to_gate_compress", gate_layer, gm),
+            ):
+                if getattr(layer, "tp_size", 1) != 1:
+                    return None
+                if not hasattr(method, "_quantize_activation") or not hasattr(method, "_quant_matmul"):
+                    return None
+                if getattr(layer, "weight_scale", None) is None:
+                    return None
+            ori_shape = x.shape
+            ori_dtype = x.dtype
+            x_2d = x.reshape(-1, ori_shape[-1])
+            x_q, x_scale = qm._quantize_activation(x_2d)
+            logger.info_once("FastH3 shared activation MXFP8 quant active: qkv_proj + to_gate_compress")
+            return x_q, x_scale, ori_shape, ori_dtype
+        except Exception:
+            return None
+
+    def _linear_with_prequant(self, layer, x: torch.Tensor, prequant):
+        if prequant is None:
+            return layer(x)
+        x_q, x_scale, ori_shape, ori_dtype = prequant
+        qm = layer.quant_method
+        out = qm._quant_matmul(x_q, x_scale, layer, None, ori_dtype)
+        return out.reshape(*ori_shape[:-1], -1)
+
+    def _ensure_qkv_q_kv_weights(self):
+        cached = getattr(self, "_qkv_q_kv_weights", None)
+        if cached is not None:
+            return cached
+        layer = self.qkv_proj
+        weight = getattr(layer, "weight", None)
+        scale = getattr(layer, "weight_scale", None)
+        if (
+            weight is None
+            or scale is None
+            or weight.ndim != 2
+            or scale.ndim != 3
+            or weight.device.type != "npu"
+            or self.num_heads != self.num_kv_heads
+        ):
+            return None
+        head_dim = self.head_dim
+        q_size = self.num_heads * head_dim
+        kv_size = self.num_kv_heads * head_dim
+        total_n = q_size + 2 * kv_size
+        if weight.shape[1] != total_n or scale.shape[1] != total_n:
+            return None
+
+        def _slice_cols(tensor, start, end):
+            try:
+                return tensor[:, start:end].contiguous()
+            except Exception:
+                try:
+                    raw = tensor.view(torch.uint8)
+                    return raw[:, start:end].contiguous().view(tensor.dtype)
+                except Exception:
+                    return tensor.to("cpu")[:, start:end].contiguous().to(tensor.device)
+
+        try:
+            q_proxy = _SplitWeightProxy(
+                _slice_cols(weight, 0, q_size), _slice_cols(scale, 0, q_size)
+            )
+            kv_proxy = _SplitWeightProxy(
+                _slice_cols(weight, q_size, total_n), _slice_cols(scale, q_size, total_n)
+            )
+        except Exception:
+            return None
+        self._qkv_q_kv_weights = (q_proxy, kv_proxy)
+        logger.info_once("FastH3 split Q/KV QKV projection active")
+        return self._qkv_q_kv_weights
+
+    def _project_qkv_split_norm(self, x, rope_table, prequant):
+        if prequant is None or x.ndim != 2:
+            return None
+        proxies = self._ensure_qkv_q_kv_weights()
+        if proxies is None:
+            return None
+        qm = self.qkv_proj.quant_method
+        if not hasattr(qm, "_quant_matmul"):
+            return None
+        x_q, x_scale, ori_shape, ori_dtype = prequant
+        total = x.shape[0]
+        q_proxy, kv_proxy = proxies
+        q_size = self.num_heads * self.head_dim
+        kv_size = self.num_kv_heads * self.head_dim
+        try:
+            q_out = qm._quant_matmul(x_q, x_scale, q_proxy, None, ori_dtype)
+            ev_q = torch.npu.Event()
+            ev_q.record(torch.npu.current_stream(x.device))
+            aux = _get_gate_overlap_stream(x.device)
+            with torch.npu.stream(aux):
+                aux.wait_event(ev_q)
+                kv_out = qm._quant_matmul(x_q, x_scale, kv_proxy, None, ori_dtype)
+                ev_kv = torch.npu.Event()
+                ev_kv.record(aux)
+        except Exception:
+            return None
+        q = q_out.view(total, self.num_heads, self.head_dim)
+        k = kv_out[:, :kv_size].view(total, self.num_kv_heads, self.head_dim)
+        v = kv_out[:, kv_size:].view(total, self.num_kv_heads, self.head_dim)
+        q_raw, k_raw = q, k
+        try:
+            from vllm_omni.diffusion.attention.ops.h3_fused_qk_norm_rope import _norm_rope_one
+        except Exception:
+            return None
+        q = _norm_rope_one(q, self.q_norm.weight, rope_table, self.q_norm.variance_epsilon, 64, 2)
+        if os.environ.get("FASTH3_HEAD_CHUNK_VQ_PREFETCH", "0") == "1":
+            _maybe_prefetch_qkv(self.attention, q, "q")
+        compute = torch.npu.current_stream(x.device)
+        compute.wait_event(ev_kv)
+        if os.environ.get("FASTH3_HEAD_CHUNK_VQ_PREFETCH", "0") == "1":
+            _maybe_prefetch_qkv(self.attention, v, "v")
+        k = _norm_rope_one(k, self.k_norm.weight, rope_table, self.k_norm.variance_epsilon, 64, 2)
+        self._qkv_gemm_done_event = ev_kv
+        return q, k, v, q_raw, k_raw
+
     def _project_qkv(
-        self, x: torch.Tensor, rope_table: torch.Tensor | None, vdn_window: VDNLayout | None = None
+        self,
+        x: torch.Tensor,
+        rope_table: torch.Tensor | None,
+        vdn_window: VDNLayout | None = None,
+        prequant=None,
     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
         """Project/normalize/rotate QKV, retaining raw Q/K for the VDN branch."""
         total = x.shape[0]
-        qkv, _ = self.qkv_proj(x)
+        if (
+            os.environ.get("FASTH3_QKV_SPLIT_NORM", "0") == "1"
+            and self.vdn is None
+            and self.to_gate_compress is not None
+            and self.rot_dim == 96
+            and rope_table is not None
+            and x.device.type == "npu"
+            and x.dtype == torch.bfloat16
+            and _gate_overlap_enabled()
+        ):
+            split_res = self._project_qkv_split_norm(x, rope_table, prequant)
+            if split_res is not None:
+                return split_res
+        qkv = self._linear_with_prequant(self.qkv_proj, x, prequant)
+        if isinstance(qkv, tuple):
+            qkv = qkv[0]
+        if (
+            os.environ.get("FASTH3_OVERLAP_GATE", "1") == "1"
+            and hasattr(torch, "npu")
+            and x.device.type == "npu"
+            and self.to_gate_compress is not None
+        ):
+            try:
+                _ev = torch.npu.Event()
+                _ev.record(torch.npu.current_stream(x.device))
+                self._qkv_gemm_done_event = _ev
+            except Exception:
+                self._qkv_gemm_done_event = None
         q_size = self.num_heads * self.head_dim
         kv_size = self.num_kv_heads * self.head_dim
         q, k, v = qkv.split([q_size, kv_size, kv_size], dim=-1)
         q = q.view(total, self.num_heads, self.head_dim)
         k = k.view(total, self.num_kv_heads, self.head_dim)
         v = v.view(total, self.num_kv_heads, self.head_dim)
+        if (
+            self.vdn is None
+            and rope_table is not None
+            and os.environ.get("FASTH3_HEAD_CHUNK_VQ_PREFETCH", "0") == "1"
+        ):
+            _maybe_prefetch_qkv(self.attention, v, "v")
         if self.vdn is not None and vdn_window is None:
             raise ValueError(f"{self._prefix} is VDN-H3 hybrid attention but received no VDN window")
         # The VDN linear branch reads the raw projections; norm/RoPE are out of place.
@@ -527,6 +835,68 @@ class MiniMaxH3Attention(nn.Module):
         if rope_table is None:
             q = self.q_norm(q)
             k = self.k_norm(k)
+        elif (
+            os.environ.get("FASTH3_UNEVEN_HEADS", "").strip() not in ("", "0")
+            and os.environ.get("FASTH3_UNEVEN_FUSED_QK", "0") == "1"
+            and self.vdn is None
+            and self.to_gate_compress is not None
+            and self.rot_dim == 96
+            and q.dtype == torch.bfloat16
+            and q.device.type == "npu"
+        ):
+            _fused_done = False
+            try:
+                from vllm_omni.diffusion.attention.h3_head_chunk_overlap import prepare_uneven_fused_qk
+
+                _fused_done = prepare_uneven_fused_qk(
+                    self.attention,
+                    q,
+                    k,
+                    self.q_norm.weight,
+                    self.k_norm.weight,
+                    rope_table,
+                    self.q_norm.variance_epsilon,
+                )
+            except Exception:
+                _fused_done = False
+            if not _fused_done:
+                try:
+                    from vllm_omni.diffusion.attention.ops.h3_fused_qk_norm_rope import _norm_rope_one
+
+                    q = _norm_rope_one(q, self.q_norm.weight, rope_table, self.q_norm.variance_epsilon, 64, 2)
+                    _maybe_prefetch_qkv(self.attention, q, "q")
+                    k = _norm_rope_one(k, self.k_norm.weight, rope_table, self.k_norm.variance_epsilon, 64, 2)
+                except Exception:
+                    q, k = fused_qk_norm_rope(
+                        q,
+                        k,
+                        self.q_norm.weight,
+                        self.k_norm.weight,
+                        rope_table,
+                        self.q_norm.variance_epsilon,
+                    )
+        elif (
+            os.environ.get("FASTH3_HEAD_CHUNK_VQ_PREFETCH", "0") == "1"
+            and self.vdn is None
+            and self.rot_dim == 96
+            and q.dtype == torch.bfloat16
+            and q.device.type == "npu"
+        ):
+            try:
+                from vllm_omni.diffusion.attention.ops.h3_fused_qk_norm_rope import _norm_rope_one
+
+                q = _norm_rope_one(q, self.q_norm.weight, rope_table, self.q_norm.variance_epsilon, 64, 2)
+                _maybe_prefetch_qkv(self.attention, q, "q")
+                k = _norm_rope_one(k, self.k_norm.weight, rope_table, self.k_norm.variance_epsilon, 64, 2)
+            except Exception:
+                q, k = fused_qk_norm_rope(
+                    q,
+                    k,
+                    self.q_norm.weight,
+                    self.k_norm.weight,
+                    rope_table,
+                    self.q_norm.variance_epsilon,
+                )
         else:
             q, k = fused_qk_norm_rope(
                 q,
@@ -537,6 +907,613 @@ class MiniMaxH3Attention(nn.Module):
                 self.q_norm.variance_epsilon,
             )
         return q, k, v, q_raw, k_raw
+
+    def _ensure_split_qkv_chunks(self):
+        cached = getattr(self, "_split_qkv_chunks", None)
+        if cached is not None:
+            return cached
+        layer = self.qkv_proj
+        weight = getattr(layer, "weight", None)
+        scale = getattr(layer, "weight_scale", None)
+        if (
+            weight is None
+            or scale is None
+            or weight.ndim != 2
+            or scale.ndim != 3
+            or weight.device.type != "npu"
+            or self.num_heads != self.num_kv_heads
+            or self.num_heads % 4 != 0
+        ):
+            return None
+        world = 4
+        head_dim = self.head_dim
+        q_size = self.num_heads * head_dim
+        kv_size = self.num_kv_heads * head_dim
+        total_n = q_size + 2 * kv_size
+        if weight.shape[1] != total_n or scale.shape[1] != total_n:
+            return None
+        h_local_full = self.num_heads // world
+        if h_local_full % 2 != 0:
+            return None
+        h_chunk = h_local_full // 2
+        chunks = []
+        for chunk_index in range(2):
+            c0 = chunk_index * h_chunk
+            head_ids = [
+                group * h_local_full + head
+                for group in range(world)
+                for head in range(c0, c0 + h_chunk)
+            ]
+            columns = []
+            for base in (0, q_size, q_size + kv_size):
+                for head in head_ids:
+                    start = base + head * head_dim
+                    columns.extend(range(start, start + head_dim))
+            index = torch.tensor(columns, dtype=torch.long, device=weight.device)
+
+            def _select_cols(tensor, idx):
+                try:
+                    return tensor.index_select(1, idx).contiguous()
+                except Exception:
+                    try:
+                        raw = tensor.view(torch.uint8)
+                        return raw.index_select(1, idx).contiguous().view(tensor.dtype)
+                    except Exception:
+                        return tensor.to("cpu").index_select(1, idx.to("cpu")).contiguous().to(tensor.device)
+
+            chunk_weight = _select_cols(weight, index)
+            chunk_scale = _select_cols(scale, index)
+            chunks.append((chunk_weight, chunk_scale))
+        self._split_qkv_chunks = tuple(chunks)
+        logger.info_once("FastH3 split-projection QKV chunks built: heads=%d chunk_heads=%d", self.num_heads, world * h_chunk)
+        return self._split_qkv_chunks
+
+    def _ensure_split_qkv_chunks_contig(self):
+        cached = getattr(self, "_split_qkv_chunks_contig", None)
+        if cached is not None:
+            return cached
+        layer = self.qkv_proj
+        weight = getattr(layer, "weight", None)
+        scale = getattr(layer, "weight_scale", None)
+        if (
+            weight is None
+            or scale is None
+            or weight.ndim != 2
+            or scale.ndim != 3
+            or weight.device.type != "npu"
+            or self.num_heads != self.num_kv_heads
+            or self.num_heads % 4 != 0
+        ):
+            return None
+        world = 4
+        head_dim = self.head_dim
+        q_size = self.num_heads * head_dim
+        kv_size = self.num_kv_heads * head_dim
+        total_n = q_size + 2 * kv_size
+        if weight.shape[1] != total_n or scale.shape[1] != total_n:
+            return None
+        h_chunk_total = self.num_heads // 2
+        if self.num_heads % (2 * world) != 0:
+            return None
+        chunks = []
+        for chunk_index in range(2):
+            h0 = chunk_index * h_chunk_total
+            columns = []
+            for base in (0, q_size, q_size + kv_size):
+                start = base + h0 * head_dim
+                columns.extend(range(start, start + h_chunk_total * head_dim))
+            index = torch.tensor(columns, dtype=torch.long, device=weight.device)
+
+            def _select_cols(tensor, idx):
+                try:
+                    return tensor.index_select(1, idx).contiguous()
+                except Exception:
+                    try:
+                        raw = tensor.view(torch.uint8)
+                        return raw.index_select(1, idx).contiguous().view(tensor.dtype)
+                    except Exception:
+                        return tensor.to("cpu").index_select(1, idx.to("cpu")).contiguous().to(tensor.device)
+
+            chunks.append((_select_cols(weight, index), _select_cols(scale, index)))
+        self._split_qkv_chunks_contig = tuple(chunks)
+        logger.info_once("FastH3 split-projection v2 contiguous QKV chunks built: heads=%d chunk_heads=%d", self.num_heads, h_chunk_total)
+        return self._split_qkv_chunks_contig
+
+    def _forward_split_projection_v2(
+        self,
+        x: torch.Tensor,
+        *,
+        rope_table: torch.Tensor | None,
+        cu_seqlens: torch.Tensor,
+        max_seqlen: int,
+        packed_total: int | None,
+        num_requests: int,
+        video_layout: VideoTokenLayout | None,
+        vsa_prefix_segments: tuple[int, ...],
+        reference_kv_state: MiniMaxH3ReferenceKVTier2State | None,
+        reference_kv_layer_index: int | None,
+        reference_kv_compact: bool,
+        vdn_window: VDNLayout | None,
+    ) -> torch.Tensor | None:
+        if (
+            self.vdn is not None
+            or self.to_gate_compress is None
+            or self.rot_dim != 96
+            or rope_table is None
+            or x.device.type != "npu"
+            or x.dtype != torch.bfloat16
+            or not _gate_overlap_enabled()
+        ):
+            return None
+        try:
+            strategy = self.attention._get_active_parallel_strategy()
+        except Exception:
+            return None
+        if strategy is None or getattr(strategy, "name", "") != "ulysses":
+            return None
+        sp_group = getattr(strategy, "_sp_group", None)
+        group = getattr(strategy, "_ulysses_pg", None)
+        if sp_group is None or group is None or getattr(sp_group, "ring_world_size", 1) != 1:
+            return None
+        if not torch.distributed.is_initialized() or dist.get_world_size(group) != 4:
+            return None
+        if getattr(strategy, "_ulysses_a2a_permute", False):
+            return None
+        if getattr(self.qkv_proj, "tp_size", 1) != 1 or getattr(self.to_gate_compress, "tp_size", 1) != 1:
+            return None
+        qm = self.qkv_proj.quant_method
+        gm = self.to_gate_compress.quant_method
+        for method in (qm, gm):
+            if not hasattr(method, "_quantize_activation") or not hasattr(method, "_quant_matmul"):
+                return None
+        chunks = self._ensure_split_qkv_chunks_contig()
+        if chunks is None:
+            return None
+        prequant = self._project_qkv_prequant(x)
+        if prequant is None:
+            return None
+        try:
+            from vllm_omni.diffusion.attention import h3_head_chunk_overlap as hco
+            from vllm_omni.diffusion.attention.ops.h3_fused_qk_norm_rope import _norm_rope_one
+        except Exception:
+            return None
+
+        total = x.shape[0]
+        device = x.device
+        world = 4
+        rank = dist.get_rank(group)
+        dim = self.head_dim
+        h_chunk = self.num_heads // (2 * world)
+        h_chunk_total = self.num_heads // 2
+        q_size_chunk = h_chunk_total * dim
+        compute = torch.npu.current_stream(device)
+        aux = _get_gate_overlap_stream(device)
+        comm = hco._get_comm_stream(device)
+        keepalive = []
+        global _V2_PROF_COUNT
+        _prof_enabled = os.environ.get("FASTH3_V2_PROFILE", "0") == "1"
+        _prof = _prof_enabled and 402 <= _V2_PROF_COUNT < 404
+        _prof_events = []
+        if _prof_enabled:
+            _V2_PROF_COUNT += 1
+
+        def _prof_rec(label, stream=None):
+            if _prof:
+                ev = torch.npu.Event(enable_timing=True)
+                ev.record(stream if stream is not None else torch.npu.current_stream(device))
+                _prof_events.append((label, ev))
+
+        def gemm_chunk(ci: int):
+            w, sc = chunks[ci]
+            proxy = _SplitWeightProxy(w, sc)
+            out = qm._quant_matmul(prequant[0], prequant[1], proxy, None, prequant[3])
+            q, k, v = out.split([q_size_chunk, q_size_chunk, q_size_chunk], dim=-1)
+            return (
+                out,
+                q.view(total, h_chunk_total, dim),
+                k.view(total, h_chunk_total, dim),
+                v.view(total, h_chunk_total, dim),
+            )
+
+        # Chunk 0 GEMM on compute, then chunk 1 GEMM and the gate projection on
+        # the aux stream so the compute stream can normalize/copy chunk 0 and
+        # issue its AllToAll concurrently with chunk 1's GEMM.
+        out0_raw, q0, k0, v0 = gemm_chunk(0)
+        keepalive.extend([out0_raw, q0, k0, v0])
+        ev0 = torch.npu.Event()
+        ev0.record(compute)
+        _prof_rec("gemm0", compute)
+        with torch.npu.stream(aux):
+            aux.wait_event(ev0)
+            out1_raw, q1, k1, v1 = gemm_chunk(1)
+            try:
+                out1_raw.record_stream(compute)
+            except Exception:
+                pass
+            ev1 = torch.npu.Event()
+            ev1.record(aux)
+            gate_result = self._linear_with_prequant(self.to_gate_compress, x, prequant)
+            gate_full = gate_result[0] if isinstance(gate_result, tuple) else gate_result
+            gate_full = gate_full.view(total, self.num_heads, dim)
+            try:
+                gate_full.record_stream(compute)
+            except Exception:
+                pass
+            ev_gate = torch.npu.Event()
+            ev_gate.record(aux)
+            _prof_rec("gate_done", aux)
+        keepalive.extend([out1_raw, q1, k1, v1, gate_full])
+
+        send_shape = (world, total, 1, h_chunk, dim)
+        buf0 = hco._get_prepared_send_buffers(device, send_shape, x.dtype, comm, slot=0)
+        buf1 = hco._get_prepared_send_buffers(device, send_shape, x.dtype, comm, slot=1)
+        s_q0, s_k0, s_v0 = buf0
+        s_q1, s_k1, s_v1 = buf1
+
+        def copy_to_send(src, dst):
+            src4 = hco._head_group_view(src, world, h_chunk)
+            dst.copy_(src4.permute(2, 1, 0, 3, 4))
+
+        # Chunk 0 V is raw (no norm/RoPE): start its AllToAll immediately.
+        copy_to_send(v0, s_v0)
+        ev_v0 = torch.npu.Event()
+        ev_v0.record(compute)
+        with torch.npu.stream(comm):
+            comm.wait_event(ev_v0)
+            rv0, ka_v0 = hco._launch_fwd_chunk(
+                s_v0, s_v0.reshape(world * total, 1, h_chunk, dim), h_chunk, dim, group
+            )
+            keepalive.append(ka_v0)
+        # Chunk 0 Q/K norm+RoPE and layout copies on compute.
+        q0n = _norm_rope_one(q0, self.q_norm.weight, rope_table, self.q_norm.variance_epsilon, 64, 2)
+        k0n = _norm_rope_one(k0, self.k_norm.weight, rope_table, self.k_norm.variance_epsilon, 64, 2)
+        copy_to_send(q0n, s_q0)
+        copy_to_send(k0n, s_k0)
+        ev_qk0 = torch.npu.Event()
+        ev_qk0.record(compute)
+        with torch.npu.stream(comm):
+            comm.wait_event(ev_qk0)
+            rq0, ka_q0 = hco._launch_fwd_chunk(
+                s_q0, s_q0.reshape(world * total, 1, h_chunk, dim), h_chunk, dim, group
+            )
+            rk0, ka_k0 = hco._launch_fwd_chunk(
+                s_k0, s_k0.reshape(world * total, 1, h_chunk, dim), h_chunk, dim, group
+            )
+            keepalive.extend([ka_q0, ka_k0])
+            ev_qkv0 = torch.npu.Event()
+            ev_qkv0.record(comm)
+            _prof_rec("a2a0_done", comm)
+        keepalive.extend([q0n, k0n, rq0, rk0, rv0])
+
+        # Chunk 1 norm/copies/AllToAll after chunk 1 GEMM completes; this
+        # AllToAll overlaps chunk 0's routing/BSA.
+        compute.wait_event(ev1)
+        _prof_rec("wait_gemm1", compute)
+        q1n = _norm_rope_one(q1, self.q_norm.weight, rope_table, self.q_norm.variance_epsilon, 64, 2)
+        k1n = _norm_rope_one(k1, self.k_norm.weight, rope_table, self.k_norm.variance_epsilon, 64, 2)
+        copy_to_send(q1n, s_q1)
+        copy_to_send(k1n, s_k1)
+        copy_to_send(v1, s_v1)
+        ev_qkv1_ready = torch.npu.Event()
+        ev_qkv1_ready.record(compute)
+        with torch.npu.stream(comm):
+            comm.wait_event(ev_qkv1_ready)
+            rq1, ka_q1 = hco._launch_fwd_chunk(
+                s_q1, s_q1.reshape(world * total, 1, h_chunk, dim), h_chunk, dim, group
+            )
+            rk1, ka_k1 = hco._launch_fwd_chunk(
+                s_k1, s_k1.reshape(world * total, 1, h_chunk, dim), h_chunk, dim, group
+            )
+            rv1, ka_v1 = hco._launch_fwd_chunk(
+                s_v1, s_v1.reshape(world * total, 1, h_chunk, dim), h_chunk, dim, group
+            )
+            keepalive.extend([ka_q1, ka_k1, ka_v1])
+            ev_qkv1 = torch.npu.Event()
+            ev_qkv1.record(comm)
+            _prof_rec("a2a1_done", comm)
+        keepalive.extend([q1n, k1n, rq1, rk1, rv1])
+
+        # Build deferred-gate metadata (gate is projected on aux and applied
+        # after both chunks).
+        meta = self._build_packed_attention_metadata(
+            device=device,
+            cu_seqlens=cu_seqlens,
+            max_seqlen=max_seqlen,
+            packed_total=packed_total if packed_total is not None else total,
+            num_requests=num_requests,
+            video_layout=video_layout,
+            vsa_prefix_segments=vsa_prefix_segments,
+            gate_compress=gate_full,
+            gate_is_batched=True,
+            reference_kv_state=reference_kv_state,
+            reference_kv_layer_index=reference_kv_layer_index,
+            reference_kv_compact=reference_kv_compact,
+            vdn_window=vdn_window,
+        )
+        extra_c = dict(meta.extra)
+        extra_c.pop("gate_compress", None)
+        extra_c.pop("_gate_compress_ready_event", None)
+        extra_c.pop("_gate_compress_done_event", None)
+        extra_c["_vsa_defer_gate"] = True
+        meta = replace(meta, extra=extra_c)
+        effective_impl, backend, _ = self.attention.effective_attention()
+        if backend is None or backend.get_name() != "FASTVIDEO_VSA":
+            return None
+        packed = getattr(meta, "packed_padding", None)
+        valid_len = int(packed.q_length) if packed is not None else total * world
+
+        # Chunk 0 attention (BSA) and its reverse AllToAll / comp gather.
+        compute.wait_event(ev_qkv0)
+        _prof_rec("wait_a2a0", compute)
+        out0 = effective_impl.forward(rq0, rk0, rv0, meta)
+        _prof_rec("attn0_done", compute)
+        comp0 = getattr(effective_impl, "_h3_deferred_compressed", None)
+        setattr(effective_impl, "_h3_deferred_compressed", None)
+        untile_ref = getattr(effective_impl, "_h3_deferred_untile", None)
+        block_size_ref = int(getattr(effective_impl, "_h3_deferred_block_size", 128))
+        if comp0 is None or untile_ref is None:
+            return None
+        comp0 = comp0.contiguous()
+        keepalive.extend([out0, comp0])
+        try:
+            out0.record_stream(comm)
+            comp0.record_stream(comm)
+        except Exception:
+            pass
+        nb = int(comp0.shape[2])
+        rev_shape = (out0.shape[1], 1, h_chunk, dim)
+        rev_buf0 = hco._get_reverse_recv_buffer(device, rev_shape, out0.dtype, comm, 0)
+        ev_out0 = torch.npu.Event()
+        ev_out0.record(compute)
+        out_flat0 = torch.empty((world * h_chunk * nb * dim,), dtype=comp0.dtype, device=device)
+        with torch.npu.stream(comm):
+            comm.wait_event(ev_out0)
+            recv0, ka_rev0 = hco._rev_chunk_from_out(
+                out0, world, group, materialize=False, recv_buffer=rev_buf0
+            )
+            keepalive.append(ka_rev0)
+            ev_rev0 = torch.npu.Event()
+            ev_rev0.record(comm)
+            comm.wait_event(ev_out0)
+            dist.all_gather_into_tensor(out_flat0, comp0.reshape(-1), group=group)
+            ev_gather0 = torch.npu.Event()
+            ev_gather0.record(comm)
+        gathered0 = out_flat0.view(1, world * h_chunk, nb, dim)
+        keepalive.extend([rev_buf0, recv0, out_flat0, gathered0])
+
+        # Chunk 1 attention; reverse AllToAll runs after chunk 1 BSA and its
+        # tail window hides chunk 0 materialize + deferred residual.
+        compute.wait_event(ev_qkv1)
+        _prof_rec("wait_a2a1", compute)
+        out1 = effective_impl.forward(rq1, rk1, rv1, meta)
+        _prof_rec("attn1_done", compute)
+        comp1 = getattr(effective_impl, "_h3_deferred_compressed", None)
+        setattr(effective_impl, "_h3_deferred_compressed", None)
+        if comp1 is None:
+            return None
+        comp1 = comp1.contiguous()
+        keepalive.extend([out1, comp1])
+        try:
+            out1.record_stream(comm)
+            comp1.record_stream(comm)
+        except Exception:
+            pass
+        rev_buf1 = hco._get_reverse_recv_buffer(device, rev_shape, out1.dtype, comm, 1)
+        ev_out1 = torch.npu.Event()
+        ev_out1.record(compute)
+        out_flat1 = torch.empty((world * h_chunk * nb * dim,), dtype=comp1.dtype, device=device)
+        with torch.npu.stream(comm):
+            comm.wait_event(ev_out1)
+            recv1, ka_rev1 = hco._rev_chunk_from_out(
+                out1, world, group, materialize=False, recv_buffer=rev_buf1
+            )
+            keepalive.append(ka_rev1)
+            ev_rev1 = torch.npu.Event()
+            ev_rev1.record(comm)
+            comm.wait_event(ev_out1)
+            dist.all_gather_into_tensor(out_flat1, comp1.reshape(-1), group=group)
+            ev_gather1 = torch.npu.Event()
+            ev_gather1.record(comm)
+        gathered1 = out_flat1.view(1, world * h_chunk, nb, dim)
+        keepalive.extend([rev_buf1, recv1, out_flat1, gathered1])
+
+        block_idx = hco._get_deferred_block_index(
+            device, rank, total, valid_len, untile_ref, block_size_ref
+        )
+        out_buf = torch.empty((1, total, self.num_heads, dim), device=device, dtype=out0.dtype)
+
+        # Chunk 0 materialize + residual overlap chunk 1 reverse AllToAll.
+        compute.wait_event(ev_rev0)
+        raw0 = (
+            recv0.view(world, total, 1, h_chunk, dim)
+            .permute(2, 1, 0, 3, 4)
+            .reshape(1, total, world * h_chunk, dim)
+            .contiguous()
+        )
+        out_buf[:, :, 0:h_chunk_total, :].copy_(raw0)
+        compute.wait_event(ev_gather0)
+        compute.wait_event(ev_gate)
+        hco._deferred_gate_residual_chunk(
+            out_buf, gate_full, gathered0, block_idx, rank, total, valid_len,
+            self.num_heads, nb, 0, h_chunk_total,
+        )
+        compute.wait_event(ev_rev1)
+        raw1 = (
+            recv1.view(world, total, 1, h_chunk, dim)
+            .permute(2, 1, 0, 3, 4)
+            .reshape(1, total, world * h_chunk, dim)
+            .contiguous()
+        )
+        out_buf[:, :, h_chunk_total:self.num_heads, :].copy_(raw1)
+        compute.wait_event(ev_gather1)
+        hco._deferred_gate_residual_chunk(
+            out_buf, gate_full, gathered1, block_idx, rank, total, valid_len,
+            self.num_heads, nb, h_chunk_total, h_chunk_total,
+        )
+        _prof_rec("residual_done", compute)
+        out = out_buf.reshape(total, self.num_heads * dim)
+        out, _ = self.out_proj(out)
+        _prof_rec("outproj_done", compute)
+        if _prof:
+            torch.npu.synchronize()
+            t0 = _prof_events[0][1]
+            vals = []
+            for label, ev in _prof_events[1:]:
+                vals.append(f"{label}={t0.elapsed_time(ev):.2f}")
+            logger.warning("V2 profile ms: %s", " ".join(vals))
+        _ = keepalive
+        return out
+
+    def _forward_split_projection(
+        self,
+        x: torch.Tensor,
+        *,
+        rope_table: torch.Tensor | None,
+        cu_seqlens: torch.Tensor,
+        max_seqlen: int,
+        packed_total: int | None,
+        num_requests: int,
+        video_layout: VideoTokenLayout | None,
+        vsa_prefix_segments: tuple[int, ...],
+        reference_kv_state: MiniMaxH3ReferenceKVTier2State | None,
+        reference_kv_layer_index: int | None,
+        reference_kv_compact: bool,
+        vdn_window: VDNLayout | None,
+    ) -> torch.Tensor | None:
+        split_mode = os.environ.get("FASTH3_HEAD_SPLIT_PROJ", "0")
+        if split_mode == "2":
+            res = self._forward_split_projection_v2(
+                x,
+                rope_table=rope_table,
+                cu_seqlens=cu_seqlens,
+                max_seqlen=max_seqlen,
+                packed_total=packed_total,
+                num_requests=num_requests,
+                video_layout=video_layout,
+                vsa_prefix_segments=vsa_prefix_segments,
+                reference_kv_state=reference_kv_state,
+                reference_kv_layer_index=reference_kv_layer_index,
+                reference_kv_compact=reference_kv_compact,
+                vdn_window=vdn_window,
+            )
+            if res is not None:
+                return res
+            split_mode = "1"
+        if (
+            split_mode != "1"
+            or os.environ.get("FASTH3_HEAD_CHUNK_OVERLAP", "0") != "1"
+            or os.environ.get("FASTH3_UNEVEN_HEADS", "").strip() not in ("", "0")
+            or self.vdn is not None
+            or self.to_gate_compress is None
+            or self.rot_dim != 96
+            or rope_table is None
+            or x.device.type != "npu"
+            or x.dtype != torch.bfloat16
+            or not _gate_overlap_enabled()
+        ):
+            return None
+        try:
+            strategy = self.attention._get_active_parallel_strategy()
+        except Exception:
+            return None
+        if strategy is None or getattr(strategy, "name", "") != "ulysses":
+            return None
+        sp_group = getattr(strategy, "_sp_group", None)
+        group = getattr(strategy, "_ulysses_pg", None)
+        if sp_group is None or group is None or getattr(sp_group, "ring_world_size", 1) != 1:
+            return None
+        if not torch.distributed.is_initialized() or torch.distributed.get_world_size(group) != 4:
+            return None
+        if getattr(strategy, "_ulysses_a2a_permute", False):
+            return None
+        if getattr(self.qkv_proj, "tp_size", 1) != 1 or getattr(self.to_gate_compress, "tp_size", 1) != 1:
+            return None
+        qm = self.qkv_proj.quant_method
+        gm = self.to_gate_compress.quant_method
+        for method in (qm, gm):
+            if not hasattr(method, "_quantize_activation") or not hasattr(method, "_quant_matmul"):
+                return None
+        chunks = self._ensure_split_qkv_chunks()
+        if chunks is None:
+            return None
+        try:
+            from vllm_omni.diffusion.attention.h3_head_chunk_overlap import run_prechunked_attention
+            from vllm_omni.diffusion.attention.ops.h3_fused_qk_norm_rope import _norm_rope_one
+        except Exception:
+            return None
+
+        total = x.shape[0]
+        prequant = self._project_qkv_prequant(x)
+        if prequant is None:
+            return None
+
+        def launch_gate():
+            # Launch the gate projection on the aux stream only after chunk 1
+            # projection/norm has been enqueued: the event recorded here makes
+            # the GEMM overlap the vector-only chunk-1 layout copies, routing
+            # and BSA start instead of contending with the QKV projections.
+            cur_stream = torch.npu.current_stream(x.device)
+            aux_stream = _get_gate_overlap_stream(x.device)
+            gate_ready_event = torch.npu.Event()
+            gate_ready_event.record(cur_stream)
+            with torch.npu.stream(aux_stream):
+                aux_stream.wait_event(gate_ready_event)
+                gate_result = self._linear_with_prequant(self.to_gate_compress, x, prequant)
+                gate_compress = gate_result[0] if isinstance(gate_result, tuple) else gate_result
+                gate_compress = gate_compress.view(total, self.num_heads, self.head_dim)
+                gate_done_event = torch.npu.Event()
+                gate_done_event.record(aux_stream)
+            try:
+                gate_compress.record_stream(cur_stream)
+            except Exception:
+                pass
+            return gate_compress, gate_done_event
+
+        world = 4
+        h_chunk_total = self.num_heads // 2
+        q_size_chunk = h_chunk_total * self.head_dim
+        head_dim = self.head_dim
+
+        def project_chunk(chunk_index: int):
+            chunk_weight, chunk_scale = chunks[chunk_index]
+            proxy = _SplitWeightProxy(chunk_weight, chunk_scale)
+            out = qm._quant_matmul(prequant[0], prequant[1], proxy, None, prequant[3])
+            q, k, v = out.split([q_size_chunk, q_size_chunk, q_size_chunk], dim=-1)
+            q = q.view(total, h_chunk_total, head_dim)
+            k = k.view(total, h_chunk_total, head_dim)
+            v = v.view(total, h_chunk_total, head_dim)
+            q = _norm_rope_one(q, self.q_norm.weight, rope_table, self.q_norm.variance_epsilon, 64, 2)
+            k = _norm_rope_one(k, self.k_norm.weight, rope_table, self.k_norm.variance_epsilon, 64, 2)
+            return q, k, v
+
+        def build_metadata(rg, ev_gate):
+            return self._build_packed_attention_metadata(
+                device=x.device,
+                cu_seqlens=cu_seqlens,
+                max_seqlen=max_seqlen,
+                packed_total=packed_total if packed_total is not None else total,
+                num_requests=num_requests,
+                video_layout=video_layout,
+                vsa_prefix_segments=vsa_prefix_segments,
+                gate_compress=rg,
+                gate_done_event=ev_gate,
+                gate_is_batched=True,
+                reference_kv_state=reference_kv_state,
+                reference_kv_layer_index=reference_kv_layer_index,
+                reference_kv_compact=reference_kv_compact,
+                vdn_window=vdn_window,
+            )
+
+        out4 = run_prechunked_attention(
+            self.attention,
+            project_chunk,
+            launch_gate,
+            build_metadata,
+            x.device,
+        )
+        out = out4.squeeze(0).reshape(total, self.num_heads * self.head_dim)
+        out, _ = self.out_proj(out)
+        return out
 
     def forward(
         self,
@@ -575,7 +1552,24 @@ class MiniMaxH3Attention(nn.Module):
                 reference_kv_state.local_sequence_rows,
                 projected_rows=total,
             )
-        q, k, v, q_raw, k_raw = self._project_qkv(x, rope_table, vdn_window)
+        split_out = self._forward_split_projection(
+            x,
+            rope_table=rope_table,
+            cu_seqlens=cu_seqlens,
+            max_seqlen=max_seqlen,
+            packed_total=packed_total,
+            num_requests=num_requests,
+            video_layout=video_layout,
+            vsa_prefix_segments=vsa_prefix_segments,
+            reference_kv_state=reference_kv_state,
+            reference_kv_layer_index=reference_kv_layer_index,
+            reference_kv_compact=reference_kv_compact,
+            vdn_window=vdn_window,
+        )
+        if split_out is not None:
+            return split_out
+        prequant = self._project_qkv_prequant(x)
+        q, k, v, q_raw, k_raw = self._project_qkv(x, rope_table, vdn_window, prequant=prequant)
 
         # The gate is projected from the same local rows as Q. Pure Ulysses
         # reshards it alongside Q/K/V in UlyssesParallelAttention so each VSA
@@ -587,11 +1581,14 @@ class MiniMaxH3Attention(nn.Module):
                 try:
                     cur_stream = torch.npu.current_stream(x.device)
                     aux_stream = _get_gate_overlap_stream(x.device)
-                    qkv_ready = torch.npu.Event()
-                    qkv_ready.record(cur_stream)
+                    qkv_ready = getattr(self, "_qkv_gemm_done_event", None)
+                    if qkv_ready is None:
+                        qkv_ready = torch.npu.Event()
+                        qkv_ready.record(cur_stream)
+                    self._qkv_gemm_done_event = None
                     with torch.npu.stream(aux_stream):
                         aux_stream.wait_event(qkv_ready)
-                        gate_result = self.to_gate_compress(x)
+                        gate_result = self._linear_with_prequant(self.to_gate_compress, x, prequant)
                         gate_compress = gate_result[0] if isinstance(gate_result, tuple) else gate_result
                         gate_compress = gate_compress.view(total, self.num_heads, self.head_dim)
                         gate_ready_event = torch.npu.Event()
@@ -604,11 +1601,11 @@ class MiniMaxH3Attention(nn.Module):
                     # Fall back to the original main-stream projection.
                     gate_compress = None
                     gate_ready_event = None
-                    gate_result = self.to_gate_compress(x)
+                    gate_result = self._linear_with_prequant(self.to_gate_compress, x, prequant)
                     gate_compress = gate_result[0] if isinstance(gate_result, tuple) else gate_result
                     gate_compress = gate_compress.view(total, self.num_heads, self.head_dim)
             else:
-                gate_result = self.to_gate_compress(x)
+                gate_result = self._linear_with_prequant(self.to_gate_compress, x, prequant)
                 gate_compress = gate_result[0] if isinstance(gate_result, tuple) else gate_result
                 gate_compress = gate_compress.view(total, self.num_heads, self.head_dim)
 
@@ -674,8 +1671,94 @@ class MiniMaxH3MLP(nn.Module):
             quant_config=quant_config,
             prefix=f"{prefix}.fc2",
         )
+        self._fused_mxfp8_ffn = os.environ.get("FASTH3_FUSED_MXFP8_FFN", "0") == "1"
+        self._fused_mxfp8_fc2_grouped = os.environ.get("FASTH3_FUSED_MXFP8_FC2_GROUPED", "0") == "1"
+        self._fused_group_lists: dict[tuple[str, int], torch.Tensor] = {}
+
+    def _forward_fused_mxfp8(self, x: torch.Tensor) -> torch.Tensor:
+        """Run the two MLP projections through the A5 MXFP8 SwiGLU path.
+
+        ``npu_grouped_matmul_swiglu_quant_v2`` fuses fc1 and SwiGLU and emits
+        MXFP8 activations.  fc2 consumes that output directly, avoiding the
+        BF16 materialisation of the 28,672-wide gate/up projection.  This is
+        deliberately opt-in: the public operator contract differs across CANN
+        releases and the normal MXFP8 Linear path remains the safe default.
+        """
+        import torch_npu
+
+        logger.info_once("FastH3 fused MXFP8 FFN active: fc1/SwiGLU grouped matmul + MXFP8 fc2")
+
+        if x.ndim != 2:
+            x = x.reshape(-1, x.shape[-1])
+        x_q, x_scale = torch_npu.npu_dynamic_mx_quant(
+            x, dst_type=torch_npu.float8_e4m3fn
+        )
+        # The grouped SwiGLU API takes the E8M0 scale as [M, groups, 2].
+        if x_scale.ndim == 2:
+            x_scale = x_scale.reshape(x_scale.shape[0], -1, 2)
+        m = x_q.shape[0]
+        group_key = (str(x.device), m)
+        group_list = self._fused_group_lists.get(group_key)
+        if group_list is None:
+            group_list = torch.tensor([m], device=x.device, dtype=torch.int64)
+            self._fused_group_lists[group_key] = group_list
+        fc1_weight = self.fc1.weight.unsqueeze(0)
+        fc1_scale = self.fc1.weight_scale.unsqueeze(0)
+        swiglu_q, swiglu_scale = torch_npu.npu_grouped_matmul_swiglu_quant_v2(
+            x=x_q,
+            weight=[fc1_weight],
+            weight_scale=[fc1_scale],
+            x_scale=x_scale,
+            group_list=group_list,
+            group_list_type=0,
+            dequant_mode=2,
+            quant_mode=2,
+            dequant_dtype=torch.float32,
+            quant_dtype=torch.float8_e4m3fn,
+            x_dtype=None,
+            weight_dtype=None,
+            weight_scale_dtype=torch_npu.float8_e8m0fnu,
+            x_scale_dtype=torch_npu.float8_e8m0fnu,
+        )
+        if self._fused_mxfp8_fc2_grouped:
+            logger.info_once("FastH3 fused MXFP8 FFN using grouped fc2")
+            out = torch_npu.npu_grouped_matmul(
+                x=[swiglu_q],
+                weight=[self.fc2.weight.unsqueeze(0)],
+                scale=[self.fc2.weight_scale.unsqueeze(0)],
+                per_token_scale=[swiglu_scale],
+                split_item=2,
+                group_list_type=0,
+                group_type=0,
+                group_list=group_list,
+                output_dtype=x.dtype,
+                scale_dtype=torch_npu.float8_e8m0fnu,
+                offset=None,
+            )[0]
+        else:
+            out = torch_npu.npu_quant_matmul(
+                swiglu_q,
+                self.fc2.weight,
+                self.fc2.weight_scale,
+                scale_dtype=torch_npu.float8_e8m0fnu,
+                pertoken_scale=swiglu_scale,
+                pertoken_scale_dtype=torch_npu.float8_e8m0fnu,
+                output_dtype=x.dtype,
+                group_sizes=[1, 1, 32],
+            )
+        return out
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        if (
+            self._fused_mxfp8_ffn
+            and not getattr(self, "_fused_mxfp8_ffn_failed", False)
+            and x.device.type == "npu"
+        ):
+            try:
+                return self._forward_fused_mxfp8(x)
+            except Exception as exc:
+                logger.warning("FastH3 fused MXFP8 FFN unavailable; falling back to Linear path: %s", exc)
+                self._fused_mxfp8_ffn_failed = True
         hidden, _ = self.fc1(x)
         hidden = self.act_fn(hidden)
         out, _ = self.fc2(hidden)
@@ -857,6 +1940,212 @@ class MiniMaxH3DiTBlock(nn.Module):
             adaln_cache=adaln_cache,
         )
 
+    def _forward_msplit(
+        self,
+        x: torch.Tensor,
+        *,
+        rope_table: torch.Tensor | None,
+        cu_seqlens: torch.Tensor,
+        max_seqlen: int,
+        packed_total: int | None,
+        num_requests: int,
+        sp_seq_lens: list[int] | None,
+        video_layout: VideoTokenLayout | None,
+        vsa_prefix_segments: tuple[int, ...],
+        reference_kv_state: MiniMaxH3ReferenceKVTier2State | None,
+        reference_kv_compact: bool,
+        vdn_window: VDNLayout | None,
+        t_emb: torch.Tensor,
+        combined_indices: torch.Tensor,
+    ) -> torch.Tensor | None:
+        if not _MSPLIT_CTX.get("active") or _MSPLIT_CTX.get("blocks") is None:
+            return None
+        if (
+            os.environ.get("FASTH3_MSPLIT", "0") != "1"
+            or x.ndim != 2
+            or not x.is_contiguous()
+            or x.dtype != torch.bfloat16
+            or x.device.type != "npu"
+            or reference_kv_compact
+            or vdn_window is not None
+            or video_layout is None
+            or not vsa_prefix_segments
+        ):
+            return None
+        total = int(x.shape[0])
+        if total < 512:
+            return None
+        t0 = ((total // 2) // 128) * 128
+        if t0 <= 0 or t0 >= total:
+            return None
+        device = x.device
+        compute = torch.npu.current_stream(device)
+        aux = _get_msplit_stream(device)
+        blocks = _MSPLIT_CTX["blocks"]
+        next_block = blocks[self.layer_index + 1] if self.layer_index + 1 < len(blocks) else None
+        shift_msa, scale_msa, gate_msa, shift_mlp, scale_mlp, gate_mlp = self.adaln_proj(t_emb)
+        pending_norm = _MSPLIT_CTX.get("pending_norm")
+        pending_event = _MSPLIT_CTX.get("pending_norm_event")
+        if pending_norm is not None:
+            compute.wait_event(pending_event)
+            h_attn = pending_norm
+            _MSPLIT_CTX["pending_norm"] = None
+            _MSPLIT_CTX["pending_norm_event"] = None
+            _MSPLIT_CTX["keepalive"] = []
+        else:
+            h_attn = rms_norm_indexed_scale_shift(
+                x,
+                self.norm1.weight,
+                shift_msa,
+                scale_msa,
+                combined_indices,
+                self.norm1.variance_epsilon,
+            )
+        attn_out = self.attn(
+            h_attn,
+            rope_table=rope_table,
+            cu_seqlens=cu_seqlens,
+            max_seqlen=max_seqlen,
+            packed_total=packed_total,
+            num_requests=num_requests,
+            sp_seq_lens=sp_seq_lens,
+            video_layout=video_layout,
+            vsa_prefix_segments=vsa_prefix_segments,
+            reference_kv_state=reference_kv_state,
+            reference_kv_layer_index=self.layer_index,
+            reference_kv_compact=reference_kv_compact,
+            vdn_window=vdn_window,
+        )
+        next_adaln = None
+        next_ready_evt = None
+        if next_block is not None:
+            registry = getattr(self, "_hook_registry", None)
+            if registry is not None:
+                hook = registry._hooks.get("distributed_layerwise_offload")
+                if hook is not None and getattr(hook, "_prefetched_slot", None) is not None:
+                    next_ready_evt = hook.ready_events[hook._prefetched_slot]
+                    if next_ready_evt is not None:
+                        compute.wait_event(next_ready_evt)
+            next_adaln = next_block.adaln_proj(t_emb)
+        ev_next_adaln = torch.npu.Event()
+        ev_next_adaln.record(compute)
+        try:
+            attn_out.record_stream(aux)
+            x.record_stream(aux)
+            combined_indices.record_stream(aux)
+        except Exception:
+            pass
+        res_mlp = torch.empty_like(x)
+        h_mlp = torch.empty_like(x)
+        hidden_out = torch.empty_like(x)
+        for tensor in (res_mlp, h_mlp, hidden_out):
+            try:
+                tensor.record_stream(aux)
+            except Exception:
+                pass
+        _msplit_gate_rms_norm_rows(
+            res_mlp, h_mlp, x, gate_msa, attn_out,
+            self.norm2.weight, shift_mlp, scale_mlp, combined_indices,
+            self.norm2.variance_epsilon, 0, t0,
+        )
+        ev_c0 = torch.npu.Event()
+        ev_c0.record(compute)
+        with torch.npu.stream(aux):
+            aux.wait_event(ev_c0)
+            _msplit_gate_rms_norm_rows(
+                res_mlp, h_mlp, x, gate_msa, attn_out,
+                self.norm2.weight, shift_mlp, scale_mlp, combined_indices,
+                self.norm2.variance_epsilon, t0, total - t0,
+            )
+            ev_c1 = torch.npu.Event()
+            ev_c1.record(aux)
+        out0 = self.mlp(h_mlp[:t0])
+        ev_mlp0 = torch.npu.Event()
+        ev_mlp0.record(compute)
+        compute.wait_event(ev_c1)
+        out1 = self.mlp(h_mlp[t0:])
+        ev_mlp1 = torch.npu.Event()
+        ev_mlp1.record(compute)
+        _msdebug = os.environ.get("FASTH3_MSPLIT_DEBUG", "0") == "1" and self.layer_index < 8
+        if _msdebug:
+            torch.npu.synchronize()
+            logger.warning(
+                "MSPLIT dbg block=%d h_attn_fin=%s attn_fin=%s res_fin=%s hmlp_fin=%s out0_fin=%s out1_fin=%s",
+                self.layer_index,
+                bool(torch.isfinite(h_attn).all().item()),
+                bool(torch.isfinite(attn_out).all().item()),
+                bool(torch.isfinite(res_mlp).all().item()),
+                bool(torch.isfinite(h_mlp).all().item()),
+                bool(torch.isfinite(out0).all().item()),
+                bool(torch.isfinite(out1).all().item()),
+            )
+        try:
+            out0.record_stream(aux)
+            out1.record_stream(aux)
+        except Exception:
+            pass
+        if next_block is not None:
+            next_shift_msa, next_scale_msa, _, _, _, _ = next_adaln
+            next_norm_buf = torch.empty_like(x)
+            try:
+                next_norm_buf.record_stream(aux)
+            except Exception:
+                pass
+        else:
+            next_shift_msa = next_scale_msa = next_norm_buf = None
+        ev_next_norm = torch.npu.Event()
+        with torch.npu.stream(aux):
+            aux.wait_event(ev_mlp0)
+            _msplit_indexed_gate_rows(
+                hidden_out, res_mlp, gate_mlp, out0, combined_indices, 0, t0
+            )
+            if next_block is not None:
+                if next_ready_evt is not None:
+                    aux.wait_event(next_ready_evt)
+                aux.wait_event(ev_next_adaln)
+                _msplit_rms_norm_rows(
+                    next_norm_buf, hidden_out, next_block.norm1.weight,
+                    next_shift_msa, next_scale_msa, combined_indices,
+                    next_block.norm1.variance_epsilon, 0, t0,
+                )
+            aux.wait_event(ev_mlp1)
+            _msplit_indexed_gate_rows(
+                hidden_out[t0:], res_mlp[t0:], gate_mlp, out1, combined_indices[t0:], 0, total - t0
+            )
+            if next_block is not None:
+                _msplit_rms_norm_rows(
+                    next_norm_buf[t0:], hidden_out[t0:], next_block.norm1.weight,
+                    next_shift_msa, next_scale_msa, combined_indices[t0:],
+                    next_block.norm1.variance_epsilon, 0, total - t0,
+                )
+            ev_next_norm.record(aux)
+        compute.wait_event(ev_c1)
+        if next_block is not None:
+            _MSPLIT_CTX["pending_norm"] = next_norm_buf
+            _MSPLIT_CTX["pending_norm_event"] = ev_next_norm
+        else:
+            compute.wait_event(ev_next_norm)
+        _keep = _MSPLIT_CTX.get("keepalive")
+        if _keep is not None:
+            _keep.extend([
+                x, attn_out, res_mlp, h_mlp, hidden_out, out0, out1,
+                next_norm_buf, gate_msa, shift_mlp, scale_mlp, gate_mlp,
+                shift_msa, scale_msa,
+            ])
+            if next_block is not None:
+                _keep.extend([next_shift_msa, next_scale_msa, next_block.norm1.weight])
+        if os.environ.get("FASTH3_MSPLIT_DEBUG", "0") == "1" and _MSPLIT_CTX.get("debug_left", 0) > 0:
+            _MSPLIT_CTX["debug_left"] -= 1
+            torch.npu.synchronize()
+            _ok_h = bool(torch.isfinite(hidden_out).all().item())
+            _ok_n = True if next_norm_buf is None else bool(torch.isfinite(next_norm_buf).all().item())
+            if not _ok_h or not _ok_n or self.layer_index in (0, 49):
+                logger.warning(
+                    "MSPLIT end block=%d hidden_fin=%s next_norm_fin=%s",
+                    self.layer_index, _ok_h, _ok_n,
+                )
+        return hidden_out
+
     def forward(
         self,
         x: torch.Tensor,
@@ -882,6 +2171,25 @@ class MiniMaxH3DiTBlock(nn.Module):
         norm1 -> scale/shift -> attention -> gated residual, followed by
         norm2 -> scale/shift -> MLP -> gated residual.
         """
+        if _MSPLIT_CTX.get("active"):
+            msplit_out = self._forward_msplit(
+                x,
+                rope_table=rope_table,
+                cu_seqlens=cu_seqlens,
+                max_seqlen=max_seqlen,
+                packed_total=packed_total,
+                num_requests=num_requests,
+                sp_seq_lens=sp_seq_lens,
+                video_layout=video_layout,
+                vsa_prefix_segments=vsa_prefix_segments,
+                reference_kv_state=reference_kv_state,
+                reference_kv_compact=reference_kv_compact,
+                vdn_window=vdn_window,
+                t_emb=t_emb,
+                combined_indices=combined_indices,
+            )
+            if msplit_out is not None:
+                return msplit_out
         (
             shift_msa,
             scale_msa,
@@ -928,3 +2236,5 @@ class MiniMaxH3DiTBlock(nn.Module):
         residual = x
         h = self.mlp(h)
         return indexed_gate(residual, gate_mlp, h, combined_indices)
+
+

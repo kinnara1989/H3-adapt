@@ -1,5 +1,11 @@
-8fa98a918b60151265af8bf40dfa2b3c  H3-adapt/fasth3-results-20261221/videos/latest/omni_va_f124_bf16.mp4
-a846c0ba61dd9204920b2a901bc4e115  H3-adapt/fasth3-results-20261221/videos/latest/omni_va_f124_mxfp8.mp4
-86e79b00d4f025d16eb655a7a9a6ef1b  H3-adapt/fasth3-results-20261221/videos/latest/v1_t2va_f362_bf16_run3.mp4
-db81c4323559ec5024c9217ebe5712eb  H3-adapt/fasth3-results-20261221/videos/latest/v1_t2va_f362_mxfp8_run3.mp4
-26fd7bf9e55f468f45c1b0fb93ce77c4  H3-adapt/fasth3-results-20261221/videos/latest/v1_t2va_f362_mxfp8_fastest_25.074s.mp4
+79218a68ef3dce74a798e90566fb8f9b  omni_ref2va_img_base_10s.mp4
+2e5994d0e8358337f0fab4fabf21f4b9  omni_ref2va_img_base_15s.mp4
+e1002f2b57875b2d54fa066fdac08df4  omni_ref2va_img_base_5s.mp4
+45d37e3def015d4f3b2ddfb2ce4b08a4  omni_ref2va_va_base_10s.mp4
+6fbbe0c571306247f82207e545a1f4d6  omni_ref2va_va_base_15s.mp4
+20bed37ca604754bf73d94662b942823  omni_ref2va_va_base_5s.mp4
+8fa98a918b60151265af8bf40dfa2b3c  omni_va_f124_bf16.mp4
+a846c0ba61dd9204920b2a901bc4e115  omni_va_f124_mxfp8.mp4
+86e79b00d4f025d16eb655a7a9a6ef1b  v1_t2va_f362_bf16_run3.mp4
+26fd7bf9e55f468f45c1b0fb93ce77c4  v1_t2va_f362_mxfp8_fastest_25.074s.mp4
+db81c4323559ec5024c9217ebe5712eb  v1_t2va_f362_mxfp8_run3.mp4

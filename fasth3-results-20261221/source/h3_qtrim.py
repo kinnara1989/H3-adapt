@@ -40,7 +40,7 @@ def _schedule(sizes, prefix, keep, n, heads, stream):
 def qtrim(q, k, v, mask, sizes, prefix, keep):
     _, heads, seq, dim = q.shape
     n = seq // 128
-    assert q.shape == k.shape == v.shape == (1, 14, n*128, 128)
+    assert q.shape == k.shape == v.shape == (1, heads, n * 128, 128)
     assert mask.shape == (1, heads, n, n) and mask.dtype == torch.int8
     assert all(t.dtype == torch.bfloat16 and t.is_contiguous() for t in (q,k,v))
     stream = torch.npu.current_stream().npu_stream

@@ -19,9 +19,61 @@ import triton
 import triton.language as tl
 
 
-def _call_bsa(query, key, value, mask, block_x, block_y, scale_value, lse_flag=0):
+def _quantize_mxfp8_bsa(q, k, v):
+    """Quantize BSA Q/K/V for CANN V3 MXFP8 OCP (quant_mode=4).
+
+    CANN's MXFP8 BSA kernel is separate from the transformer MXFP8 linear
+    path. Q/K use head-dimension groups; V uses sequence-axis groups, matching
+    the A5 operator probe and the arch35 kernel's E8M0 scale layouts.
+    """
+    import torch_npu
+
+    packed = []
+    for tensor, axis in ((q, -1), (k, -1), (v, 2)):
+        data, scales = torch_npu.npu_dynamic_mx_quant(
+            tensor, axis=axis, dst_type=torch_npu.float8_e4m3fn
+        )
+        if scales.ndim == 4:
+            if axis == 2:
+                scales = scales.reshape(
+                    tensor.shape[0], tensor.shape[1], -1, 2, tensor.shape[3]
+                ).transpose(-1, -2).contiguous()
+            else:
+                scales = scales.reshape(*tensor.shape[:3], 2, tensor.shape[3] // 64)
+        packed.append((data, scales))
+    return packed
+
+
+def _call_bsa(query, key, value, mask, block_x, block_y, scale_value, lse_flag=0, scales=None):
     import mindiesd  # noqa: F401
     import mindiesd.layers.flash_attn.sparse_flash_attn  # noqa: F401
+
+    if query.dtype == torch.float8_e4m3fn:
+        # mindiesd's compatibility wrapper in the current image rejects
+        # quant_mode=4 before dispatch. Use the CANN transformer op builder,
+        # whose V3 interface exposes MXFP8 OCP directly.
+        from cann_ops_transformer.ops.attention.block_sparse_attention.block_sparse_attention import (
+            block_sparse_attention,
+        )
+
+        return block_sparse_attention(
+            query=query,
+            key=key,
+            value=value,
+            block_sparse_mask=mask,
+            block_shape=[block_x, block_y],
+            q_input_layout="BNSD",
+            kv_input_layout="BNSD",
+            num_key_value_heads=query.shape[1],
+            scale_value=scale_value,
+            inner_precise=int(os.environ.get("FASTH3_BSA_INNER_PRECISE", "4")),
+            return_softmax_lse=bool(lse_flag),
+            quant_mode=4,
+            q_dequant_scale=scales[0],
+            k_dequant_scale=scales[1],
+            v_dequant_scale=scales[2],
+            attention_out_dtype=torch.bfloat16,
+        )
 
     return torch.ops.mindiesd.block_sparse_attention(
         query=query,
@@ -33,7 +85,7 @@ def _call_bsa(query, key, value, mask, block_x, block_y, scale_value, lse_flag=0
         kv_input_layout="BNSD",
         num_key_value_heads=query.shape[1],
         scale_value=scale_value,
-        inner_precise=4,
+        inner_precise=int(os.environ.get("FASTH3_BSA_INNER_PRECISE", "4")),
         softmax_lse_flag=lse_flag,
     )
 
@@ -210,11 +262,22 @@ def pair_combine(o_s, o_e, lse_s, lse_e, empty, block_size=64, block_r=128):
     return out
 
 
-def paired_block_sparse_attention(query, key, value, mask, block_size, softmax_scale):
+def paired_block_sparse_attention(
+    query, key, value, mask, block_size, softmax_scale, return_parts=False
+):
     """query/key/value BNSD [B,H,S,D] bf16; mask int8 [B,H,QB,KB]."""
     if block_size not in (64, 128):
         out, _ = _call_bsa(query, key, value, mask, block_size, block_size, softmax_scale, 0)
         return out
+    if os.environ.get("FASTH3_BSA_MXFP8", "0") == "1":
+        # Attach scales to the quantized tensors without changing the public
+        # call signature used by the existing pair-split implementation.
+        (query, query_scale), (key, key_scale), (value, value_scale) = _quantize_mxfp8_bsa(
+            query, key, value
+        )
+        mxfp8_scales = (query_scale, key_scale, value_scale)
+    else:
+        mxfp8_scales = None
     # The Python slice/subtract/amax path materializes several full mask
     # tensors.  The fused path computes shared/exclusive masks in one Triton
     # launch and preserves the exact logical 64-block routing.
@@ -229,8 +292,8 @@ def paired_block_sparse_attention(query, key, value, mask, block_size, softmax_s
     else:
         shared, excl, empty = build_pair_masks(mask)
     if os.environ.get("FASTH3_BSA_PAIR_PARALLEL", "0") != "1":
-        o_s, lse_s = _call_bsa(query, key, value, shared, block_size * 2, block_size, softmax_scale, 1)
-        o_e, lse_e = _call_bsa(query, key, value, excl, block_size, block_size, softmax_scale, 1)
+        o_s, lse_s = _call_bsa(query, key, value, shared, block_size * 2, block_size, softmax_scale, 1, mxfp8_scales)
+        o_e, lse_e = _call_bsa(query, key, value, excl, block_size, block_size, softmax_scale, 1, mxfp8_scales)
     else:
         # The two branches read immutable Q/K/V and have disjoint masks. Queue
         # them independently, then join only before the numerically exact LSE
@@ -238,14 +301,16 @@ def paired_block_sparse_attention(query, key, value, mask, block_size, softmax_s
         shared_stream = torch.npu.Stream(device=query.device)
         exclusive_stream = torch.npu.Stream(device=query.device)
         with torch.npu.stream(shared_stream):
-            o_s, lse_s = _call_bsa(query, key, value, shared, block_size * 2, block_size, softmax_scale, 1)
+            o_s, lse_s = _call_bsa(query, key, value, shared, block_size * 2, block_size, softmax_scale, 1, mxfp8_scales)
             shared_done = torch.npu.Event()
             shared_done.record(shared_stream)
         with torch.npu.stream(exclusive_stream):
-            o_e, lse_e = _call_bsa(query, key, value, excl, block_size, block_size, softmax_scale, 1)
+            o_e, lse_e = _call_bsa(query, key, value, excl, block_size, block_size, softmax_scale, 1, mxfp8_scales)
             exclusive_done = torch.npu.Event()
             exclusive_done.record(exclusive_stream)
         current = torch.npu.current_stream(query.device)
         current.wait_event(shared_done)
         current.wait_event(exclusive_done)
+    if return_parts:
+        return o_s, lse_s, o_e, lse_e, empty
     return pair_combine(o_s, o_e, lse_s, lse_e, empty, block_size=block_size)
