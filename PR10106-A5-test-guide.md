@@ -18,6 +18,21 @@ assert 6 == (((4 + 2) + 0) + 4)
 
 期望 4 个 step 的 `blocks_read` 为 `4, 2, 0, 4`（合计 10），实际是 `4, 2, 0, 0`（合计 6）：第 4 步 budget 设为 `(0, 0)` 时本应把 GPU 缓存全部淘汰并重读 4 个块，但没有重读。
 
+### 原始报错（CUDA `vllm-omni #23279`）
+
+```text
+tests/diffusion/models/qwen_image/test_qwen_image_fused_qk_norm_rope.py::test_qwen_image_fused_qk_norm_rope_torch_compile_fullgraph_capture
+  /usr/local/lib/python3.12/dist-packages/torch/_inductor/lowering.py:2774: UserWarning: Torchinductor does not support code generation for complex operators. Performance may be worse than eager.
+    warnings.warn(
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+Running Summary
+=================================================================== short test summary info ====================================================================
+FAILED tests/diffusion/models/minimax_h3/test_file_backed_offload.py::test_cuda_cache_promotion_and_eviction - assert 6 == (((4 + 2) + 0) + 4)
+===================================== 1 failed, 239 passed, 23 skipped, 11485 deselected, 25 warnings in 377.00s (0:06:17) =====================================
+🚨 Error: The command exited with status 1
+user command error: exit status 1
+```
+
 ### 根因
 `vllm_omni/diffusion/offloader/block_cache.py` 的 `begin_step` 用分配器 `memory_allocated` 差值来测量每个缓存块占用的 GPU 字节：
 
@@ -61,6 +76,37 @@ self.gpu_sizes[i] = max(self.sizes[i], allocated)
 - `test_online_expert_load[mxfp8]`
 
 报错都是 `get_quant_method(<Mock spec='RoutedExperts'>, ...)` 返回 `None`，期望 `'int8'` / `'mxfp8'` / `AscendOnlineMoEMethod`。
+
+### 原始报错（NPU A5 `vllm-omni-npu-ci #14962`）
+
+```text
+FAILED tests/diffusion/quantization/test_ascend_online_moe.py::test_stage_expert_selection[spec0-int8-ar] - AssertionError: assert None == 'int8'
+ +  where None = get_quant_method(<Mock spec='RoutedExperts' id='281469808706720'>, 'model.experts')
+ +    where get_quant_method = <vllm_omni.quantization.int8_config.DiffusionInt8Config object at 0xfffecbf65ee0>.get_quant_method
+FAILED tests/diffusion/quantization/test_ascend_online_moe.py::test_stage_expert_selection[spec2-mxfp8-ar] - AssertionError: assert None == 'mxfp8'
+ +  where None = get_quant_method(<Mock spec='RoutedExperts' id='281469808696000'>, 'model.experts')
+ +    where get_quant_method = <vllm_omni.quantization.mxfp8_config.DiffusionMXFP8Config object at 0xfffed27b6bd0>.get_quant_method
+FAILED tests/diffusion/quantization/test_ascend_online_moe.py::test_stage_expert_selection[spec3-mxfp8-ar] - AssertionError: assert None == 'mxfp8'
+ +  where None = get_quant_method(<Mock spec='RoutedExperts' id='281469810120256'>, 'model.experts')
+ +    where get_quant_method = <vllm_omni.quantization.component_config.ComponentQuantizationConfig object at 0xfffed27b5ca0>.get_quant_method
+FAILED tests/diffusion/quantization/test_ascend_online_moe.py::test_online_moe_weight_only_selects_routed_experts[int8_per_channel_static-int8-ar] - AssertionError: assert None == 'int8'
+ +  where None = get_quant_method(<Mock spec='RoutedExperts' id='281469918388992'>, 'model.layers.0.mlp.experts')
+ +    where get_quant_method = <vllm_omni.quantization.int8_config.DiffusionInt8Config object at 0xfffed2802270>.get_quant_method
+FAILED tests/diffusion/quantization/test_ascend_online_moe.py::test_online_moe_weight_only_selects_routed_experts[int8_per_channel_static-int8-dit_ascend] - AssertionError: assert None == 'int8'
+ +  where None = get_quant_method(<Mock spec='RoutedExperts' id='281469918393504'>, 'model.layers.0.mlp.experts')
+ +    where get_quant_method = <vllm_omni.quantization.int8_config.DiffusionInt8Config object at 0xfffed2803770>.get_quant_method
+FAILED tests/diffusion/quantization/test_ascend_online_moe.py::test_online_moe_weight_only_selects_routed_experts[mxfp8-mxfp8-ar] - AssertionError: assert None == 'mxfp8'
+ +  where None = get_quant_method(<Mock spec='RoutedExperts' id='281469918396640'>, 'model.layers.0.mlp.experts')
+ +    where get_quant_method = <vllm_omni.quantization.mxfp8_config.DiffusionMXFP8Config object at 0xfffed2806e10>.get_quant_method
+FAILED tests/diffusion/quantization/test_ascend_online_moe.py::test_online_moe_weight_only_selects_routed_experts[mxfp8-mxfp8-dit_ascend] - AssertionError: assert None == 'mxfp8'
+ +  where None = get_quant_method(<Mock spec='RoutedExperts' id='281469918398512'>, 'model.layers.0.mlp.experts')
+ +    where get_quant_method = <vllm_omni.quantization.mxfp8_config.DiffusionMXFP8Config object at 0xfffed2804920>.get_quant_method
+FAILED tests/diffusion/quantization/test_ascend_online_moe.py::test_online_expert_load[mxfp8] - AssertionError: assert False
+ +  where False = isinstance(None, <class 'vllm_omni.platforms.npu.layers.moe.online_moe.AscendOnlineMoEMethod'>)
+============================================= 8 failed, 12 passed, 23 skipped, 53 deselected, 3 warnings in 3.93s =============================================
+🚨 Error: The command exited with status 1
+user command error: exit status 1
+```
 
 ### 根因
 这些用例都走 `DiffusionInt8Config` / `DiffusionMXFP8Config` 的 NPU 分支，门禁是：
