@@ -47,7 +47,7 @@ bash experiments/mxfp8_omni_quick.sh
 
 `videos/latest/` 只保留最新代表性结果：
 
-- `v1_t2va_f362_mxfp8_8card_fastest_13.412s.mp4` 对应最新 8 卡最快结果：X-Inference 13.412 s、端到端 wall 13.447 s、DiT diffuse 11.547 s、峰值显存 15,320 MB；1344×768 / 362 帧 / 24 fps + AAC 32 kHz stereo；8 卡 SP=8、4 steps、tile64、sparsity 0.9、MXFP8、fused FFN、shared activation quant、BSA pair-split、head-chunk overlap(3+4)、VAE stack tiling；3 次输出 MD5 一致 `92a83e7e1522c612cb08ce044df77ccc`；相对旧 8 卡 BF16 E2E 约 −52%。
+- `v1_t2va_f124_mxfp8_8card_fastest_4.022s.mp4` / `v1_t2va_f243_mxfp8_8card_fastest_8.018s.mp4` / `v1_t2va_f362_mxfp8_8card_fastest_13.412s.mp4`：8 卡 T2VA MXFP8 5/10/15s（1344×768 768P、24fps）3 次中位 X-Inference 4.022 / 8.018 / 13.412 s，DiT 3.317 / 6.684 / 11.547 s，峰值 9.96 / 12.68 / 15.32 GB；各时长 3 次 MD5 一致。 对应最新 8 卡最快结果：X-Inference 13.412 s、端到端 wall 13.447 s、DiT diffuse 11.547 s、峰值显存 15,320 MB；1344×768 / 362 帧 / 24 fps + AAC 32 kHz stereo；8 卡 SP=8、4 steps、tile64、sparsity 0.9、MXFP8、fused FFN、shared activation quant、BSA pair-split、head-chunk overlap(3+4)、VAE stack tiling；3 次输出 MD5 一致 `92a83e7e1522c612cb08ce044df77ccc`；相对旧 8 卡 BF16 E2E 约 −52%。
 - `v1_t2va_f362_mxfp8_fastest_25.074s.mp4` 对应最新 4 卡最快结果：E2E 25.074 s、DiT 22.291 s、1344×768 / 362 帧 / 24 fps + AAC 32 kHz stereo，开启 MXFP8、preencode MP4、prompt cache、head-chunk overlap、shared activation quant、fused gate untile 和 VAE stack tiling；音频 PCM 与上一版逐样本一致，视频相对上一版 SSIM 0.9854（VAE tile 合批带来的数值舍入差异）；
 - `v1_t2va_f362_bf16_run3.mp4` / `v1_t2va_f362_mxfp8_run3.mp4`：V1 362 帧 BF16 与 MXFP8；
 - `omni_va_f124_bf16.mp4` / `omni_va_f124_mxfp8.mp4`：Omni 124 帧 BF16 与 MXFP8；
