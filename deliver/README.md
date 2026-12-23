@@ -1,12 +1,12 @@
-# FastH3 on Ascend A5 (Ascend950DT) NPU — 部署指导
+# FastH3 on Ascend A5 NPU — 部署指导
 
-> 本交付面向 **A5（Ascend950DT）** 平台。当前 QTrim `.so` 与验证结果均基于 A5 环境；若部署到其它 SOC，需要按 `operators/qtrim/README.md` 重新编译。
+> 本交付面向 **A5** 平台（镜像 `quay.io/ascend/vllm-omni:v0.34.0-a5`）。当前 QTrim `.so` 与验证结果均基于 A5 环境；若部署到其它 SOC，需要按 `operators/qtrim/README.md` 重新编译。
 
 ## 1. 背景说明
 
 ### 1.1 功能
 
-在 **A5（Ascend950DT）** NPU 上运行 MiniMax H3 系列视频生成模型，使用 vLLM-Omni 的 OpenAI 兼容 Video API。本交付覆盖：
+在 **A5** NPU 上运行 MiniMax H3 系列视频生成模型，使用 vLLM-Omni 的 OpenAI 兼容 Video API。本交付覆盖：
 
 - **V1（FastH3-VSA-Fused/FL2VA）**：支持 T2VA、FL2VA，4 steps，tile64，sparsity 0.9
 - **Omni（FastH3-Omni-8-Step-Fused/Ref2VA）**：仅 Ref2VA（3 图参考、音视频参考），8 steps，tile128，sparsity 0.9
@@ -45,15 +45,24 @@
 
 ### 2.1 硬件
 
-当前交付在 **Ascend950DT**（A5 系列）环境验证；其它 Ascend SOC 需确认架构兼容并按需重编 QTrim operator。
+当前交付在 **A5** 平台验证（`npu-smi` 设备显示为 `Ascend950DT`）；其它 SOC 需确认架构兼容并按需重编 QTrim operator。
 
 ### 2.2 镜像
 
-使用原始 vLLM-Omni 镜像，容器内已包含 CANN、torch/torch_npu、transformers、diffusers、numpy、MindIE-SD 等依赖。vLLM-Omni 源码树固定位于：
+当前实际使用镜像：
+
+| 项目 | 值 |
+| --- | --- |
+| 镜像 | `quay.io/ascend/vllm-omni:v0.34.0-a5` |
+| Image ID | `sha256:4081d9b59ef1da0315f97ea0de04cd90ee377f13299f68c602c92bb1eeb66ebd` |
+
+容器内已包含 CANN、torch/torch_npu、transformers、diffusers、numpy、MindIE-SD 等依赖。vLLM-Omni 源码树固定位于：
 
 ```text
 /vllm-workspace/vllm-omni
 ```
+
+> `/vllm-workspace/vllm-omni` 位于容器内，不要用宿主机目录覆盖。
 
 ### 2.3 软件基线
 
@@ -66,8 +75,28 @@
 
 ### 2.4 交付包目录与路径约定
 
+建议在宿主机准备单一挂载目录 `fasth3-bundle/`，容器只挂载这个目录：
+
 ```text
-deliver/                              # 本交付包（可整体挂载/拷贝进容器）
+fasth3-bundle/                        # 宿主机目录，整体挂载到容器 /workspace/fasth3
+├── deliver/                          # 本交付包
+├── models/                           # 模型/融合产物
+└── assets/                           # 请求素材
+```
+
+容器内路径：
+
+```bash
+export FASTH3_ROOT=/workspace/fasth3
+export DELIVER=${FASTH3_ROOT}/deliver
+export MODELS=${FASTH3_ROOT}/models
+export ASSETS=${FASTH3_ROOT}/assets
+```
+
+交付包目录：
+
+```text
+deliver/                              # 本交付包
 ├── README.md                         # 本部署指导
 ├── patches/
 │   ├── 0001_h3_prod.patch            # Python/Triton/配置等源码 patch
@@ -88,9 +117,9 @@ deliver/                              # 本交付包（可整体挂载/拷贝进
 - `/vllm-workspace/vllm-omni` 为**固定绝对路径**（镜像内 vllm-omni 源码树）。
 - 交付包、模型、素材、端口等路径可随新环境变化，下面统一使用变量 `$DELIVER`、`$MODELS`、`$ASSETS` 等。
 
-### 2.5 应用源码 patch
+### 2.5 应用源码 patch（容器内执行）
 
-以下命令在目标容器内执行：
+以下命令均在目标容器内执行：
 
 ```bash
 export DELIVER=/path/to/deliver
@@ -113,7 +142,9 @@ patch -p1 < "$DELIVER/patches/0001_h3_prod.patch"
 
 如果 `git apply --check` 失败，先确认基线为 `06a28821a7f72bdb436c3df656b10f67fded0846` 且源码树无其他改动。
 
-### 2.6 安装 QTrim 二进制
+### 2.6 安装 QTrim 二进制（容器内执行）
+
+以下命令均在目标容器内执行；`.so` 先随 `fasth3-bundle/deliver` 放到宿主机，再在容器内从 `$DELIVER/operators/qtrim/` 拷到固定的 vllm-omni 目录：
 
 ```bash
 mkdir -p /vllm-workspace/vllm-omni/vllm_omni/diffusion/attention/ops/lib
@@ -134,7 +165,44 @@ ls -l /vllm-workspace/vllm-omni/vllm_omni/diffusion/attention/ops/lib/
 
 ---
 
-## 3. 权重准备与下载
+## 3. 创建容器（宿主机执行）
+
+在宿主机 `fasth3-bundle/` 的父目录执行：
+
+```bash
+export FASTH3_BUNDLE=$PWD/fasth3-bundle
+export IMAGE=quay.io/ascend/vllm-omni:v0.34.0-a5
+
+docker run -itd --name fasth3-a5 \
+  --ipc=host --shm-size=64g --privileged \
+  --device=/dev/davinci0 --device=/dev/davinci1 \
+  --device=/dev/davinci2 --device=/dev/davinci3 \
+  --device=/dev/davinci4 --device=/dev/davinci5 \
+  --device=/dev/davinci6 --device=/dev/davinci7 \
+  --device=/dev/davinci_manager --device=/dev/devmm_svm --device=/dev/hisi_hdc \
+  -v /usr/local/dcmi:/usr/local/dcmi \
+  -v /usr/local/bin/npu-smi:/usr/local/bin/npu-smi \
+  -v /usr/local/Ascend/driver:/usr/local/Ascend/driver \
+  -v "${FASTH3_BUNDLE}:/workspace/fasth3" \
+  -v /dev/shm:/dev/shm \
+  -p 9160:9160 -p 9161:9161 -p 9162:9162 -p 9163:9163 \
+  "${IMAGE}" bash
+
+docker exec -it fasth3-a5 bash
+```
+
+进入容器后设置路径：
+
+```bash
+export FASTH3_ROOT=/workspace/fasth3
+export DELIVER=${FASTH3_ROOT}/deliver
+export MODELS=${FASTH3_ROOT}/models
+export ASSETS=${FASTH3_ROOT}/assets
+```
+
+后续 patch 应用、QTrim `.so` 拷贝、权重准备和服务启动均在**容器内**执行。
+
+## 4. 权重准备与下载
 
 以下为上游模型地址；本地路径可自行调整，使用 `$MODELS` 表示模型根目录：
 
@@ -179,11 +247,11 @@ hf download lightx2v/LightVAE \
 
 ---
 
-## 4. 服务部署
+## 5. 服务部署
 
 以下命令在容器内执行。
 
-### 4.1 公共环境变量
+### 5.1 公共环境变量
 
 ```bash
 source /usr/local/Ascend/ascend-toolkit/set_env.sh
@@ -209,7 +277,7 @@ export LIGHTVAE="$MODELS/lightvae/lightvae-lite-h3-decoder.safetensors"
 并行参数中的 `N` 为卡数；4 卡用 4，8 卡用 8：
 `--num-gpus N --usp N --text-encoder-tp-size N --vae-patch-parallel-size N`。
 
-### 4.2 V1 默认配置（BF16 + 官方 VAE）
+### 5.2 V1 默认配置（BF16 + 官方 VAE）
 
 ```bash
 N=4
@@ -229,7 +297,7 @@ vllm serve "$MODELS/FastH3-VSA-Fused/FL2VA" \
   --fastvideo-vsa-sparsity 0.9
 ```
 
-### 4.3 V1 极速配置（MXFP8 + LightVAE + LOSSY_OPT）
+### 5.3 V1 极速配置（MXFP8 + LightVAE + LOSSY_OPT）
 
 ```bash
 N=4
@@ -251,7 +319,7 @@ vllm serve "$MODELS/FastH3-VSA-Fused/FL2VA" \
   --fastvideo-vsa-sparsity 0.9
 ```
 
-### 4.4 Omni 默认配置（BF16 + 官方 VAE）
+### 5.4 Omni 默认配置（BF16 + 官方 VAE）
 
 ```bash
 N=4
@@ -271,7 +339,7 @@ vllm serve "$MODELS/FastH3-Omni-8-Step-Fused/Ref2VA" \
   --fastvideo-vsa-sparsity 0.9
 ```
 
-### 4.5 Omni 极速配置（MXFP8 + LightVAE + LOSSY_OPT）
+### 5.5 Omni 极速配置（MXFP8 + LightVAE + LOSSY_OPT）
 
 ```bash
 N=4
@@ -298,7 +366,7 @@ vllm serve "$MODELS/FastH3-Omni-8-Step-Fused/Ref2VA" \
 - 极速配置：MXFP8 与 LightVAE 都使用原生 CLI 参数；`H3_LOSSY_OPT=1` 显式开启有损优化。
 - `H3_LOSSY_OPT=1` 包含：VAE `stack_tiling`（非 bitwise，历史 SSIM≈0.9854）与 audio VAE 的 `dec_in_proj`/`decoder` BF16（encoder 保持 FP32）。默认关闭，严格精度场景不要开启。
 
-### 4.6 就绪检查与停止
+### 5.6 就绪检查与停止
 
 ```bash
 until curl -sf http://127.0.0.1:9160/health >/dev/null; do sleep 5; done
@@ -309,7 +377,7 @@ curl -s http://127.0.0.1:9160/v1/models
 
 ---
 
-## 5. 服务调用
+## 6. 服务调用
 
 请求参数与既有基线保持一致：
 
@@ -379,4 +447,4 @@ curl -X POST "${BASE_URL}/v1/videos/sync" \
 | `operators/qtrim/source/` | QTrim 源码与构建脚本 |
 | `source/` | 内部归档源码（清理后 optimizations、v4_overlay、vllm_omni 改动文件、scripts、qtrim） |
 
-测试结果将在完成后补充到 `deliver/TEST_RESULTS.md`。
+4 卡清理后性能与媒体校验结果见 `TEST_RESULTS.md` 与 `test_results/`。
