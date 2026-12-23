@@ -1,10 +1,12 @@
-# FastH3 on Ascend NPU — 部署指导
+# FastH3 on Ascend A5 (Ascend950DT) NPU — 部署指导
+
+> 本交付面向 **A5（Ascend950DT）** 平台。当前 QTrim `.so` 与验证结果均基于 A5 环境；若部署到其它 SOC，需要按 `operators/qtrim/README.md` 重新编译。
 
 ## 1. 背景说明
 
 ### 1.1 功能
 
-在 Ascend NPU 上运行 MiniMax H3 系列视频生成模型，使用 vLLM-Omni 的 OpenAI 兼容 Video API。本交付覆盖：
+在 **A5（Ascend950DT）** NPU 上运行 MiniMax H3 系列视频生成模型，使用 vLLM-Omni 的 OpenAI 兼容 Video API。本交付覆盖：
 
 - **V1（FastH3-VSA-Fused/FL2VA）**：支持 T2VA、FL2VA，4 steps，tile64，sparsity 0.9
 - **Omni（FastH3-Omni-8-Step-Fused/Ref2VA）**：仅 Ref2VA（3 图参考、音视频参考），8 steps，tile128，sparsity 0.9
