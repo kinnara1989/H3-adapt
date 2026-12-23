@@ -7,5 +7,6 @@ e1002f2b57875b2d54fa066fdac08df4  omni_ref2va_img_base_5s.mp4
 8fa98a918b60151265af8bf40dfa2b3c  omni_va_f124_bf16.mp4
 a846c0ba61dd9204920b2a901bc4e115  omni_va_f124_mxfp8.mp4
 86e79b00d4f025d16eb655a7a9a6ef1b  v1_t2va_f362_bf16_run3.mp4
+92a83e7e1522c612cb08ce044df77ccc  v1_t2va_f362_mxfp8_8card_fastest_13.412s.mp4
 26fd7bf9e55f468f45c1b0fb93ce77c4  v1_t2va_f362_mxfp8_fastest_25.074s.mp4
 db81c4323559ec5024c9217ebe5712eb  v1_t2va_f362_mxfp8_run3.mp4

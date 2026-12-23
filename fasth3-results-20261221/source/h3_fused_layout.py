@@ -514,7 +514,7 @@ def _transpose_pad_pool3_kernel(X0, X1, X2, SIZES, O0, O1, O2, P0, P1, P2,
 def _gather_transpose_pad_pool3_kernel(
     X0, X1, X2, INDEX, SIZES, O0, O1, O2, P0, P1, P2,
     STRIDE_B, STRIDE_S, T_OUT, H, NB,
-    D: tl.constexpr, BLOCK_T: tl.constexpr,
+    D: tl.constexpr, BLOCK_T: tl.constexpr, BLOCK_D: tl.constexpr,
 ):
     bh = tl.program_id(0)
     blk = tl.program_id(1)
@@ -525,20 +525,22 @@ def _gather_transpose_pad_pool3_kernel(
     valid = rows < sz
     offs_t = blk * BLOCK_T + rows
     src_t = tl.load(INDEX + offs_t, mask=valid, other=0).to(tl.int64)
-    cols = tl.arange(0, D)
-    ip = (b * STRIDE_B + src_t * STRIDE_S)[:, None] + h * D + cols[None, :]
-    op = ((b * H + h) * T_OUT + offs_t)[:, None] * D + cols[None, :]
-    x0 = tl.load(X0 + ip, mask=valid[:, None], other=0.)
-    x1 = tl.load(X1 + ip, mask=valid[:, None], other=0.)
-    x2 = tl.load(X2 + ip, mask=valid[:, None], other=0.)
-    tl.store(O0 + op, x0)
-    tl.store(O1 + op, x1)
-    tl.store(O2 + op, x2)
-    pm = (cols < D) & (blk < NB)
-    tl.store(P0 + (bh * NB + blk) * D + cols, tl.sum(x0.to(tl.float32), axis=0), mask=pm)
-    tl.store(P1 + (bh * NB + blk) * D + cols, tl.sum(x1.to(tl.float32), axis=0), mask=pm)
-    tl.store(P2 + (bh * NB + blk) * D + cols, tl.sum(x2.to(tl.float32), axis=0), mask=pm)
-
+    row_base = (b * STRIDE_B + src_t * STRIDE_S)[:, None] + h * D
+    out_base = ((b * H + h) * T_OUT + offs_t)[:, None] * D
+    for d0 in range(0, D, BLOCK_D):
+        cols = d0 + tl.arange(0, BLOCK_D)
+        ip = row_base + cols[None, :]
+        op = out_base + cols[None, :]
+        pm = (blk < NB)
+        x0 = tl.load(X0 + ip, mask=valid[:, None], other=0.)
+        tl.store(O0 + op, x0)
+        tl.store(P0 + (bh * NB + blk) * D + cols, tl.sum(x0.to(tl.float32), axis=0), mask=pm)
+        x1 = tl.load(X1 + ip, mask=valid[:, None], other=0.)
+        tl.store(O1 + op, x1)
+        tl.store(P1 + (bh * NB + blk) * D + cols, tl.sum(x1.to(tl.float32), axis=0), mask=pm)
+        x2 = tl.load(X2 + ip, mask=valid[:, None], other=0.)
+        tl.store(O2 + op, x2)
+        tl.store(P2 + (bh * NB + blk) * D + cols, tl.sum(x2.to(tl.float32), axis=0), mask=pm)
 
 def gather_transpose_pad_pool3(x0, x1, x2, full_index, block_sizes, num_logical_blocks, block_size=128):
     """Bitwise-exact fused gather + transpose + pad + pool for Q/K/V."""
@@ -562,7 +564,7 @@ def gather_transpose_pad_pool3(x0, x1, x2, full_index, block_sizes, num_logical_
     _gather_transpose_pad_pool3_kernel[(B * H, kb)](
         x0, x1, x2, full_index, block_sizes.contiguous(), *outs, *pools,
         int(x0.stride(0)), int(x0.stride(1)), T_out, H, num_logical_blocks,
-        D=128, BLOCK_T=block_size,
+        D=128, BLOCK_T=block_size, BLOCK_D=64,
     )
     return (*outs, *pools)
 
