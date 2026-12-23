@@ -1,84 +1,146 @@
-# FastH3 production delivery
+# FastH3 on Ascend NPU — 部署指导
 
-本目录包含两部分：
-1. `patches/` + `operators/qtrim/`：用于原始镜像直接部署。
-2. `source/`：内部归档的清理后源码。
+## 1. 背景说明
 
-基线环境：
-- vllm-omni 基线 commit：`06a28821a7f72bdb436c3df656b10f67fded0846`
-- vllm-omni 源码路径固定为：`/vllm-workspace/vllm-omni`
-- 当前验证平台：Ascend950DT（A5 系列），CANN/torch_npu 随原始 vllm-omni 镜像；不同 SOC/CANN 环境需要重编 QTrim `.so`。
+### 1.1 功能
 
-## 1. 部署文件
+在 Ascend NPU 上运行 MiniMax H3 系列视频生成模型，使用 vLLM-Omni 的 OpenAI 兼容 Video API。本交付覆盖：
+
+- **V1（FastH3-VSA-Fused/FL2VA）**：支持 T2VA、FL2VA，4 steps，tile64，sparsity 0.9
+- **Omni（FastH3-Omni-8-Step-Fused/Ref2VA）**：仅 Ref2VA（3 图参考、音视频参考），8 steps，tile128，sparsity 0.9
+
+支持两种部署档位：
+
+| 档位 | DiT 精度 | 视频 VAE | 说明 |
+| --- | --- | --- | --- |
+| 默认（default） | BF16 原精度 | 官方 VAE decoder | 不启用有损优化；`H3_LOSSY_OPT` 默认关闭 |
+| 极速（fastest） | MXFP8 transformer | LightVAE decoder | 显式设置 `H3_LOSSY_OPT=1`（VAE stack_tiling + audio decode BF16，有损） |
+
+### 1.2 模型配置与任务支持
+
+| config | 权重目录（相对 `$MODELS/`） | 上游权重 | 支持的 task | 步数 | 注意力后端 | sparsity | 说明 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `v1` | `FastH3-VSA-Fused/FL2VA` | MiniMax-H3 FL2VA + FastH3 4-step V1 LoRA | `t2va`, `fl2va` | 4 | `FASTVIDEO_VSA` | 0.9 | VSA 4-step |
+| `omni` | `FastH3-Omni-8-Step-Fused/Ref2VA` | FastVideo FastH3 Omni 8-Step-V1 + MiniMax-H3 Ref2VA | `ref2va` | 8 | `FASTVIDEO_VSA` | 0.9 | Omni 仅 Ref2VA |
+
+> `v1` 启动时写 `--task-type fl2va`，请求体通过 `extra_params.task` 选择 `t2va` 或 `fl2va`；`omni` 启动时写 `--task-type ref2va`。
+
+> 旧版 `FASTH3_*`、`MINIMAX_H3_VAE_RESIDENT`、`MINIMAX_H3_PROMPT_CACHE` 等环境变量已不再读取；生产优化按 release/精度自动启用。唯一保留的自定义开关是 `H3_LOSSY_OPT`（默认 0）。
+
+### 1.3 服务形态
+
+| 项目 | 值 |
+| --- | --- |
+| 服务框架 | vLLM-Omni (`vllm serve --omni`)，OpenAI 兼容 Video API |
+| 模型形态 | 预融合/转换后的 HF 目录 |
+| 并行策略 | `--num-gpus N --usp N --ring 1 --text-encoder-tp-size N`（N = 卡数） |
+| VAE 参数 | `--vae-parallel-mode tile --vae-use-tiling --vae-patch-parallel-size N` |
+| 默认部署端口 | 示例使用 9160/9161/9162/9163；可自行调整 |
+
+---
+
+## 2. 环境准备
+
+### 2.1 硬件
+
+当前交付在 **Ascend950DT**（A5 系列）环境验证；其它 Ascend SOC 需确认架构兼容并按需重编 QTrim operator。
+
+### 2.2 镜像
+
+使用原始 vLLM-Omni 镜像，容器内已包含 CANN、torch/torch_npu、transformers、diffusers、numpy、MindIE-SD 等依赖。vLLM-Omni 源码树固定位于：
 
 ```text
-deliver/
-├── README.md
-├── patches/
-│   ├── 0001_h3_prod.patch     # 源码改动（Python/Triton/配置）
-│   ├── BASE_COMMIT.txt
-│   └── SHA256SUMS.txt
-├── operators/qtrim/
-│   ├── queue.so               # QTrim host wrapper
-│   ├── trim.so                # QTrim AscendC kernel
-│   ├── README.md
-│   └── source/                # QTrim 源码与重建脚本
-└── source/                    # 内部归档源码（清理后）
+/vllm-workspace/vllm-omni
 ```
 
-## 2. 应用源码 patch
+### 2.3 软件基线
 
-在原始镜像容器内执行（路径固定使用 `/vllm-workspace/vllm-omni`）：
+| 项目 | 值 |
+| --- | --- |
+| vllm-omni 基线 commit | `06a28821a7f72bdb436c3df656b10f67fded0846` |
+| 目标源码路径 | `/vllm-workspace/vllm-omni` |
+| Source patch | `patches/0001_h3_prod.patch` |
+| QTrim 二进制 | `operators/qtrim/queue.so`、`operators/qtrim/trim.so` |
+
+### 2.4 交付包目录与路径约定
+
+```text
+deliver/                              # 本交付包（可整体挂载/拷贝进容器）
+├── README.md                         # 本部署指导
+├── patches/
+│   ├── 0001_h3_prod.patch            # Python/Triton/配置等源码 patch
+│   ├── BASE_COMMIT.txt
+│   └── SHA256SUMS.txt
+├── operators/
+│   └── qtrim/
+│       ├── queue.so                  # QTrim host wrapper
+│       ├── trim.so                   # QTrim AscendC kernel
+│       ├── SHA256SUMS.txt
+│       ├── README.md                 # QTrim 安装/重建说明
+│       └── source/                   # QTrim 源码与重建脚本
+└── source/                           # 内部归档的清理后源码
+```
+
+路径约定：
+
+- `/vllm-workspace/vllm-omni` 为**固定绝对路径**（镜像内 vllm-omni 源码树）。
+- 交付包、模型、素材、端口等路径可随新环境变化，下面统一使用变量 `$DELIVER`、`$MODELS`、`$ASSETS` 等。
+
+### 2.5 应用源码 patch
+
+以下命令在目标容器内执行：
 
 ```bash
+export DELIVER=/path/to/deliver
 cd /vllm-workspace/vllm-omni
-PATCH=/path/to/deliver/patches/0001_h3_prod.patch
 
-git apply --check "$PATCH"
-git apply "$PATCH"
+# 可选：校验 patch 校验和
+(cd "$DELIVER/patches" && sha256sum -c SHA256SUMS.txt)
+
+git apply --check "$DELIVER/patches/0001_h3_prod.patch"
+git apply "$DELIVER/patches/0001_h3_prod.patch"
 ```
 
 如果目标目录不是 git 仓库，也可以：
 
 ```bash
 cd /vllm-workspace/vllm-omni
-patch -p1 --dry-run < /path/to/deliver/patches/0001_h3_prod.patch
-patch -p1 < /path/to/deliver/patches/0001_h3_prod.patch
+patch -p1 --dry-run < "$DELIVER/patches/0001_h3_prod.patch"
+patch -p1 < "$DELIVER/patches/0001_h3_prod.patch"
 ```
 
-如果 `git apply --check` 失败，先确认 vllm-omni 基线 commit 是 `06a28821a7f72bdb436c3df656b10f67fded0846` 且源码树没有其它改动。
+如果 `git apply --check` 失败，先确认基线为 `06a28821a7f72bdb436c3df656b10f67fded0846` 且源码树无其他改动。
 
-## 3. 安装 QTrim 二进制
+### 2.6 安装 QTrim 二进制
 
 ```bash
 mkdir -p /vllm-workspace/vllm-omni/vllm_omni/diffusion/attention/ops/lib
-cp /path/to/deliver/operators/qtrim/queue.so \
-   /path/to/deliver/operators/qtrim/trim.so \
+cp "$DELIVER/operators/qtrim/queue.so" \
+   "$DELIVER/operators/qtrim/trim.so" \
    /vllm-workspace/vllm-omni/vllm_omni/diffusion/attention/ops/lib/
 chmod +x /vllm-workspace/vllm-omni/vllm_omni/diffusion/attention/ops/lib/*.so
 ```
 
 校验：
+
 ```bash
 python3 -c "import vllm_omni; print(vllm_omni.__file__)"
 ls -l /vllm-workspace/vllm-omni/vllm_omni/diffusion/attention/ops/lib/
 ```
 
-说明：
-- `git apply` 已经包含 Python/Triton/attention/pipeline/VAE 等全部源码改动。
-- `.so` 是二进制，单独拷贝；若目标 SOC/CANN 与验证环境不同，按 `operators/qtrim/README.md` 重编。
-- 不需要再运行 `launch_omni_optimized.sh` 的临时 overlay；直接 `vllm serve`。
-- 旧的 `FASTH3_*` / `MINIMAX_H3_*` 环境变量除下面说明外都不再需要。
+说明：`h3_qtrim.py` 从模块相对路径 `lib/queue.so` 加载 QTrim 库；`.so` 属于二进制，需单独拷贝或使用 binary patch。若 SOC/CANN 与验证环境不同，按 `operators/qtrim/README.md` 重编。
 
-## 4. 模型下载与准备
+---
 
-以下 HuggingFace 仓库地址与 `Ascend-SACT/MiniMax-H3-FastH3-NPU` 参考部署一致；本地路径可自行调整，下面用 `$MODELS` 表示：
+## 3. 权重准备与下载
+
+以下为上游模型地址；本地路径可自行调整，使用 `$MODELS` 表示模型根目录：
 
 ```bash
 export MODELS=/path/to/models
 mkdir -p "$MODELS"
 
-# 1) MiniMax-H3 base（含 FL2VA、Ref2VA）
+# 1) MiniMax-H3 base（FL2VA、Ref2VA）
 hf download MiniMaxAI/MiniMax-H3 \
   --include "FL2VA/*" "Ref2VA/*" \
   --local-dir "$MODELS/MiniMax-H3"
@@ -91,34 +153,39 @@ hf download FastVideo/FastVideo-FastH3-4-step-Preview-v1-LoRA \
 hf download FastVideo/FastVideo-FastH3-Omni-8-Step-V1 \
   --local-dir "$MODELS/FastVideo-FastH3-Omni-8-Step-V1"
 
-# 4) LightVAE 视频 decoder（可选，极速配置使用）
+# 4) LightVAE 视频 decoder（极速配置使用；默认配置不传）
 hf download lightx2v/LightVAE \
   --include "lightvae-lite-h3-decoder.safetensors" \
   --local-dir "$MODELS/lightvae"
 ```
 
-地址：
+模型地址：
+
 - https://huggingface.co/MiniMaxAI/MiniMax-H3
 - https://huggingface.co/FastVideo/FastVideo-FastH3-4-step-Preview-v1-LoRA
 - https://huggingface.co/FastVideo/FastVideo-FastH3-Omni-8-Step-V1
 - https://huggingface.co/lightx2v/LightVAE
 
-融合目录：
-- V1：`$MODELS/FastH3-VSA-Fused/FL2VA`（由 base H3 FL2VA + adapter 融合，可用参考仓 `prepare_fasth3_vsa.py` 制备）
-- Omni：`$MODELS/FastH3-Omni-8-Step-Fused/Ref2VA`（由 Omni 8-Step-V1 + base H3 Ref2VA 转换/组装，可用参考仓 `prepare_fasth3_omni_8step.py` 制备）
-- 参考工具与完整说明：https://gitcode.com/Ascend-SACT/MiniMax-H3-FastH3-NPU
+融合/组装目录（可在容器内用参考仓 `Ascend-SACT/MiniMax-H3-FastH3-NPU` 的 `tools/prepare_fasth3_vsa.py`、`tools/prepare_fasth3_omni_8step.py` 制备）：
 
-关键文件：
-- V1 模型目录：`$MODELS/FastH3-VSA-Fused/FL2VA`
-- Omni 模型目录：`$MODELS/FastH3-Omni-8-Step-Fused/Ref2VA`
+- V1：`$MODELS/FastH3-VSA-Fused/FL2VA`
+- Omni：`$MODELS/FastH3-Omni-8-Step-Fused/Ref2VA`
 - LightVAE：`$MODELS/lightvae/lightvae-lite-h3-decoder.safetensors`
 
-## 5. 启动服务
+参考部署与工具说明：
+`https://gitcode.com/Ascend-SACT/MiniMax-H3-FastH3-NPU`
 
-### 5.1 公共环境变量
+---
+
+## 4. 服务部署
+
+以下命令在容器内执行。
+
+### 4.1 公共环境变量
 
 ```bash
 source /usr/local/Ascend/ascend-toolkit/set_env.sh
+
 export ASCEND_RT_VISIBLE_DEVICES=4,5,6,7       # 4 卡；8 卡改为 0,1,2,3,4,5,6,7
 export VLLM_WORKER_MULTIPROC_METHOD=spawn
 export VLLM_OMNI_VIDEO_SYNC_TIMEOUT=7200
@@ -132,16 +199,19 @@ export HCCL_NPU_SOCKET_PORT_RANGE=22000-22999
 export HCCL_EXEC_TIMEOUT=3600
 export HCCL_CONNECT_TIMEOUT=7200
 export FASTVIDEO_BSA_BLOCK_SIZE=64
+
 export MODELS=/path/to/models
 export LIGHTVAE="$MODELS/lightvae/lightvae-lite-h3-decoder.safetensors"
 ```
 
-数值 `N` 为卡数（4 卡填 4，8 卡填 8），以下并行参数都必须与卡数一致：`--num-gpus N --usp N --text-encoder-tp-size N --vae-patch-parallel-size N`。
+并行参数中的 `N` 为卡数；4 卡用 4，8 卡用 8：
+`--num-gpus N --usp N --text-encoder-tp-size N --vae-patch-parallel-size N`。
 
-### 5.2 V1 默认配置（BF16 + 官方 VAE）
+### 4.2 V1 默认配置（BF16 + 官方 VAE）
 
 ```bash
 N=4
+unset H3_LOSSY_OPT
 vllm serve "$MODELS/FastH3-VSA-Fused/FL2VA" \
   --served-model-name fasth3-omni \
   --omni --host 0.0.0.0 --port 9160 \
@@ -157,11 +227,11 @@ vllm serve "$MODELS/FastH3-VSA-Fused/FL2VA" \
   --fastvideo-vsa-sparsity 0.9
 ```
 
-### 5.3 V1 极速配置（MXFP8 + LightVAE + LOSSY_OPT）
+### 4.3 V1 极速配置（MXFP8 + LightVAE + LOSSY_OPT）
 
 ```bash
 N=4
-export H3_LOSSY_OPT=1   # 有损优化：VAE stack_tiling + audio decode BF16；默认不开启
+export H3_LOSSY_OPT=1
 vllm serve "$MODELS/FastH3-VSA-Fused/FL2VA" \
   --served-model-name fasth3-omni \
   --omni --host 0.0.0.0 --port 9161 \
@@ -179,7 +249,7 @@ vllm serve "$MODELS/FastH3-VSA-Fused/FL2VA" \
   --fastvideo-vsa-sparsity 0.9
 ```
 
-### 5.4 Omni 默认配置（BF16 + 官方 VAE）
+### 4.4 Omni 默认配置（BF16 + 官方 VAE）
 
 ```bash
 N=4
@@ -199,7 +269,7 @@ vllm serve "$MODELS/FastH3-Omni-8-Step-Fused/Ref2VA" \
   --fastvideo-vsa-sparsity 0.9
 ```
 
-### 5.5 Omni 极速配置（MXFP8 + LightVAE + LOSSY_OPT）
+### 4.5 Omni 极速配置（MXFP8 + LightVAE + LOSSY_OPT）
 
 ```bash
 N=4
@@ -222,20 +292,89 @@ vllm serve "$MODELS/FastH3-Omni-8-Step-Fused/Ref2VA" \
 ```
 
 说明：
-- 默认配置不传 `--diffusion-quantization-config`、不传 LightVAE `--additional-config`、不设置 `H3_LOSSY_OPT`。
-- `H3_LOSSY_OPT=1` 是显式有损开关：VAE `stack_tiling` + audio VAE 的 `dec_in_proj/decoder` BF16（encoder 保持 FP32）。
-- 旧变量 `FASTH3_*` / `MINIMAX_H3_VAE_RESIDENT` / `MINIMAX_H3_PROMPT_CACHE` 不再读取；缓存、resident VAE、QTrim/BSA pair/head-chunk 等按 release/精度自动启用。
+- 默认配置：不传 `--diffusion-quantization-config`、不传 LightVAE `--additional-config`、不设置 `H3_LOSSY_OPT`。
+- 极速配置：MXFP8 与 LightVAE 都使用原生 CLI 参数；`H3_LOSSY_OPT=1` 显式开启有损优化。
+- `H3_LOSSY_OPT=1` 包含：VAE `stack_tiling`（非 bitwise，历史 SSIM≈0.9854）与 audio VAE 的 `dec_in_proj`/`decoder` BF16（encoder 保持 FP32）。默认关闭，严格精度场景不要开启。
 
-## 6. 验证与停止
-
-等待 `/health` 200 后再发请求；首次请求包含图编译/预热：
+### 4.6 就绪检查与停止
 
 ```bash
 until curl -sf http://127.0.0.1:9160/health >/dev/null; do sleep 5; done
 curl -s http://127.0.0.1:9160/v1/models
 ```
 
-请求与输出参数（1344x768、24fps、H3 帧数对齐 124/243/362、V1 4 steps / Omni 8 steps）参考：
-`https://gitcode.com/Ascend-SACT/MiniMax-H3-FastH3-NPU`
+首次推理包含图编译/预热，建议先发短请求 warmup。停止服务优先 `SIGTERM`，避免 `kill -9` 污染 NPU。
 
-停止服务优先 `SIGTERM`，避免 `kill -9` 污染 NPU。
+---
+
+## 5. 服务调用
+
+请求参数与既有基线保持一致：
+
+- 分辨率 `1344x768`，fps `24`
+- 帧数：`124`（5s）、`243`（10s）、`362`（15s）
+- V1：`num_inference_steps=4`；Omni：`8`
+- `seed=48`、`flow_shift=12.0`、`guidance_scale=1.0`、`true_cfg_scale=1.0`
+- `extra_params` 中按 task 设置 `task` 与 `audio_flow_shift=3.0`
+
+T2VA 示例：
+
+```bash
+export BASE_URL=http://localhost:9160
+curl -X POST "${BASE_URL}/v1/videos/sync" \
+  -H "Accept: video/mp4" \
+  -F "model=fasth3-omni" \
+  -F "prompt=<${PROMPT_FILE}" \
+  -F "aspect_ratio=16:9" \
+  -F "short_edge=768" \
+  -F "num_frames=124" \
+  -F "fps=24" \
+  -F "num_inference_steps=4" \
+  -F "guidance_scale=1.0" \
+  -F "true_cfg_scale=1.0" \
+  -F "seed=48" \
+  -F "flow_shift=12.0" \
+  -F 'extra_params={"task":"t2va","audio_flow_shift":3.0,"preencode_mp4":true}' \
+  -o output.mp4
+```
+
+Ref2VA（音视频参考）示例：
+
+```bash
+export BASE_URL=http://localhost:9162
+curl -X POST "${BASE_URL}/v1/videos/sync" \
+  -H "Accept: video/mp4" \
+  -F "model=fasth3-omni" \
+  -F "prompt=<${PROMPT_FILE}" \
+  -F "width=1344" \
+  -F "height=768" \
+  -F "num_frames=124" \
+  -F "fps=24" \
+  -F "num_inference_steps=8" \
+  -F "guidance_scale=1.0" \
+  -F "true_cfg_scale=1.0" \
+  -F "seed=48" \
+  -F "flow_shift=12.0" \
+  -F "input_references=@reference_video.mp4;type=video/mp4" \
+  -F "input_references=@reference_audio.mp3;type=audio/mpeg" \
+  -F 'extra_params={"task":"ref2va","audio_flow_shift":3.0,"preencode_mp4":true}' \
+  -o output_ref2va.mp4
+```
+
+输出校验：`1344x768`、`24fps`、实际帧数 `124/243/362`、包含音轨；V1 4 steps，Omni 8 steps。
+
+---
+
+## 附录：交付内容说明
+
+| 路径 | 用途 |
+| --- | --- |
+| `patches/0001_h3_prod.patch` | 源码 patch（Python/Triton/配置，含 new files 与 `layer.py` hook） |
+| `patches/BASE_COMMIT.txt` | vllm-omni 基线 commit |
+| `patches/SHA256SUMS.txt` | patch 校验和 |
+| `operators/qtrim/queue.so`、`trim.so` | QTrim 预编译二进制 |
+| `operators/qtrim/README.md` | QTrim 安装与重建说明 |
+| `operators/qtrim/source/` | QTrim 源码与构建脚本 |
+| `source/` | 内部归档源码（清理后 optimizations、v4_overlay、vllm_omni 改动文件、scripts、qtrim） |
+
+测试结果将在完成后补充到 `deliver/TEST_RESULTS.md`。
