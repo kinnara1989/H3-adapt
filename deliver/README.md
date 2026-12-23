@@ -134,6 +134,7 @@ export IMAGE=quay.io/ascend/vllm-omni:v0.34.0-a5
 
 docker run -itd --name fasth3-a5 \
   --net=host --ipc=host --shm-size=64g --privileged \
+  --ulimit memlock=-1:-1 \
   --device=/dev/davinci0 --device=/dev/davinci1 \
   --device=/dev/davinci2 --device=/dev/davinci3 \
   --device=/dev/davinci4 --device=/dev/davinci5 \
@@ -159,6 +160,8 @@ export ASSETS=${FASTH3_ROOT}/assets
 ```
 
 > 使用 `--net=host`，容器内服务端口直接映射到宿主机，无需 `-p`；请确保宿主机端口未被占用。
+>
+> `--ulimit memlock=-1:-1` 用于解除容器 64MB locked-memory 限制；8 卡 DLO 的 `pin_memory` 初始化需要该设置，否则可能报 `aclrtMallocHostWithCfg error 207001`。如果容器已经创建，可在容器内以 root 执行 `ulimit -Hl unlimited; ulimit -l unlimited` 后再启动服务。
 
 后续权重下载/融合、patch、QTrim `.so` 拷贝和服务启动均在**容器内**执行；宿主机只负责准备 `fasth3-bundle/` 和启动容器。
 
@@ -492,4 +495,4 @@ curl -X POST "${BASE_URL}/v1/videos/sync" \
 | `source/` | 内部归档源码（清理后 optimizations、v4_overlay、vllm_omni 改动文件、scripts、qtrim） |
 | `TEST_RESULTS.md`、`test_results/` | 4 卡复测性能与媒体校验结果 |
 
-4 卡清理后性能与媒体校验结果见 `TEST_RESULTS.md` 与 `test_results/`。
+4 卡和 8 卡清理后性能与媒体校验结果见 `TEST_RESULTS.md` 与 `test_results/`。

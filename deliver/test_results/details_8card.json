@@ -1,0 +1,442 @@
+[
+  {
+    "profile": "default",
+    "task": "fl2va",
+    "scenario": "fl2va",
+    "duration": "10s",
+    "frames": 243,
+    "e2e_s": "15.819",
+    "peak_memory_mb": "16564.000",
+    "md5": "8b102b25fdab1ba25ca2194b7d8eee05",
+    "size_bytes": 12721894,
+    "stages": {
+      "MiniMaxH3Pipeline.encode_prompt": 0.39720294799190015,
+      "MiniMaxH3Pipeline._encode_local_media": 0.008705232990905643,
+      "MiniMaxH3Pipeline.diffuse": 10.231808390992228,
+      "MiniMaxH3Pipeline.audio_vae.decode_latent": 2.0200424189970363,
+      "queue_wait_ms": 0.39833199116401374,
+      "stage_0_gen_ms": 15803.8024569978
+    }
+  },
+  {
+    "profile": "default",
+    "task": "fl2va",
+    "scenario": "fl2va",
+    "duration": "15s",
+    "frames": 362,
+    "e2e_s": "25.174",
+    "peak_memory_mb": "19290.000",
+    "md5": "2b95fe48e6f5df90415a59fe238e6539",
+    "size_bytes": 20980231,
+    "stages": {
+      "MiniMaxH3Pipeline.encode_prompt": 0.4381292620091699,
+      "MiniMaxH3Pipeline._encode_local_media": 0.009214094985509291,
+      "MiniMaxH3Pipeline.diffuse": 17.18819635998807,
+      "MiniMaxH3Pipeline.audio_vae.decode_latent": 3.0028527829854283,
+      "queue_wait_ms": 0.4035330202896148,
+      "stage_0_gen_ms": 25157.310593000147
+    }
+  },
+  {
+    "profile": "default",
+    "task": "fl2va",
+    "scenario": "fl2va",
+    "duration": "5s",
+    "frames": 124,
+    "e2e_s": "8.165",
+    "peak_memory_mb": "14100.000",
+    "md5": "3251ccdf408c1805c82d5724bd006901",
+    "size_bytes": 6259764,
+    "stages": {
+      "MiniMaxH3Pipeline.encode_prompt": 0.39356691000284627,
+      "MiniMaxH3Pipeline._encode_local_media": 0.008932294003898278,
+      "MiniMaxH3Pipeline.diffuse": 5.164978029992199,
+      "MiniMaxH3Pipeline.audio_vae.decode_latent": 0.9084297039953526,
+      "queue_wait_ms": 1.162585016572848,
+      "stage_0_gen_ms": 8149.474681995343
+    }
+  },
+  {
+    "profile": "default",
+    "task": "t2va",
+    "scenario": "t2va",
+    "duration": "10s",
+    "frames": 243,
+    "e2e_s": "13.717",
+    "peak_memory_mb": "16242.000",
+    "md5": "db56aefd624ca1cd7a31c9ae28062eef",
+    "size_bytes": 14046764,
+    "stages": {
+      "MiniMaxH3Pipeline._encode_local_media": 0.0039603190089110285,
+      "MiniMaxH3Pipeline.diffuse": 8.624699846986914,
+      "MiniMaxH3Pipeline.audio_vae.decode_latent": 2.02023465000093,
+      "queue_wait_ms": 0.37916097790002823,
+      "stage_0_gen_ms": 13700.523753999732
+    }
+  },
+  {
+    "profile": "default",
+    "task": "t2va",
+    "scenario": "t2va",
+    "duration": "15s",
+    "frames": 362,
+    "e2e_s": "22.184",
+    "peak_memory_mb": "18948.000",
+    "md5": "8a479a0bb015aaaa7147e59577d6082f",
+    "size_bytes": 20985370,
+    "stages": {
+      "MiniMaxH3Pipeline._encode_local_media": 0.003796028991928324,
+      "MiniMaxH3Pipeline.diffuse": 14.667613529018126,
+      "MiniMaxH3Pipeline.audio_vae.decode_latent": 3.003633776999777,
+      "queue_wait_ms": 0.3922019968740642,
+      "stage_0_gen_ms": 22161.343474988826
+    }
+  },
+  {
+    "profile": "default",
+    "task": "t2va",
+    "scenario": "t2va",
+    "duration": "5s",
+    "frames": 124,
+    "e2e_s": "6.743",
+    "peak_memory_mb": "13822.000",
+    "md5": "8de1a30fd54407ed37b30992386615dc",
+    "size_bytes": 8287421,
+    "stages": {
+      "MiniMaxH3Pipeline._encode_local_media": 0.0030839059909339994,
+      "MiniMaxH3Pipeline.diffuse": 4.222214474983048,
+      "MiniMaxH3Pipeline.audio_vae.decode_latent": 0.9082087930000853,
+      "queue_wait_ms": 0.46447195927612484,
+      "stage_0_gen_ms": 6720.5248860118445
+    }
+  },
+  {
+    "profile": "fastest",
+    "task": "fl2va",
+    "scenario": "fl2va",
+    "duration": "10s",
+    "frames": 243,
+    "e2e_s": "9.917",
+    "peak_memory_mb": "18640.000",
+    "md5": "c58c6695726d5923e28342a71e22f86e",
+    "size_bytes": 11798619,
+    "stages": {
+      "MiniMaxH3Pipeline.encode_prompt": 0.42548371900920756,
+      "MiniMaxH3Pipeline._encode_local_media": 0.00944729900220409,
+      "MiniMaxH3Pipeline.diffuse": 8.149975648993859,
+      "MiniMaxH3Pipeline.audio_vae.decode_latent": 0.06931691701174714,
+      "queue_wait_ms": 0.3014210087712854,
+      "stage_0_gen_ms": 9902.973715972621
+    }
+  },
+  {
+    "profile": "fastest",
+    "task": "fl2va",
+    "scenario": "fl2va",
+    "duration": "15s",
+    "frames": 362,
+    "e2e_s": "16.347",
+    "peak_memory_mb": "21586.000",
+    "md5": "d93a1ef3a708c1876ac78b7d683310a0",
+    "size_bytes": 19673938,
+    "stages": {
+      "MiniMaxH3Pipeline.encode_prompt": 0.4939184099785052,
+      "MiniMaxH3Pipeline._encode_local_media": 0.010104132001288235,
+      "MiniMaxH3Pipeline.diffuse": 13.915464291989338,
+      "MiniMaxH3Pipeline.audio_vae.decode_latent": 0.08148893900215626,
+      "queue_wait_ms": 0.43579298653639853,
+      "stage_0_gen_ms": 16330.338483006926
+    }
+  },
+  {
+    "profile": "fastest",
+    "task": "fl2va",
+    "scenario": "fl2va",
+    "duration": "5s",
+    "frames": 124,
+    "e2e_s": "5.085",
+    "peak_memory_mb": "15938.000",
+    "md5": "e2e2b6b598931048a7517683307d3190",
+    "size_bytes": 6113353,
+    "stages": {
+      "MiniMaxH3Pipeline.encode_prompt": 0.4337816210172605,
+      "MiniMaxH3Pipeline._encode_local_media": 0.009812931006308645,
+      "MiniMaxH3Pipeline.diffuse": 3.9064976329973433,
+      "MiniMaxH3Pipeline.audio_vae.decode_latent": 0.03533356200205162,
+      "queue_wait_ms": 0.43283202103339136,
+      "stage_0_gen_ms": 5072.187018988188
+    }
+  },
+  {
+    "profile": "fastest",
+    "task": "t2va",
+    "scenario": "t2va",
+    "duration": "10s",
+    "frames": 243,
+    "e2e_s": "8.010",
+    "peak_memory_mb": "18758.000",
+    "md5": "998f3a7946b38567cc49f390dd12a1f6",
+    "size_bytes": 13508680,
+    "stages": {
+      "MiniMaxH3Pipeline._encode_local_media": 0.0035207580076530576,
+      "MiniMaxH3Pipeline.diffuse": 6.64345539000351,
+      "MiniMaxH3Pipeline.audio_vae.decode_latent": 0.06957592797698453,
+      "queue_wait_ms": 0.40431300294585526,
+      "stage_0_gen_ms": 7982.157054968411
+    }
+  },
+  {
+    "profile": "fastest",
+    "task": "t2va",
+    "scenario": "t2va",
+    "duration": "15s",
+    "frames": 362,
+    "e2e_s": "13.521",
+    "peak_memory_mb": "21444.000",
+    "md5": "92a83e7e1522c612cb08ce044df77ccc",
+    "size_bytes": 19198258,
+    "stages": {
+      "MiniMaxH3Pipeline._encode_local_media": 0.0031058560125529766,
+      "MiniMaxH3Pipeline.diffuse": 11.635080453997944,
+      "MiniMaxH3Pipeline.audio_vae.decode_latent": 0.08732292900094762,
+      "queue_wait_ms": 0.48091300413943827,
+      "stage_0_gen_ms": 13504.003135982202
+    }
+  },
+  {
+    "profile": "fastest",
+    "task": "t2va",
+    "scenario": "t2va",
+    "duration": "5s",
+    "frames": 124,
+    "e2e_s": "3.877",
+    "peak_memory_mb": "15858.000",
+    "md5": "2cc6ed8bd951dfc06e6255df82a9d4f9",
+    "size_bytes": 7986477,
+    "stages": {
+      "MiniMaxH3Pipeline._encode_local_media": 0.0026991039921995252,
+      "MiniMaxH3Pipeline.diffuse": 3.1714069019944873,
+      "MiniMaxH3Pipeline.audio_vae.decode_latent": 0.03685863999999128,
+      "queue_wait_ms": 0.4690619825851172,
+      "stage_0_gen_ms": 3862.477807007963
+    }
+  },
+  {
+    "profile": "default",
+    "task": "Omni（3图）",
+    "scenario": "img_base",
+    "duration": "10s",
+    "frames": 243,
+    "e2e_s": "33.442",
+    "peak_memory_mb": "14954.000",
+    "md5": "fc2537024923bb12157b4d9eeaf4c5c7",
+    "size_bytes": 17384470,
+    "stages": {
+      "MiniMaxH3Pipeline._encode_local_media": 0.038972353999270126,
+      "MiniMaxH3Pipeline.diffuse": 27.99718492399552,
+      "MiniMaxH3Pipeline.audio_vae.decode_latent": 2.0201025000133086,
+      "queue_wait_ms": 0.42862302507273853,
+      "stage_0_gen_ms": 33424.337378994096
+    }
+  },
+  {
+    "profile": "default",
+    "task": "Omni（3图）",
+    "scenario": "img_base",
+    "duration": "15s",
+    "frames": 362,
+    "e2e_s": "51.175",
+    "peak_memory_mb": "17036.000",
+    "md5": "74ddacdbcec21804114558824aed1947",
+    "size_bytes": 24541237,
+    "stages": {
+      "MiniMaxH3Pipeline._encode_local_media": 0.045742618007352576,
+      "MiniMaxH3Pipeline.diffuse": 43.17178453798988,
+      "MiniMaxH3Pipeline.audio_vae.decode_latent": 3.0032137450180016,
+      "queue_wait_ms": 0.41640299605205655,
+      "stage_0_gen_ms": 51156.694270001026
+    }
+  },
+  {
+    "profile": "default",
+    "task": "Omni（3图）",
+    "scenario": "img_base",
+    "duration": "5s",
+    "frames": 124,
+    "e2e_s": "18.015",
+    "peak_memory_mb": "13388.000",
+    "md5": "1b4eaaf471a0fbe9b8ccfa2991c8e5ee",
+    "size_bytes": 8489084,
+    "stages": {
+      "MiniMaxH3Pipeline._encode_local_media": 0.041146175004541874,
+      "MiniMaxH3Pipeline.diffuse": 15.32715875300346,
+      "MiniMaxH3Pipeline.audio_vae.decode_latent": 0.9080911619821563,
+      "queue_wait_ms": 1.4944169961381704,
+      "stage_0_gen_ms": 17997.32690001838
+    }
+  },
+  {
+    "profile": "default",
+    "task": "Omni（视频+音频）",
+    "scenario": "va_base",
+    "duration": "10s",
+    "frames": 243,
+    "e2e_s": "47.698",
+    "peak_memory_mb": "20078.000",
+    "md5": "689c2212e33d7dfbc6d4e30e1b407079",
+    "size_bytes": 18177635,
+    "stages": {
+      "MiniMaxH3Pipeline.encode_prompt": 0.9413717380084563,
+      "MiniMaxH3Pipeline._encode_local_media": 1.3819976119848434,
+      "MiniMaxH3Pipeline.diffuse": 39.85437366599217,
+      "MiniMaxH3Pipeline.audio_vae.decode_latent": 2.01980081902002,
+      "queue_wait_ms": 0.44370300020091236,
+      "stage_0_gen_ms": 47679.84201500076
+    }
+  },
+  {
+    "profile": "default",
+    "task": "Omni（视频+音频）",
+    "scenario": "va_base",
+    "duration": "15s",
+    "frames": 362,
+    "e2e_s": "63.778",
+    "peak_memory_mb": "20858.000",
+    "md5": "125e4638ef657c596718cd79f42eaf1b",
+    "size_bytes": 26879646,
+    "stages": {
+      "MiniMaxH3Pipeline._encode_local_media": 0.08014174198615365,
+      "MiniMaxH3Pipeline.diffuse": 55.86036870299722,
+      "MiniMaxH3Pipeline.audio_vae.decode_latent": 3.0033443580032326,
+      "queue_wait_ms": 0.6172540015541017,
+      "stage_0_gen_ms": 63759.48820999474
+    }
+  },
+  {
+    "profile": "default",
+    "task": "Omni（视频+音频）",
+    "scenario": "va_base",
+    "duration": "5s",
+    "frames": 124,
+    "e2e_s": "26.222",
+    "peak_memory_mb": "17856.000",
+    "md5": "b1692e97343c108a19d71493be447c89",
+    "size_bytes": 9243932,
+    "stages": {
+      "MiniMaxH3Pipeline._encode_local_media": 0.06711284499033354,
+      "MiniMaxH3Pipeline.diffuse": 23.554370301018935,
+      "MiniMaxH3Pipeline.audio_vae.decode_latent": 0.9090320070099551,
+      "queue_wait_ms": 0.3888509818352759,
+      "stage_0_gen_ms": 26200.062437041197
+    }
+  },
+  {
+    "profile": "fastest",
+    "task": "Omni（3图）",
+    "scenario": "img_base",
+    "duration": "10s",
+    "frames": 243,
+    "e2e_s": "24.686",
+    "peak_memory_mb": "17730.000",
+    "md5": "39f98665f3ebc4db1dc179cc691b7df3",
+    "size_bytes": 16333792,
+    "stages": {
+      "MiniMaxH3Pipeline._encode_local_media": 0.039701114990748465,
+      "MiniMaxH3Pipeline.diffuse": 23.067364095011726,
+      "MiniMaxH3Pipeline.audio_vae.decode_latent": 0.0694124770234339,
+      "queue_wait_ms": 0.9960960014723241,
+      "stage_0_gen_ms": 24666.999420995126
+    }
+  },
+  {
+    "profile": "fastest",
+    "task": "Omni（3图）",
+    "scenario": "img_base",
+    "duration": "15s",
+    "frames": 362,
+    "e2e_s": "38.229",
+    "peak_memory_mb": "19512.000",
+    "md5": "6e3aedcba37290388f914b63c41902e8",
+    "size_bytes": 23727415,
+    "stages": {
+      "MiniMaxH3Pipeline._encode_local_media": 0.04052109899930656,
+      "MiniMaxH3Pipeline.diffuse": 35.92345753900008,
+      "MiniMaxH3Pipeline.audio_vae.decode_latent": 0.08174414001405239,
+      "queue_wait_ms": 1.0037460015155375,
+      "stage_0_gen_ms": 38205.5125060142
+    }
+  },
+  {
+    "profile": "fastest",
+    "task": "Omni（3图）",
+    "scenario": "img_base",
+    "duration": "5s",
+    "frames": 124,
+    "e2e_s": "13.089",
+    "peak_memory_mb": "16224.000",
+    "md5": "cedc38ba555d904293154acdcba9bf1e",
+    "size_bytes": 8262352,
+    "stages": {
+      "MiniMaxH3Pipeline._encode_local_media": 0.039126071002101526,
+      "MiniMaxH3Pipeline.diffuse": 12.24304796999786,
+      "MiniMaxH3Pipeline.audio_vae.decode_latent": 0.036195736000081524,
+      "queue_wait_ms": 3.5792290000244975,
+      "stage_0_gen_ms": 13069.549881969579
+    }
+  },
+  {
+    "profile": "fastest",
+    "task": "Omni（视频+音频）",
+    "scenario": "va_base",
+    "duration": "10s",
+    "frames": 243,
+    "e2e_s": "36.867",
+    "peak_memory_mb": "30834.000",
+    "md5": "4b66ce327c365cbadbf2f06347612328",
+    "size_bytes": 17483654,
+    "stages": {
+      "MiniMaxH3Pipeline.encode_prompt": 1.0475633979949635,
+      "MiniMaxH3Pipeline._encode_local_media": 1.4918735429819208,
+      "MiniMaxH3Pipeline.diffuse": 32.59662991799996,
+      "MiniMaxH3Pipeline.audio_vae.decode_latent": 0.06939999698079191,
+      "queue_wait_ms": 0.38286196650005877,
+      "stage_0_gen_ms": 36844.57507703337
+    }
+  },
+  {
+    "profile": "fastest",
+    "task": "Omni（视频+音频）",
+    "scenario": "va_base",
+    "duration": "15s",
+    "frames": 362,
+    "e2e_s": "48.809",
+    "peak_memory_mb": "31734.000",
+    "md5": "a20064c57f8afc67505bcf96343bef92",
+    "size_bytes": 25747622,
+    "stages": {
+      "MiniMaxH3Pipeline._encode_local_media": 0.08039057298447005,
+      "MiniMaxH3Pipeline.diffuse": 46.537926332995994,
+      "MiniMaxH3Pipeline.audio_vae.decode_latent": 0.08129608901799656,
+      "queue_wait_ms": 0.43432199163362384,
+      "stage_0_gen_ms": 48787.42782399058
+    }
+  },
+  {
+    "profile": "fastest",
+    "task": "Omni（视频+音频）",
+    "scenario": "va_base",
+    "duration": "5s",
+    "frames": 124,
+    "e2e_s": "19.536",
+    "peak_memory_mb": "28512.000",
+    "md5": "f16ad6aefe2eb20c3cdd9c2fb1585aec",
+    "size_bytes": 8449410,
+    "stages": {
+      "MiniMaxH3Pipeline._encode_local_media": 0.07174246900831349,
+      "MiniMaxH3Pipeline.diffuse": 18.690017090004403,
+      "MiniMaxH3Pipeline.audio_vae.decode_latent": 0.035554343019612134,
+      "queue_wait_ms": 1.020336028886959,
+      "stage_0_gen_ms": 19521.411945985164
+    }
+  }
+]
