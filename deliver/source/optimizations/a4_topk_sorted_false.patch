@@ -1,0 +1,32 @@
+A4: routing top-k sorted=False (bit-identical mask; saves O(k log k) index sort)
+--- fastvideo_h3.py
+--- a/vllm_omni/diffusion/models/minimax_h3/attention/fastvideo_h3.py
++++ b/vllm_omni/diffusion/models/minimax_h3/attention/fastvideo_h3.py
+@@ -146,7 +146,9 @@
+     fill = True if dtype == torch.bool else 1
+     for (start, end), rate in zip(spans, keep_rates, strict=True):
+         count = max(1, min(math.ceil(rate * (end - start)), end - start))
+-        indices = scores[..., start:end].topk(count, dim=-1).indices + start
++        # Only the index set is used for scatter; unsorted top-k avoids the
++        # O(k log k) index sort and is bit-identical as a boolean mask.
++        indices = scores[..., start:end].topk(count, dim=-1, sorted=False).indices + start
+         mask.scatter_(-1, indices, fill)
+     mask[..., :prefix_blocks] = fill
+     mask[..., :prefix_blocks, :] = fill
+--- block_sparse.py
+--- a/vllm_omni/diffusion/attention/ops/block_sparse.py
++++ b/vllm_omni/diffusion/attention/ops/block_sparse.py
+@@ -476,7 +476,12 @@
+     if keep_sparse == num_sparse_blocks:
+         return torch.ones_like(scores, dtype=torch.bool)
+     block_map = torch.zeros_like(scores, dtype=torch.bool)
+-    indices = scores[..., num_prefix_blocks:].topk(keep_sparse, dim=-1).indices + num_prefix_blocks
++    indices = (
++        scores[..., num_prefix_blocks:]
++        .topk(keep_sparse, dim=-1, sorted=False)
++        .indices
++        + num_prefix_blocks
++    )
+     block_map.scatter_(-1, indices, True)
+     block_map[..., :num_prefix_blocks] = True
+     block_map[:, :, :num_prefix_blocks, :] = True
