@@ -1,0 +1,149 @@
+--- a/vllm_omni/diffusion/models/minimax_h3/minimax_h3_blocks.py
++++ b/vllm_omni/diffusion/models/minimax_h3/minimax_h3_blocks.py
+@@ -50,6 +50,36 @@
+ _BF16_DTYPE = torch.bfloat16
+ _FP32_DTYPE = torch.float32
+ 
++# Optional NPU overlap: run the VSA compression-gate projection on a dedicated
++# stream while the main stream performs the Q/K/V Ulysses all-to-all. The
++# gate GEMM only depends on x; a ready event recorded after QKV projection on
++# the main stream (also after DLO weight-ready waits) orders the aux stream,
++# and a done event is waited on the main stream before the gate all-to-all.
++_GATE_OVERLAP_STREAMS: dict[str, Any] = {}
++_GATE_OVERLAP_DISABLED = False
++
++
++def _gate_overlap_enabled() -> bool:
++    import os
++
++    if os.environ.get("FASTH3_OVERLAP_GATE", "1") != "1":
++        return False
++    if not (hasattr(torch, "npu") and torch.npu.is_available()):
++        return False
++    if not torch.distributed.is_available() or not torch.distributed.is_initialized():
++        return False
++    return torch.distributed.get_world_size() > 1
++
++
++def _get_gate_overlap_stream(device: torch.device) -> Any:
++    key = str(device)
++    stream = _GATE_OVERLAP_STREAMS.get(key)
++    if stream is None:
++        stream = torch.npu.Stream(device=device)
++        _GATE_OVERLAP_STREAMS[key] = stream
++    return stream
++
++
+ 
+ # AdaLN modality count: token tags carry -1 for padding and 0/1/2 for
+ # video/text/audio tokens (padding is clamped to 0 before the embedding
+@@ -351,6 +381,7 @@
+         video_layout: VideoTokenLayout | None = None,
+         vsa_prefix_segments: tuple[int, ...] = (),
+         gate_compress: torch.Tensor | None = None,
++        gate_ready_event: Any = None,
+         reference_kv_state: MiniMaxH3ReferenceKVTier2State | None = None,
+         reference_kv_layer_index: int | None = None,
+         reference_kv_compact: bool = False,
+@@ -436,6 +467,8 @@
+         }
+         if gate_compress is not None:
+             extra["gate_compress"] = gate_compress.unsqueeze(0)
++            if gate_ready_event is not None:
++                extra["_gate_compress_ready_event"] = gate_ready_event
+             if video_layout is not None and video_layout.video_spans:
+                 extra["vsa_h3_prefix_segments"] = vsa_prefix_segments
+         if vdn_window is not None:
+@@ -548,10 +581,36 @@
+         # reshards it alongside Q/K/V in UlyssesParallelAttention so each VSA
+         # rank receives the full sequence for its local head shard.
+         gate_compress = None
++        gate_ready_event = None
+         if self.to_gate_compress is not None:
+-            gate_result = self.to_gate_compress(x)
+-            gate_compress = gate_result[0] if isinstance(gate_result, tuple) else gate_result
+-            gate_compress = gate_compress.view(total, self.num_heads, self.head_dim)
++            if _gate_overlap_enabled():
++                try:
++                    cur_stream = torch.npu.current_stream(x.device)
++                    aux_stream = _get_gate_overlap_stream(x.device)
++                    qkv_ready = torch.npu.Event()
++                    qkv_ready.record(cur_stream)
++                    with torch.npu.stream(aux_stream):
++                        aux_stream.wait_event(qkv_ready)
++                        gate_result = self.to_gate_compress(x)
++                        gate_compress = gate_result[0] if isinstance(gate_result, tuple) else gate_result
++                        gate_compress = gate_compress.view(total, self.num_heads, self.head_dim)
++                        gate_ready_event = torch.npu.Event()
++                        gate_ready_event.record(aux_stream)
++                    try:
++                        gate_compress.record_stream(cur_stream)
++                    except Exception:
++                        pass
++                except Exception:
++                    # Fall back to the original main-stream projection.
++                    gate_compress = None
++                    gate_ready_event = None
++                    gate_result = self.to_gate_compress(x)
++                    gate_compress = gate_result[0] if isinstance(gate_result, tuple) else gate_result
++                    gate_compress = gate_compress.view(total, self.num_heads, self.head_dim)
++            else:
++                gate_result = self.to_gate_compress(x)
++                gate_compress = gate_result[0] if isinstance(gate_result, tuple) else gate_result
++                gate_compress = gate_compress.view(total, self.num_heads, self.head_dim)
+ 
+         # Each request contributes a document for its rows plus one for any
+         # nonempty alignment padding. Local/Ulysses backends unpad it, while
+@@ -570,6 +629,7 @@
+             video_layout=video_layout,
+             vsa_prefix_segments=vsa_prefix_segments,
+             gate_compress=gate_compress,
++            gate_ready_event=gate_ready_event,
+             reference_kv_state=reference_kv_state,
+             reference_kv_layer_index=reference_kv_layer_index,
+             reference_kv_compact=reference_kv_compact,
+--- a/vllm_omni/diffusion/attention/parallel/ulysses.py
++++ b/vllm_omni/diffusion/attention/parallel/ulysses.py
+@@ -300,6 +300,7 @@
+             validate_a2a_permute_config(ulysses_mode=mode)
+         ulysses_world_size = self._sp_group.ulysses_world_size
+         gate_compress = None
++        gate_ready_event = None
+         if attn_metadata is not None:
+             candidate = attn_metadata.extra.get("gate_compress")
+             if isinstance(candidate, torch.Tensor):
+@@ -308,6 +309,7 @@
+                         f"gate_compress must match pre-Ulysses query shape, got {candidate.shape} vs {query.shape}"
+                     )
+                 gate_compress = candidate
++                gate_ready_event = attn_metadata.extra.pop("_gate_compress_ready_event", None)
+ 
+         # advanced_uaa pads non-divisible head counts before the Ulysses
+         # all-to-all. This also holds in hybrid Ulysses+Ring: Q is derived
+@@ -521,6 +523,8 @@
+                 padded_head_cnt=padded_kv_head_cnt,
+             )
+             if gate_compress is not None:
++                if gate_ready_event is not None and hasattr(torch, "npu") and torch.npu.is_available():
++                    torch.npu.current_stream().wait_event(gate_ready_event)
+                 # gate_compress mirrors the query layout, so it must follow the
+                 # same GQA-derived head padding as the query all-to-all.
+                 gate_compress, _ = _ulysses_all_to_all_any_qkv(
+@@ -556,6 +560,8 @@
+                 group_name = self._ulysses_pg.group_name
+                 query, key, value = ulysses_qkv_fwd_group(query, key, value, group_name, ulysses_world_size)
+                 if gate_compress is not None:
++                    if gate_ready_event is not None and hasattr(torch, "npu") and torch.npu.is_available():
++                        torch.npu.current_stream().wait_event(gate_ready_event)
+                     gate_compress = ulysses_qkv_fwd(gate_compress, group_name, ulysses_world_size)
+                 if self._use_sync:
+                     current_omni_platform.synchronize()
+@@ -568,6 +574,8 @@
+                     self._ulysses_pg, value, self._scatter_idx, self._gather_idx, self._use_sync
+                 )
+                 if gate_compress is not None:
++                    if gate_ready_event is not None and hasattr(torch, "npu") and torch.npu.is_available():
++                        torch.npu.current_stream().wait_event(gate_ready_event)
+                     gate_compress = SeqAllToAll4D.apply(
+                         self._ulysses_pg, gate_compress, self._scatter_idx, self._gather_idx, self._use_sync
+                     )
