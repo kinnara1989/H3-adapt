@@ -14,7 +14,11 @@
 | MXFP8 | 42.178 | 61.207 | 38734 | 0.698208 | 18.4086 dB |
 
 - DiT **-17.16%**；峰值显存 +3.24GB；质量存在明显差异，必须人工/业务验收，不能当默认。
-- 视觉对比：`../figures/mxfp8_01_compare.jpg`、`../figures/mxfp8_omni_frames.jpg`。
+- 视觉对比：
+
+![MXFP8-01 vs BF16](../figures/mxfp8_01_compare.jpg)
+
+![MXFP8 Omni frames](../figures/mxfp8_omni_frames.jpg)
 
 ### V1 362f MXFP8 消融（4 卡 4–7）
 | 实验 | 配置 | DiT 中位 | 质量 | 结论 |

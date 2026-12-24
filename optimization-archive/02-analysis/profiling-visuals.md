@@ -73,3 +73,10 @@
 - A4 vs A5 BSA pair 画质对比：`figures/contact_a4_vs_a5.jpg`
 - 4 卡 vs 8 卡画质对比：`figures/contact_card4_vs_card8.jpg`
 - 完整案例叙事：`cases/`（CASE-01 ~ CASE-11）
+
+
+## 8. QTrim / VAE 有损专项图
+
+- QTrim 微基准：`figures/qtrim_microbench.svg`（kv128/256 与 order 变体）
+- VAE 有损对 audio_other_s 的影响：`figures/vae_lossy_audio.svg`（4卡 default vs fastest）
+- 覆盖审计：`optimization-coverage-matrix.md`

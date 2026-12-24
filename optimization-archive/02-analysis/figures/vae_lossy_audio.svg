@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="460" viewBox="0 0 1000 460">
+<style>text{font-family:Arial,sans-serif;font-size:12px;fill:#222}.title{font-size:16px;font-weight:bold}.axis{stroke:#333;stroke-width:1}.grid{stroke:#ddd;stroke-width:1}.bar{stroke:#333;stroke-width:0.5}</style>
+<rect width="1000" height="460" fill="white"/>
+<text x="20" y="25" class="title">4-card audio_other_s: default vs fastest (H3_LOSSY_OPT)</text>
+<line x1="70" y1="365.0" x2="975" y2="365.0" class="grid"/>
+<text x="62" y="369.0" text-anchor="end">0</text>
+<line x1="70" y1="306.0" x2="975" y2="306.0" class="grid"/>
+<text x="62" y="310.0" text-anchor="end">3</text>
+<line x1="70" y1="247.0" x2="975" y2="247.0" class="grid"/>
+<text x="62" y="251.0" text-anchor="end">5</text>
+<line x1="70" y1="188.0" x2="975" y2="188.0" class="grid"/>
+<text x="62" y="192.0" text-anchor="end">8</text>
+<line x1="70" y1="129.0" x2="975" y2="129.0" class="grid"/>
+<text x="62" y="133.0" text-anchor="end">10</text>
+<line x1="70" y1="70.0" x2="975" y2="70.0" class="grid"/>
+<text x="62" y="74.0" text-anchor="end">13</text>
+<line x1="70" y1="365" x2="975" y2="365" class="axis"/>
+<rect x="97.2" y="282.4" width="37.7" height="82.6" fill="#4e79a7" class="bar"/>
+<text x="116.0" y="279.4" text-anchor="middle" font-size="9">3.62</text>
+<rect x="134.9" y="341.6" width="37.7" height="23.4" fill="#e15759" class="bar"/>
+<text x="153.7" y="338.6" text-anchor="middle" font-size="9">1.03</text>
+<text x="145.4" y="385.0" text-anchor="middle" font-size="9">T2VA-5s</text>
+<rect x="248.0" y="199.3" width="37.7" height="165.7" fill="#4e79a7" class="bar"/>
+<text x="266.8" y="196.3" text-anchor="middle" font-size="9">7.27</text>
+<rect x="285.7" y="321.7" width="37.7" height="43.3" fill="#e15759" class="bar"/>
+<text x="304.5" y="318.7" text-anchor="middle" font-size="9">1.90</text>
+<text x="296.2" y="385.0" text-anchor="middle" font-size="9">T2VA-10s</text>
+<rect x="398.8" y="119.4" width="37.7" height="245.6" fill="#4e79a7" class="bar"/>
+<text x="417.7" y="116.4" text-anchor="middle" font-size="9">10.78</text>
+<rect x="436.5" y="300.0" width="37.7" height="65.0" fill="#e15759" class="bar"/>
+<text x="455.4" y="297.0" text-anchor="middle" font-size="9">2.85</text>
+<text x="447.1" y="385.0" text-anchor="middle" font-size="9">T2VA-15s</text>
+<rect x="549.6" y="279.5" width="37.7" height="85.5" fill="#4e79a7" class="bar"/>
+<text x="568.5" y="276.5" text-anchor="middle" font-size="9">3.75</text>
+<rect x="587.4" y="338.3" width="37.7" height="26.7" fill="#e15759" class="bar"/>
+<text x="606.2" y="335.3" text-anchor="middle" font-size="9">1.17</text>
+<text x="597.9" y="385.0" text-anchor="middle" font-size="9">Omni3img-5s</text>
+<rect x="700.5" y="190.8" width="37.7" height="174.2" fill="#4e79a7" class="bar"/>
+<text x="719.3" y="187.8" text-anchor="middle" font-size="9">7.65</text>
+<rect x="738.2" y="313.0" width="37.7" height="52.0" fill="#e15759" class="bar"/>
+<text x="757.0" y="310.0" text-anchor="middle" font-size="9">2.28</text>
+<text x="748.8" y="385.0" text-anchor="middle" font-size="9">Omni3img-10s</text>
+<rect x="851.3" y="108.5" width="37.7" height="256.5" fill="#4e79a7" class="bar"/>
+<text x="870.2" y="105.5" text-anchor="middle" font-size="9">11.26</text>
+<rect x="889.0" y="290.4" width="37.7" height="74.6" fill="#e15759" class="bar"/>
+<text x="907.9" y="287.4" text-anchor="middle" font-size="9">3.27</text>
+<text x="899.6" y="385.0" text-anchor="middle" font-size="9">Omni3img-15s</text>
+<rect x="70" y="405" width="12" height="12" fill="#4e79a7"/><text x="88" y="415">default</text>
+<rect x="190" y="405" width="12" height="12" fill="#e15759"/><text x="208" y="415">fastest (LOSSY_OPT=1)</text>
+</svg>

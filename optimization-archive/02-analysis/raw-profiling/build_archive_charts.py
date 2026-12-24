@@ -219,3 +219,28 @@ for fname,title,profile in [('cleanup_default_4_8_e2e.svg','Default config E2E: 
     parts.append(f'<rect x="{left}" y="{top+ph+40}" width="12" height="12" fill="#4e79a7"/><text x="{left+18}" y="{top+ph+50}">4-card</text>')
     parts.append(f'<rect x="{left+120}" y="{top+ph+40}" width="12" height="12" fill="#59a14f"/><text x="{left+138}" y="{top+ph+50}">8-card</text>')
     save(fname,parts)
+
+# qtrim microbench chart
+bar_chart('qtrim_microbench.svg','QTrim microbenchmark: kv / order variants (ms)',['kv=128','kv=256','snake','seq','greedy','sorted_rr'],[43.76,32.87,31.93,34.71,34.30,34.82],fmt='{:.2f}',unit='ms',color='#b07aa1',ymax=50)
+
+# vae lossy audio_other chart
+cats2=['T2VA-5s','T2VA-10s','T2VA-15s','Omni3img-5s','Omni3img-10s','Omni3img-15s']
+def4=[3.625,7.273,10.780,3.753,7.647,11.258]
+fast4=[1.028,1.901,2.851,1.173,2.281,3.274]
+parts=svg_start(1000,460,'4-card audio_other_s: default vs fastest (H3_LOSSY_OPT)')
+left,top,bottom,right=70,70,95,25; pw=1000-left-right; ph=460-top-bottom; vmax=max(def4+fast4)*1.15
+for i in range(6):
+    y=top+ph-ph*i/5; val=vmax*i/5
+    parts.append(f'<line x1="{left}" y1="{y:.1f}" x2="{1000-right}" y2="{y:.1f}" class="grid"/>')
+    parts.append(f'<text x="{left-8}" y="{y+4:.1f}" text-anchor="end">{val:.0f}</text>')
+parts.append(f'<line x1="{left}" y1="{top+ph}" x2="{1000-right}" y2="{top+ph}" class="axis"/>')
+n=len(cats2); slot=pw/n; bw=slot*0.25
+for i,cat in enumerate(cats2):
+    for j,(v,color) in enumerate([(def4[i],'#4e79a7'),(fast4[i],'#e15759')]):
+        x=left+slot*i+slot*0.18+j*bw; bh=ph*v/vmax; y=top+ph-bh
+        parts.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{bw:.1f}" height="{bh:.1f}" fill="{color}" class="bar"/>')
+        parts.append(f'<text x="{x+bw/2:.1f}" y="{y-3:.1f}" text-anchor="middle" font-size="9">{v:.2f}</text>')
+    parts.append(f'<text x="{left+slot*i+slot/2:.1f}" y="{top+ph+20:.1f}" text-anchor="middle" font-size="9">{cat}</text>')
+parts.append(f'<rect x="{left}" y="{top+ph+40}" width="12" height="12" fill="#4e79a7"/><text x="{left+18}" y="{top+ph+50}">default</text>')
+parts.append(f'<rect x="{left+120}" y="{top+ph+40}" width="12" height="12" fill="#e15759"/><text x="{left+138}" y="{top+ph+50}">fastest (LOSSY_OPT=1)</text>')
+save('vae_lossy_audio.svg',parts)

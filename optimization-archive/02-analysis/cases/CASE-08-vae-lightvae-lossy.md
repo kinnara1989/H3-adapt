@@ -41,6 +41,8 @@ self.decode_dtype = (
 )
 ```
 
+![VAE/audio lossy effect](../figures/vae_lossy_audio.svg)
+
 ## 4. 精度与数据
 - **LightVAE**：与官方 decoder 不是 bit-exact，官方文档明确说明；极速档显式选择。
 - **VAE stack_tiling**：非 bitwise；历史观测视频 SSIM≈0.9854，音频 PCM 一致；4 卡 T2VA 362f 约省 0.2s VAE decode（~8% VAE / ~1% E2E）。
@@ -52,3 +54,11 @@ self.decode_dtype = (
 - 代码：`05-code/production/changed-files/vllm_omni/diffusion/models/minimax_h3/vae.py`、`pipeline_minimax_h3.py`
 - 部署指导：`../deliver/README.md`
 - 清理决策：`02-analysis/source-reports/CLEANUP_CHECKLIST.md`
+
+
+## 6. 已清理/未采用 VAE 实验
+- `FASTH3_VAE_DECODE_BATCH`：temporal clip batch>1 实测更慢，清理。
+- `FASTH3_VAE_DECODE_OVERLAP`：audio side stream overlap 未采用，清理（及 chunked_video callable waveform）。
+- `FASTH3_VIDEO_VAE_FP16`：仅 NVFP4 替换 decoder 使用，清理。
+- `FASTH3_AUDIO_SHARD` / `AUDIO_SHARD_CTX`：当前 overlay 无读取（仅历史 patch/脚本残留），清理。
+- `H3_VAE_XEFMHA`/`H3_VAE_COMPILE`/`H3_VAE_FP16_WEIGHTS`：XPU-only，清理。

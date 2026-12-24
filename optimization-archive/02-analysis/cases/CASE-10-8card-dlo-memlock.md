@@ -14,6 +14,16 @@ distributed_layerwise_backend.py: _shard_and_pin -> torch.zeros(..., pin_memory=
 /distributed_layerwise_backend.py: _pack_chunk_shards -> pack_local_shard -> tensor.pin_memory()
 ```
 
+```mermaid
+flowchart TD
+  A[8卡启动失败 aclrtMallocHostWithCfg 207001] --> B[检查 RAM/cgroup/shm]
+  B -->|充足| C[检查容器 ulimit -l]
+  C -->|64MB| D[假设 pinned/locked memory 限制]
+  D --> E[ulimit -l unlimited 重跑]
+  E --> F[8卡 24/24 通过]
+  E -->|失败| G[尝试 pin_memory=false 诊断]
+```
+
 ## 2. 证据：不是普通 OOM
 - 宿主机/容器 `free -h`：可用约 **1.4 TiB**；cgroup memory 无限制；`/dev/shm` 600GB 空闲。
 - 容器 `ulimit -l`：**65536 KB（64MB）**，hard limit 也是 64MB。

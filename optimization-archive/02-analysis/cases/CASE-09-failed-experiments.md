@@ -2,6 +2,16 @@
 
 > 失败实验与成功同等重要，避免后续重复踩坑。
 
+```mermaid
+flowchart LR
+  A[候选优化] --> B{失败/否决类型}
+  B --> C[竞态/NaN: M-split]
+  B --> D[非 bitwise: V5/pool归约]
+  B --> E[性能更慢: tile128 pair/BF16 grouped/non-sym BSA]
+  B --> F[框架/硬件限制: BSA MXFP8/NPUSHMEM]
+  B --> G[收益不足/未采用: prefix/VQ prefetch/TeaCache]
+```
+
 ## 9.1 M-split：NaN/竞态（已清理）
 - 思路：token 维半切，AIC/AIV 两段流水重叠。
 - 现象：block3/8 随机出现 NaN；加 keepalive/record_stream/event 后仍未解决。

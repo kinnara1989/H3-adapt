@@ -17,3 +17,5 @@
 总览可视化与代码样例：
 - [`../profiling-visuals.md`](../profiling-visuals.md)
 - [`../code-examples.md`](../code-examples.md)
+
+完整优化项覆盖审计（含采用/否决/清理项）：[`../optimization-coverage-matrix.md`](../optimization-coverage-matrix.md)

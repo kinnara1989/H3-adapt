@@ -43,6 +43,23 @@ with torch.npu.stream(aux):
 # 主路径在消费 gate 前 wait_event(done)；gate.record_stream(cur_stream)
 ```
 
+![v1 optimization progress](../figures/v1_dit_progress.svg)
+
+### A2/A9 overlap 流程示意
+
+```mermaid
+sequenceDiagram
+  participant M as Main
+  participant A as Aux stream
+  participant U as Ulysses A2A
+  M->>M: QKV GEMM + norm/RoPE
+  M->>A: ready event
+  M->>U: Q/K/V AllToAll
+  A->>A: gate_compress GEMM
+  A-->>M: done event
+  U->>U: gate AllToAll wait done
+```
+
 ## 3. 实验数据
 - 4 卡仅在后四卡（device4–7）约束：
   - A1+A2+A3-fill：31.6141s 中位

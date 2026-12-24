@@ -40,6 +40,8 @@ extern "C" int enqueue(void *stream, uint8_t *q, uint8_t *k, uint8_t *v,
 }
 ```
 
+![QTrim microbench](../figures/qtrim_microbench.svg)
+
 ## 3. 微基准与配置选择
 | 配置 | 耗时 | 结论 |
 |---|---:|---|

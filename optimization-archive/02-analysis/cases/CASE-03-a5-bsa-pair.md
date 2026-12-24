@@ -36,7 +36,18 @@ o_e, lse_e = _call_bsa(q, k, v, excl,    64,  64, scale, lse_flag=1)
 out = pair_combine(o_s, o_e, lse_s, lse_e, empty, block_size=64)
 ```
 
+![A4 vs A5 quality comparison](../figures/contact_a4_vs_a5.jpg)
+
 ## 3. 实测数据
+
+| 指标 | A4-topk | A5-pair | 变化 |
+|---|---:|---:|---:|
+| 4 卡 DiT 中位 (s) | 31.5948 | 29.7932 | -5.70% |
+| 相对基线 DiT | 31.5948 | 29.7932 | -8.15% |
+| 单卡 BSA 微基准 | 62.4ms | 52.4ms | ~1.19× |
+| 输出 MD5 | — | `aa65be6f...`（3次一致） | — |
+| SSIM vs A4 | 1.0 | Y 0.7122 / All 0.7840 | 非 bitwise |
+
 - 单卡等价调用微基准：**62.4 → 52.4ms（约 1.19×）**；max_abs 2.4e-4 / mean 1.4e-5 / cos 0.999995。
 - 4 卡 DiT 中位：
   - A4-topk：31.5948s

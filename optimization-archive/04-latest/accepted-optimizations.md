@@ -13,3 +13,10 @@
 | VAE resident / caches / parallel cond noise | 系统 | 默认启用 | 不改变数值（按回归） | `04-latest/performance-summary.md` |
 | LightVAE | 模型替换 | 极速档显式 `--additional-config` | 非 bit-exact（官方文档） | `EXP-20261218-01`/deliver README |
 | `H3_LOSSY_OPT=1`（stack_tiling + audio BF16） | 有损优化 | 默认关闭，显式开启 | 视频非 bitwise SSIM≈0.9854；audio decode BF16 | `CLEANUP_CHECKLIST` |
+
+## Additional accepted items
+- A7 fused QK RMSNorm+RoPE（bf16 ulp 差异，非逐 bit；2.56→1.67ms/layer）
+- A8 pair mask split（0.68→0.19ms/layer；bitwise）
+- A9 gate AllToAll overlap（DiT 29.1669→28.8765s；与 A7 逐 bit 同）
+- P2_TILE_SHAPE=auto（比 8,8,2：img15 DiT -1.81s、va15 DiT -4.35s）
+- QKV split norm（bitwise）；audio decode prewarm；prepared/prompt/media cache；parallel condition noise
