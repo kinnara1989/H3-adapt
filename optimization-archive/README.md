@@ -7,7 +7,7 @@
 
 - `00-overview/`：时间线、术语、约束、项目 Profile
 - `01-baseline/`：原始状态与性能/质量基线
-- `02-analysis/`：瓶颈、候选、约束、决策日志和原始报告
+- `02-analysis/`：瓶颈、候选、约束、决策日志、原始报告、**代码前后对比样例 `code-examples.md`**、**可视化 profiling `profiling-visuals.md` 与 `figures/`**
 - `03-experiments/`：重点实验记录 + 原始 headers/requests/日志（105 个历史 run 目录摘要与 MXFP8 实验）
 - `04-latest/`：当前生产配置、已采纳/已清理列表、4/8 卡最新性能与限制
 - `05-code/`：生产 patch、改动文件、脚本、工具、清理前/后历史快照
@@ -24,6 +24,9 @@
 - 8 卡 memlock 根因：`03-experiments/EXP-20261223-03-8card-dlo-memlock.md`
 - QTrim：`06-operators/qtrim/`
 - 原始历史实验目录：`03-experiments/raw-bench-20261215/`（headers/requests/flags；大视频/trace 仍在原工作区）
+- 图文案例集：`02-analysis/cases/`（11 个 case，按“问题→证据/图表→代码/流程前后对比→数据→结论”组织）
+- 图文 profiling：`02-analysis/profiling-visuals.md`、`02-analysis/figures/`
+- 代码样例：`02-analysis/code-examples.md`
 
 ## 说明
 

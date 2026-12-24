@@ -1,0 +1,17 @@
+
+Authorized users only. All activities may be monitored and reported.
+[W1218 09:06:46.565516056 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+[W1218 09:06:49.927420456 OptionRegister.cpp:95] Warning: Current device only support allow_internal_format=False, the requested value True is invalid and has been reverted to False. (function operator())
+[W1218 09:06:50.838988999 TensorFactories.cpp:437] Warning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (function operator())
+omni_opt_img_f124 tile=128 bm=64 bn=64 work_skip=14.42% native=2.4673ms compact=7.2147ms max=0.3125 mean=0.00192883 cos=1.00033903 lse_max=0.0408173
+omni_opt_img_f243 tile=128 bm=64 bn=64 work_skip=11.96% native=5.1609ms compact=14.7224ms max=0.28125 mean=0.00130836 cos=1.00079012 lse_max=0.0366783
+omni_opt_img_f362 tile=128 bm=64 bn=64 work_skip=13.33% native=8.9629ms compact=23.9911ms max=0.25 mean=0.00104566 cos=1.00122631 lse_max=0.0347071
+omni_opt_va_f124 tile=128 bm=64 bn=64 work_skip=21.36% native=3.8651ms compact=10.1002ms max=0.25 mean=0.00128285 cos=1.00065303 lse_max=0.0348577
+omni_opt_va_f243 tile=128 bm=64 bn=64 work_skip=17.70% native=7.5602ms compact=19.8462ms max=0.25 mean=0.00100452 cos=1.00136459 lse_max=0.0300751
+omni_opt_va_f362 tile=128 bm=64 bn=64 work_skip=18.07% native=11.4327ms compact=29.5095ms max=0.21875 mean=0.000873226 cos=1.00218499 lse_max=0.0276556

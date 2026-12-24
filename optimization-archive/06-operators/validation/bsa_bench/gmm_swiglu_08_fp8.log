@@ -1,0 +1,8 @@
+
+Authorized users only. All activities may be monitored and reported.
+[W1217 19:09:17.370195566 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+fused_failed RuntimeError npu_grouped_matmul_swiglu_quant_v2:../third_party/op-plugin/op_plugin/ops/opapi/GroupedMatmulSwigluQuantV2NpuOpapi.cpp:411 NPU function error: call aclnnGroupedMatmulSwigluQuantWeightNzV2 failed, error code is 161002
+[ERROR] 2026-12-17-19:09:20 (PID:533521, Device:0, RankID:-1) ERR00100 PTA call acl api failed.
+[PID: 533521] 2026-12-17-19:09:20.312.071 Invalid_Argument_Tensor_Dtype(EZ0019): Parameter output of aclnnGroupedMatmulSwigluQuantWeightNzV2GetWorkspaceSize has incorrect dtype DT_INT32. It should be {DT_INT8, DT_FLOAT8_E4M3FN, DT_FLOAT8_E5M2, DT_HIFLOAT8}.
+        Solution: Check wheth
+qmm_ms 1.7250715255737306 out (4096, 28672)

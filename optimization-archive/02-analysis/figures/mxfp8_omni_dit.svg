@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420">
+<style>text{font-family:Arial,sans-serif;font-size:12px;fill:#222}.title{font-size:16px;font-weight:bold}.axis{stroke:#333;stroke-width:1}.grid{stroke:#ddd;stroke-width:1}.bar{stroke:#333;stroke-width:0.5}</style>
+<rect width="900" height="420" fill="white"/>
+<text x="20" y="25" class="title">Omni 5s ref2va: BF16 vs MXFP8 DiT (s)</text>
+<line x1="70" y1="360.0" x2="875" y2="360.0" class="grid"/>
+<text x="62" y="364.0" text-anchor="end">0.000</text>
+<line x1="70" y1="298.0" x2="875" y2="298.0" class="grid"/>
+<text x="62" y="302.0" text-anchor="end">12.000</text>
+<line x1="70" y1="236.0" x2="875" y2="236.0" class="grid"/>
+<text x="62" y="240.0" text-anchor="end">24.000</text>
+<line x1="70" y1="174.0" x2="875" y2="174.0" class="grid"/>
+<text x="62" y="178.0" text-anchor="end">36.000</text>
+<line x1="70" y1="112.0" x2="875" y2="112.0" class="grid"/>
+<text x="62" y="116.0" text-anchor="end">48.000</text>
+<line x1="70" y1="50.0" x2="875" y2="50.0" class="grid"/>
+<text x="62" y="54.0" text-anchor="end">60.000</text>
+<line x1="70" y1="360" x2="875" y2="360" class="axis"/>
+<line x1="70" y1="50" x2="70" y2="360" class="axis"/>
+<rect x="150.5" y="96.9" width="241.5" height="263.1" fill="#f28e2b" class="bar"/>
+<text x="271.2" y="91.9" text-anchor="middle">50.916s</text>
+<text x="271.2" y="378.0" text-anchor="middle">BF16 control</text>
+<rect x="553.0" y="142.1" width="241.5" height="217.9" fill="#f28e2b" class="bar"/>
+<text x="673.8" y="137.1" text-anchor="middle">42.178s</text>
+<text x="673.8" y="378.0" text-anchor="middle">MXFP8</text>
+</svg>

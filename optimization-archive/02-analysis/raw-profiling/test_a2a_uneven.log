@@ -1,0 +1,15 @@
+[W1222 20:20:59.718847717 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+<frozen runpy>:128: RuntimeWarning: 'torch.distributed.run' found in sys.modules after import of package 'torch.distributed', but prior to execution of 'torch.distributed.run'; this may result in unpredictable behaviour
+[W1222 20:21:02.207414847 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+/mnt/nvme3n1/w00889129/H3-case/profiling_20261216/analysis/test_a2a_uneven.py:40: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:437.)
+  exp_tok = (torch.arange(world * s_local, device=dev) // s_local) * 100000.0 + (torch.arange(world * s_local, device=dev) % s_local) * 1000.0
+/mnt/nvme3n1/w00889129/H3-case/profiling_20261216/analysis/test_a2a_uneven.py:40: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:437.)
+  exp_tok = (torch.arange(world * s_local, device=dev) // s_local) * 100000.0 + (torch.arange(world * s_local, device=dev) % s_local) * 1000.0
+/mnt/nvme3n1/w00889129/H3-case/profiling_20261216/analysis/test_a2a_uneven.py:40: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:437.)
+  exp_tok = (torch.arange(world * s_local, device=dev) // s_local) * 100000.0 + (torch.arange(world * s_local, device=dev) % s_local) * 1000.0
+/mnt/nvme3n1/w00889129/H3-case/profiling_20261216/analysis/test_a2a_uneven.py:40: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:437.)
+  exp_tok = (torch.arange(world * s_local, device=dev) // s_local) * 100000.0 + (torch.arange(world * s_local, device=dev) % s_local) * 1000.0
+rank 3 h_r 14 fwd_ok=True rev_ok=True
+rank 2 h_r 13 fwd_ok=True rev_ok=True
+rank 0 h_r 14 fwd_ok=True rev_ok=True
+rank 1 h_r 15 fwd_ok=True rev_ok=True

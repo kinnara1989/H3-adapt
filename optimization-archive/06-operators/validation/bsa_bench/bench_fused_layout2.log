@@ -1,0 +1,17 @@
+[W1217 08:27:01.061608035 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+device Ascend950DT_9572
+correct out 0.0 pool 3.814697265625e-06
+affine=False HEADS=1 pool_ms=3.891 gate_ms=3.811
+affine=False HEADS=2 pool_ms=5.002 gate_ms=4.571
+affine=False HEADS=4 FAILED MLIRCompilationError('ConvertLinalgIRToBinary', '[INFO] Using merged native A5 regbase pipeline\n[WARNING] --limit-auto-multi-buffer-only-for-local-buffer, --limit-auto-multi-buffer-of-local-buffer an
+affine=False HEADS=7 FAILED MLIRCompilationError('ConvertLinalgIRToBinary', '[INFO] Using merged native A5 regbase pipeline\n[WARNING] --limit-auto-multi-buffer-only-for-local-buffer, --limit-auto-multi-buffer-of-local-buffer an
+affine=True HEADS=1 pool_ms=0.328 gate_ms=0.320
+affine=True HEADS=2 pool_ms=0.552 gate_ms=0.259
+affine=True HEADS=4 FAILED MLIRCompilationError('ConvertLinalgIRToBinary', '[INFO] Using merged native A5 regbase pipeline\n[WARNING] --limit-auto-multi-buffer-only-for-local-buffer, --limit-auto-multi-buffer-of-local-buffer an
+affine=True HEADS=7 FAILED MLIRCompilationError('ConvertLinalgIRToBinary', '[INFO] Using merged native A5 regbase pipeline\n[WARNING] --limit-auto-multi-buffer-only-for-local-buffer, --limit-auto-multi-buffer-of-local-buffer an

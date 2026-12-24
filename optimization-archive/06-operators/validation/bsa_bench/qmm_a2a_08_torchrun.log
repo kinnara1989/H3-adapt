@@ -1,0 +1,26 @@
+
+Authorized users only. All activities may be monitored and reported.
+[W1217 19:12:19.513681241 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+[W1217 19:12:22.905799040 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+rank 0 FAILED RuntimeError npu_quant_matmul_all_to_all:../third_party/op-plugin/op_plugin/ops/opapi/QuantMatmulAlltoAllKernelNpuOpApi.cpp:123 NPU function error: call aclnnQuantMatmulAlltoAllV2 failed, error code is 161002
+[ERROR] 2026-12-17-19:12:24 (PID:533689, Device:0, RankID:0) ERR00100 PTA call acl api failed.
+[PID: 533689] 2026-12-17-19:12:24.939.058 Invalid_Argument_Tensor_Dtype(EZ0020): Parameter x1 of aclnnQuantMatmulAlltoAllBaseGetWorkspaceSize has incorrect dtype DT_INT8. Reason: In KC quantization(x1QuantMode=3, x2QuantMode=2) scenario, the dtype of x1 must be within the supported range..
+        Solution: Check whether the dtype of input/output tensor meets the condition.
+
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+rank 1 FAILED RuntimeError npu_quant_matmul_all_to_all:../third_party/op-plugin/op_plugin/ops/opapi/QuantMatmulAlltoAllKernelNpuOpApi.cpp:123 NPU function error: call aclnnQuantMatmulAlltoAllV2 failed, error code is 161002
+[ERROR] 2026-12-17-19:12:25 (PID:533690, Device:1, RankID:1) ERR00100 PTA call acl api failed.
+[PID: 533690] 2026-12-17-19:12:25.197.206 Invalid_Argument_Tensor_Dtype(EZ0020): Parameter x1 of aclnnQuantMatmulAlltoAllBaseGetWorkspaceSize has incorrect dtype DT_INT8. Reason: In KC quantization(x1QuantMode=3, x2QuantMode=2) scenario, the dtype of x1 must be within the supported range..
+        Solution: Check whether the dtype of input/output tensor meets the condition.
+
+rank 3 FAILED RuntimeError npu_quant_matmul_all_to_all:../third_party/op-plugin/op_plugin/ops/opapi/QuantMatmulAlltoAllKernelNpuOpApi.cpp:123 NPU function error: call aclnnQuantMatmulAlltoAllV2 failed, error code is 161002
+[ERROR] 2026-12-17-19:12:25 (PID:533692, Device:3, RankID:3) ERR00100 PTA call acl api failed.
+[PID: 533692] 2026-12-17-19:12:25.202.955 Invalid_Argument_Tensor_Dtype(EZ0020): Parameter x1 of aclnnQuantMatmulAlltoAllBaseGetWorkspaceSize has incorrect dtype DT_INT8. Reason: In KC quantization(x1QuantMode=3, x2QuantMode=2) scenario, the dtype of x1 must be within the supported range..
+        Solution: Check whether the dtype of input/output tensor meets the condition.
+
+rank 2 FAILED RuntimeError npu_quant_matmul_all_to_all:../third_party/op-plugin/op_plugin/ops/opapi/QuantMatmulAlltoAllKernelNpuOpApi.cpp:123 NPU function error: call aclnnQuantMatmulAlltoAllV2 failed, error code is 161002
+[ERROR] 2026-12-17-19:12:25 (PID:533691, Device:2, RankID:2) ERR00100 PTA call acl api failed.
+[PID: 533691] 2026-12-17-19:12:25.305.040 Invalid_Argument_Tensor_Dtype(EZ0020): Parameter x1 of aclnnQuantMatmulAlltoAllBaseGetWorkspaceSize has incorrect dtype DT_INT8. Reason: In KC quantization(x1QuantMode=3, x2QuantMode=2) scenario, the dtype of x1 must be within the supported range..
+        Solution: Check whether the dtype of input/output tensor meets the condition.
+

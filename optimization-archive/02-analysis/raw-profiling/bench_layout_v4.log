@@ -1,0 +1,30 @@
+[W1222 20:20:32.660413783 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+old ms 0.3732739984989166
+fused R=2 ms=1.6038 outdiff=4.59375 pooldiff=1.90735e-06
+fused R=4 ms=1.1210 outdiff=0 pooldiff=1.90735e-06
+fused R=8 ms=0.8989 outdiff=0 pooldiff=1.90735e-06
+fused R=16 FAILED MLIRCompilationError 
+///------------------[ERROR][Triton][BEG]------------------
+[ConvertLinalgIRToBinary] encounters error:
+[INFO] Using merged native A5 regbase pipeline
+[WARNING] --limit-auto-multi-buffer-only-for-local-buffer, --limit-auto-multi-buffer-of-local-buffer and --limit-auto-multi-buffer-buffer are deprecated and will be removed in BiShengIR 1.4.0. Equivalent setting: --multibuffer-mode="[(gm, 2), (l1, 2), (l0c, 2), (ub, 2)]". A3 default gm=4, A5 default gm=2; set a level to 1 to disable it.
+warning: warning: --enable-preload=true overrides --enablecv-pipeline-mode; forcing 'Skew'.
+warning: warning: --enable-preload=true overrides --enablecv-pipeline-mode; forcing 'Skew'.
+warning: warning: --enable-preload=true overrides --enablecv-pipeline-mode; forcing 'Skew'.
+warning: warning: --enable-preload=true overrides --enablecv-pipeline-mode; forcing 'Skew'.
+loc("/tmp/tmpetsoe4bp/kernel.mlir":2:1): error: Failed to run buildFinalHIVMPipelines pipeline
+
+loc("/tmp/tmpetsoe4bp/kernel.mlir":5:3): error: ub overflow, requires 2131968 bits while 1769472 bits available!
+[ERROR] Failed to run BiShengIR regbase pipeline
+
+
+[INFO]: The compiled kernel cache is in /root/.triton/cache/T7NVOIHASNG3CEVDXQJUNRBTR4NX4V7TLNKI5JB7KCYUR7N4WJFA
+
+///------------------[ERROR][Triton][END]------------------
+

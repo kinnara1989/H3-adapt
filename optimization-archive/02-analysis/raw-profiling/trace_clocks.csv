@@ -1,0 +1,17 @@
+source,device,op,calls,mean_ms,frequency_samples,mean_MHz,median_MHz
+V1_exported,4,BlockSparseAttention,200,62.941,2450,1538,1575.0
+V1_exported,4,MatMulV3,200,18.414,718,1530,1538.0
+Omni_PPU,4,BlockSparseAttention,400,40.12,3132,1381,1328.0
+Omni_PPU,4,MatMulV3,400,8.578,652,1561,1582.5
+V1_exported,5,BlockSparseAttention,200,60.118,2360,1602,1613.0
+V1_exported,5,MatMulV3,200,17.237,678,1611,1619.0
+Omni_PPU,5,BlockSparseAttention,400,37.204,2924,1496,1481.0
+Omni_PPU,5,MatMulV3,400,7.939,614,1642,1650.0
+V1_exported,6,BlockSparseAttention,200,63.448,2478,1525,1563.0
+V1_exported,6,MatMulV3,200,18.516,730,1516,1519.0
+Omni_PPU,6,BlockSparseAttention,400,42.451,3310,1281,1251.0
+Omni_PPU,6,MatMulV3,400,9.536,738,1464,1461.0
+V1_exported,7,BlockSparseAttention,200,60.725,2380,1593,1613.0
+V1_exported,7,MatMulV3,200,17.564,690,1605,1613.0
+Omni_PPU,7,BlockSparseAttention,400,37.71,2934,1479,1451.0
+Omni_PPU,7,MatMulV3,400,7.97,602,1639,1650.0

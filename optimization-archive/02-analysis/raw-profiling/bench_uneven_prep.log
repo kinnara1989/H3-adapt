@@ -1,0 +1,6 @@
+[W1222 21:13:26.557786089 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+/mnt/nvme3n1/w00889129/H3-case/profiling_20261216/analysis/bench_uneven_prep.py:17: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:437.)
+  cols = (torch.arange(keep, device=dev) * 7 + 3) % (n - prefix) + prefix
+qtrim heads=6 out_shape=(1, 6, 86272, 128) finite=True ms=23.779
+qtrim heads=7 out_shape=(1, 7, 86272, 128) finite=True ms=34.828
+qtrim heads=8 out_shape=(1, 8, 86272, 128) finite=True ms=39.697

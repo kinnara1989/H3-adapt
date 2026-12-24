@@ -1,0 +1,53 @@
+
+Authorized users only. All activities may be monitored and reported.
+[W1222 22:00:11.709247874 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+H=7 v1 rows64 ms=0.9846
+H=7 v3 rows=4 ms=2.3265 equal=True
+H=7 v3 rows=8 ms=2.1095 equal=True
+H=7 v3 rows=16 FAILED MLIRCompilationError 
+///------------------[ERROR][Triton][BEG]------------------
+[ConvertLinalgIRToBinary] encounters error:
+[INFO] Using merged native A5 regbase pipeline
+[WARNING] --limit-auto-multi-buffer-only-for-local-buffer, --limit-auto-multi-buffer-of-local-buffer and --limit-auto-multi-buffer-buffer are deprecated and will be removed in BiShengIR 1.4.0. Equivalent setting: --multibuffer-mode="[(gm, 2), (l1, 2), (l0c, 2), (ub, 2)]". A3 default gm=4, A5 default gm=2; set a level to 1 to disable it.
+warning: warning: --enable-preload=true overrides --enablecv-pipeline-mode; forcing 'Skew'.
+warning: warning: --enable-preload=true overrides --enablecv-pipeline-mode; forcing 'Skew'.
+warning: warning: --enable-preload=true overrides --enablecv-pipeline-mode; forcing 'Skew'.
+warning: warning: --enable-preload=true overrides --enablecv-pipeline-mode; forcing 'Skew'.
+loc("/tmp/tmp0u25_psp/kernel.mlir":2:1): error: Failed to run buildFinalHIVMPipelines pipeline
+
+loc("/tmp/tmp0u25_psp/kernel.mlir":5:3): error: ub overflow, requires 3014656 bits while 1769472 bits available!
+[ERROR] Failed to run BiShengIR regbase pipeline
+
+
+[INFO]: The compiled kernel cache is in /root/.triton/cache/LLAIZRNEHK34VDYTJKXSHDX6WB6V7HTEW4IZDLHX2PBJ4K4GTB7Q
+
+///------------------[ERROR][Triton][END]------------------
+
+H=8 v1 rows64 ms=1.1129
+H=8 v3 rows=4 ms=2.1555 equal=True
+H=8 v3 rows=8 ms=2.0175 equal=True
+H=8 v3 rows=16 FAILED MLIRCompilationError 
+///------------------[ERROR][Triton][BEG]------------------
+[ConvertLinalgIRToBinary] encounters error:
+[INFO] Using merged native A5 regbase pipeline
+[WARNING] --limit-auto-multi-buffer-only-for-local-buffer, --limit-auto-multi-buffer-of-local-buffer and --limit-auto-multi-buffer-buffer are deprecated and will be removed in BiShengIR 1.4.0. Equivalent setting: --multibuffer-mode="[(gm, 2), (l1, 2), (l0c, 2), (ub, 2)]". A3 default gm=4, A5 default gm=2; set a level to 1 to disable it.
+warning: warning: --enable-preload=true overrides --enablecv-pipeline-mode; forcing 'Skew'.
+warning: warning: --enable-preload=true overrides --enablecv-pipeline-mode; forcing 'Skew'.
+warning: warning: --enable-preload=true overrides --enablecv-pipeline-mode; forcing 'Skew'.
+warning: warning: --enable-preload=true overrides --enablecv-pipeline-mode; forcing 'Skew'.
+loc("/tmp/tmp23qbnj3v/kernel.mlir":2:1): error: Failed to run buildFinalHIVMPipelines pipeline
+
+loc("/tmp/tmp23qbnj3v/kernel.mlir":5:3): error: ub overflow, requires 3014656 bits while 1769472 bits available!
+[ERROR] Failed to run BiShengIR regbase pipeline
+
+
+[INFO]: The compiled kernel cache is in /root/.triton/cache/LLAIZRNEHK34VDYTJKXSHDX6WB6V7HTEW4IZDLHX2PBJ4K4GTB7Q
+
+///------------------[ERROR][Triton][END]------------------
+

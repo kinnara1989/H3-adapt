@@ -1,0 +1,47 @@
+
+Authorized users only. All activities may be monitored and reported.
+[W1218 09:25:52.627522005 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+[W1218 09:25:55.009222836 OptionRegister.cpp:95] Warning: Current device only support allow_internal_format=False, the requested value True is invalid and has been reverted to False. (function operator())
+[W1218 09:25:56.957224850 TensorFactories.cpp:437] Warning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (function operator())
+omni_opt_img_f124 full vs_native max/mean/lse 0.03125 2.2416472347686067e-05 2.86102294921875e-06
+omni_opt_img_f124 trim vs_native max/mean/lse 0.03125 2.2416472347686067e-05 2.86102294921875e-06
+omni_opt_img_f124 balanced vs_native max/mean/lse 0.03125 2.2416472347686067e-05 2.86102294921875e-06
+omni_opt_img_f124 ms {'native': 2.7137, 'full': 3.6601, 'trim': 3.6072, 'balanced': 3.5359}
+omni_opt_img_f243 full vs_native max/mean/lse 0.03125 1.6170222806977108e-05 3.814697265625e-06
+omni_opt_img_f243 trim vs_native max/mean/lse 0.03125 1.6170222806977108e-05 3.814697265625e-06
+omni_opt_img_f243 balanced vs_native max/mean/lse 0.03125 1.6170222806977108e-05 3.814697265625e-06
+omni_opt_img_f243 ms {'native': 5.3735, 'full': 7.0326, 'trim': 7.0343, 'balanced': 6.7722}
+omni_opt_img_f362 full vs_native max/mean/lse 0.03125 1.156682992586866e-05 3.814697265625e-06
+omni_opt_img_f362 trim vs_native max/mean/lse 0.03125 1.156682992586866e-05 3.814697265625e-06
+omni_opt_img_f362 balanced vs_native max/mean/lse 0.03125 1.156682992586866e-05 3.814697265625e-06
+omni_opt_img_f362 ms {'native': 8.9703, 'full': 11.7595, 'trim': 11.6592, 'balanced': 11.2913}
+omni_opt_va_f124 full vs_native max/mean/lse 0.03125 1.790255555533804e-05 3.814697265625e-06
+omni_opt_va_f124 trim vs_native max/mean/lse 0.03125 1.790255555533804e-05 3.814697265625e-06
+omni_opt_va_f124 balanced vs_native max/mean/lse 0.03125 1.790255555533804e-05 3.814697265625e-06
+omni_opt_va_f124 ms {'native': 4.0065, 'full': 5.4614, 'trim': 5.3272, 'balanced': 5.1088}
+omni_opt_va_f243 full vs_native max/mean/lse 0.03125 1.3200224202591926e-05 4.76837158203125e-06
+omni_opt_va_f243 trim vs_native max/mean/lse 0.03125 1.3200224202591926e-05 4.76837158203125e-06
+omni_opt_va_f243 balanced vs_native max/mean/lse 0.03125 1.3200224202591926e-05 4.76837158203125e-06
+omni_opt_va_f243 ms {'native': 7.7369, 'full': 10.0852, 'trim': 9.9631, 'balanced': 9.6752}
+omni_opt_va_f362 full vs_native max/mean/lse 0.03125 1.1208722753508482e-05 3.814697265625e-06
+omni_opt_va_f362 trim vs_native max/mean/lse 0.03125 1.1208722753508482e-05 3.814697265625e-06
+omni_opt_va_f362 balanced vs_native max/mean/lse 0.03125 1.1208722753508482e-05 3.814697265625e-06
+omni_opt_va_f362 ms {'native': 11.6365, 'full': 15.1153, 'trim': 14.8349, 'balanced': 14.3733}
+t2va_f124 full vs_native max/mean/lse 0.015625 2.3950313334353268e-05 1.9073486328125e-06
+t2va_f124 trim vs_native max/mean/lse 0.015625 2.3950313334353268e-05 1.9073486328125e-06
+t2va_f124 balanced vs_native max/mean/lse 0.015625 2.3950313334353268e-05 1.9073486328125e-06
+t2va_f124 ms {'native': 0.7467, 'full': 0.873, 'trim': 0.8722, 'balanced': 0.8711}
+t2va_f243 full vs_native max/mean/lse 0.015625 1.4429782822844572e-05 2.86102294921875e-06
+t2va_f243 trim vs_native max/mean/lse 0.015625 1.4429782822844572e-05 2.86102294921875e-06
+t2va_f243 balanced vs_native max/mean/lse 0.015625 1.4429782822844572e-05 2.86102294921875e-06
+t2va_f243 ms {'native': 2.2383, 'full': 2.6256, 'trim': 2.5423, 'balanced': 2.5994}
+t2va_f362 full vs_native max/mean/lse 0.015625 1.1482467925816309e-05 3.814697265625e-06
+t2va_f362 trim vs_native max/mean/lse 0.015625 1.1482467925816309e-05 3.814697265625e-06
+t2va_f362 balanced vs_native max/mean/lse 0.015625 1.1482467925816309e-05 3.814697265625e-06
+t2va_f362 ms {'native': 4.7501, 'full': 5.5364, 'trim': 5.5239, 'balanced': 5.543}

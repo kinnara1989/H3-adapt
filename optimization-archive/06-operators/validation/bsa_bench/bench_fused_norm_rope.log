@@ -1,0 +1,16 @@
+[W1217 09:41:56.333882311 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+device Ascend950DT_9572
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+[npu] contiguous KV patch not applied: No module named 'vllm_ascend.worker.v1'
+[W1217 09:42:14.510489789 TensorFactories.cpp:437] Warning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (function operator())
+npu ref ms=2.564
+bt=8 h=4 ms=2.729 max q=0.01562 k=0.03125 mean q=0.0000000 k=0.0000000 bit=False nan=False
+bt=16 h=4 ms=1.948 max q=0.01562 k=0.03125 mean q=0.0000000 k=0.0000000 bit=False nan=False
+bt=32 h=4 FAILED MLIRCompilationError('ConvertLinalgIRToBinary', '[INFO] Using merged native A5 regbase pipeline\n[WARNING] --limit-auto-multi-buffer-only-for-local-buffer, --limit-auto-multi-buffer-of-local-buffer an
+bt=16 h=8 FAILED MLIRCompilationError('ConvertLinalgIRToBinary', '[INFO] Using merged native A5 regbase pipeline\n[WARNING] --limit-auto-multi-buffer-only-for-local-buffer, --limit-auto-multi-buffer-of-local-buffer an
+bt=32 h=2 ms=1.852 max q=0.01562 k=0.03125 mean q=0.0000000 k=0.0000000 bit=False nan=False

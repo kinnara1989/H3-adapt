@@ -1,0 +1,49 @@
+
+Authorized users only. All activities may be monitored and reported.
+[W1217 18:17:16.182982649 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+[W1217 18:17:18.529835857 OptionRegister.cpp:95] Warning: Current device only support allow_internal_format=False, the requested value True is invalid and has been reverted to False. (function operator())
+device Ascend950DT_9572
+shape (1, 14, 115840, 128) mask torch.Size([1, 14, 1810, 1810])
+prep_ms 3.222855806350708 [torch.Size([1, 14, 115840, 128]), torch.Size([1, 14, 115840, 128]), torch.Size([1, 14, 115840, 128]), torch.Size([1, 14, 1810]), torch.Size([1, 14, 1810]), torch.Size([1, 14, 128])]
+[W1217 18:17:20.843424849 TensorFactories.cpp:437] Warning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (function operator())
+[E1217 18:17:20.847788018 OpParamMaker.cpp:517] call aclnnEagleQuantBlockSparseAttention failed, detail:[PID: 525636] 2026-12-17-18:17:20.031.199 Execution_Error(EZ1008): Failed to execute operator aclnnEagleQuantBlockSparseAttention_40_EagleQuantBlockSparseAttention. Reason: Failed to execute tiling.
+        Solution: 1.If the tiling function does not exist, check whether the tiling function is registered successfully. 2.If the tiling function fails to be executed, check the implementation logic of the tiling function.
+TraceBack (most recent call last):
+        Kernel Run failed. opType: 10, EagleQuantBlockSparseAttention
+        Launch failed for EagleQuantBlockSparseAttention, errno:561103.
+
+Exception raised from operator() at /workspace/Revise/mindiesd-multi-dev-20261114/nanfix-20261115/release-330-three-cp312/source-torch210/csrc/plugin/pytorch_npu_helper.h:677 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0xc8 (0xffff73ca5978 in /usr/local/python3.12.13/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #1: c10::detail::torchCheckFail(char const*, char const*, unsigned int, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0xc4 (0xffff73c49adc in /usr/local/python3.12.13/lib/python3.12/site-packages/torch/lib/libc10.so)
+frame #2: <unknown function> + 0x268e98 (0xffff00d18e98 in /usr/local/python3.12.13/lib/python3.12/site-packages/mindiesd/plugin/torch210/libPTAExtensionOPS.so)
+frame #3: <unknown function> + 0x26a94c (0xffff00d1a94c in /usr/local/python3.12.13/lib/python3.12/site-packages/mindiesd/plugin/torch210/libPTAExtensionOPS.so)
+frame #4: <unknown function> + 0x26a3cc (0xffff00d1a3cc in /usr/local/python3.12.13/lib/python3.12/site-packages/mindiesd/plugin/torch210/libPTAExtensionOPS.so)
+frame #5: <unknown function> + 0x26a184 (0xffff00d1a184 in /usr/local/python3.12.13/lib/python3.12/site-packages/mindiesd/plugin/torch210/libPTAExtensionOPS.so)
+frame #6: <unknown function> + 0x4dbb1a8 (0xffff6282b1a8 in /usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #7: <unknown function> + 0x1a95dc0 (0xffff5f505dc0 in /usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #8: <unknown function> + 0x1a96dfc (0xffff5f506dfc in /usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #9: <unknown function> + 0x1a94888 (0xffff5f504888 in /usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #10: <unknown function> + 0xd29cc (0xffff81f029cc in /lib/aarch64-linux-gnu/libstdc++.so.6)
+frame #11: <unknown function> + 0x803a8 (0xffff820e03a8 in /lib/aarch64-linux-gnu/libc.so.6)
+frame #12: <unknown function> + 0xe9f9c (0xffff82149f9c in /lib/aarch64-linux-gnu/libc.so.6)
+
+Traceback (most recent call last):
+  File "/mnt/nvme3n1/w00889129/H3-case/bsa_op_dev/bench/bench_v3_fp4.py", line 53, in <module>
+    kernel, _ = timed(lambda: attention(args))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/nvme3n1/w00889129/H3-case/bsa_op_dev/bench/bench_pair.py", line 16, in timed
+    torch.npu.synchronize()
+  File "/usr/local/python3.12.13/lib/python3.12/site-packages/torch_npu/npu/utils.py", line 75, in synchronize
+    return torch_npu._C._npu_synchronize()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: The Inner error is reported as above. The process exits for this inner error, and the current working operator name is aclnnEagleQuantBlockSparseAttention.
+Since the operator is called asynchronously, the stacktrace may be inaccurate. If you want to get the accurate stacktrace, please set the environment variable ASCEND_LAUNCH_BLOCKING=1.
+Note: ASCEND_LAUNCH_BLOCKING=1 will force ops to run in synchronous mode, resulting in performance degradation. Please unset ASCEND_LAUNCH_BLOCKING in time after debugging.
+[ERROR] 2026-12-17-18:17:20 (PID:525636, Device:0, RankID:-1) ERR00100 PTA call acl api failed.
+

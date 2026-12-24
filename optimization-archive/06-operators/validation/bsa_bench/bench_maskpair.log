@@ -1,0 +1,9 @@
+[W1217 09:45:33.420664953 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+device Ascend950DT_9572
+sum eq shared True excl True empty True
+any eq shared True excl True empty True
+amax eq shared True excl True empty True
+v1 0.682 ms
+v2_sum 0.489 ms
+v2_any 0.192 ms
+v2_amax 0.166 ms

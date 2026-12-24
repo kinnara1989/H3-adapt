@@ -1,0 +1,17 @@
+[W1217 04:02:54.593035136 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+[W1217 04:02:57.940673128 OptionRegister.cpp:95] Warning: Current device only support allow_internal_format=False, the requested value True is invalid and has been reverted to False. (function operator())
+device Ascend950DT_9572
+mask torch.Size([1, 14, 1810, 1810]) torch.int8 density 0.1280650794506073
+[W1217 04:02:58.198360711 TensorFactories.cpp:437] Warning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (function operator())
+baseline [64,64] ms=61.473
+split build wall ms 36.061763763427734 shared dens 0.09067641198635101 excl dens 0.03739720955491066 empty rows 0.01546961348503828
+shared [128,64] lse ms=31.142 excl [64,64] lse ms=21.232
+combine ms=3.418 total=55.791
+accuracy vs baseline: max_abs=0.000244 mean_abs=0.000014 rel_to_mean=0.00197 cos=0.9999953 nan=False base_meanabs=0.007034 max=0.051025
+end-to-end decomposed ms=54.643 speedup=1.125

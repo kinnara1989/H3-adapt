@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="460" viewBox="0 0 1000 460">
+<style>text{font-family:Arial,sans-serif;font-size:12px;fill:#222}.title{font-size:16px;font-weight:bold}.axis{stroke:#333;stroke-width:1}.grid{stroke:#ddd;stroke-width:1}.bar{stroke:#333;stroke-width:0.5}</style>
+<rect width="1000" height="460" fill="white"/>
+<text x="20" y="25" class="title">Omni Ref2VA 4-card BF16 baseline: stage breakdown (s)</text>
+<line x1="70" y1="365.0" x2="975" y2="365.0" class="grid"/>
+<text x="62" y="369.0" text-anchor="end">0</text>
+<line x1="70" y1="306.0" x2="975" y2="306.0" class="grid"/>
+<text x="62" y="310.0" text-anchor="end">35</text>
+<line x1="70" y1="247.0" x2="975" y2="247.0" class="grid"/>
+<text x="62" y="251.0" text-anchor="end">70</text>
+<line x1="70" y1="188.0" x2="975" y2="188.0" class="grid"/>
+<text x="62" y="192.0" text-anchor="end">105</text>
+<line x1="70" y1="129.0" x2="975" y2="129.0" class="grid"/>
+<text x="62" y="133.0" text-anchor="end">140</text>
+<line x1="70" y1="70.0" x2="975" y2="70.0" class="grid"/>
+<text x="62" y="74.0" text-anchor="end">175</text>
+<line x1="70" y1="365" x2="975" y2="365" class="axis"/>
+<line x1="70" y1="70" x2="70" y2="365" class="axis"/>
+<rect x="103.9" y="275.4" width="83.0" height="89.6" fill="#4e79a7" class="bar"/>
+<text x="145.4" y="324.2" text-anchor="middle" fill="white" font-size="10">53.3</text>
+<rect x="103.9" y="273.5" width="83.0" height="1.9" fill="#f28e2b" class="bar"/>
+<rect x="103.9" y="261.3" width="83.0" height="12.2" fill="#e15759" class="bar"/>
+<text x="145.4" y="271.4" text-anchor="middle" fill="white" font-size="10">7.2</text>
+<rect x="103.9" y="256.7" width="83.0" height="4.6" fill="#76b7b2" class="bar"/>
+<rect x="103.9" y="255.2" width="83.0" height="1.5" fill="#59a14f" class="bar"/>
+<rect x="103.9" y="244.1" width="83.0" height="11.0" fill="#9c755f" class="bar"/>
+<text x="145.4" y="381.0" text-anchor="middle" font-size="10">va_5s</text>
+<rect x="254.8" y="211.4" width="83.0" height="153.6" fill="#4e79a7" class="bar"/>
+<text x="296.2" y="292.2" text-anchor="middle" fill="white" font-size="10">91.3</text>
+<rect x="254.8" y="209.4" width="83.0" height="2.1" fill="#f28e2b" class="bar"/>
+<rect x="254.8" y="195.9" width="83.0" height="13.5" fill="#e15759" class="bar"/>
+<text x="296.2" y="206.6" text-anchor="middle" fill="white" font-size="10">8.1</text>
+<rect x="254.8" y="187.1" width="83.0" height="8.7" fill="#76b7b2" class="bar"/>
+<rect x="254.8" y="183.7" width="83.0" height="3.4" fill="#59a14f" class="bar"/>
+<rect x="254.8" y="171.1" width="83.0" height="12.6" fill="#9c755f" class="bar"/>
+<text x="296.2" y="181.4" text-anchor="middle" fill="white" font-size="10">7.5</text>
+<text x="296.2" y="381.0" text-anchor="middle" font-size="10">va_10s</text>
+<rect x="405.6" y="148.5" width="83.0" height="216.5" fill="#4e79a7" class="bar"/>
+<text x="447.1" y="260.8" text-anchor="middle" fill="white" font-size="10">128.8</text>
+<rect x="405.6" y="146.5" width="83.0" height="2.0" fill="#f28e2b" class="bar"/>
+<rect x="405.6" y="133.0" width="83.0" height="13.5" fill="#e15759" class="bar"/>
+<text x="447.1" y="143.8" text-anchor="middle" fill="white" font-size="10">8.1</text>
+<rect x="405.6" y="119.9" width="83.0" height="13.1" fill="#76b7b2" class="bar"/>
+<text x="447.1" y="130.4" text-anchor="middle" fill="white" font-size="10">7.8</text>
+<rect x="405.6" y="114.8" width="83.0" height="5.1" fill="#59a14f" class="bar"/>
+<rect x="405.6" y="101.6" width="83.0" height="13.2" fill="#9c755f" class="bar"/>
+<text x="447.1" y="112.2" text-anchor="middle" fill="white" font-size="10">7.9</text>
+<text x="447.1" y="381.0" text-anchor="middle" font-size="10">va_15s</text>
+<rect x="556.4" y="307.3" width="83.0" height="57.7" fill="#4e79a7" class="bar"/>
+<text x="597.9" y="340.1" text-anchor="middle" fill="white" font-size="10">34.3</text>
+<rect x="556.4" y="305.1" width="83.0" height="2.2" fill="#f28e2b" class="bar"/>
+<rect x="556.4" y="302.9" width="83.0" height="2.2" fill="#e15759" class="bar"/>
+<rect x="556.4" y="298.3" width="83.0" height="4.6" fill="#76b7b2" class="bar"/>
+<rect x="556.4" y="296.8" width="83.0" height="1.5" fill="#59a14f" class="bar"/>
+<rect x="556.4" y="292.9" width="83.0" height="3.9" fill="#9c755f" class="bar"/>
+<text x="597.9" y="381.0" text-anchor="middle" font-size="10">img_5s</text>
+<rect x="707.3" y="260.0" width="83.0" height="105.0" fill="#4e79a7" class="bar"/>
+<text x="748.8" y="316.5" text-anchor="middle" fill="white" font-size="10">62.4</text>
+<rect x="707.3" y="257.9" width="83.0" height="2.1" fill="#f28e2b" class="bar"/>
+<rect x="707.3" y="255.7" width="83.0" height="2.2" fill="#e15759" class="bar"/>
+<rect x="707.3" y="247.0" width="83.0" height="8.7" fill="#76b7b2" class="bar"/>
+<rect x="707.3" y="243.6" width="83.0" height="3.4" fill="#59a14f" class="bar"/>
+<rect x="707.3" y="238.8" width="83.0" height="4.8" fill="#9c755f" class="bar"/>
+<text x="748.8" y="381.0" text-anchor="middle" font-size="10">img_10s</text>
+<rect x="858.1" y="196.8" width="83.0" height="168.2" fill="#4e79a7" class="bar"/>
+<text x="899.6" y="284.9" text-anchor="middle" fill="white" font-size="10">100.1</text>
+<rect x="858.1" y="194.7" width="83.0" height="2.1" fill="#f28e2b" class="bar"/>
+<rect x="858.1" y="192.5" width="83.0" height="2.2" fill="#e15759" class="bar"/>
+<rect x="858.1" y="179.5" width="83.0" height="13.0" fill="#76b7b2" class="bar"/>
+<text x="899.6" y="190.0" text-anchor="middle" fill="white" font-size="10">7.7</text>
+<rect x="858.1" y="174.5" width="83.0" height="5.0" fill="#59a14f" class="bar"/>
+<rect x="858.1" y="168.5" width="83.0" height="5.9" fill="#9c755f" class="bar"/>
+<text x="899.6" y="381.0" text-anchor="middle" font-size="10">img_15s</text>
+<rect x="70" y="400" width="12" height="12" fill="#4e79a7"/>
+<text x="86" y="410">diffuse</text>
+<rect x="200" y="400" width="12" height="12" fill="#f28e2b"/>
+<text x="216" y="410">encode_prompt</text>
+<rect x="330" y="400" width="12" height="12" fill="#e15759"/>
+<text x="346" y="410">visual_cond</text>
+<rect x="460" y="400" width="12" height="12" fill="#76b7b2"/>
+<text x="476" y="410">video_vae</text>
+<rect x="590" y="400" width="12" height="12" fill="#59a14f"/>
+<text x="606" y="410">audio_vae</text>
+<rect x="720" y="400" width="12" height="12" fill="#9c755f"/>
+<text x="736" y="410">other/decode_pack</text>
+</svg>

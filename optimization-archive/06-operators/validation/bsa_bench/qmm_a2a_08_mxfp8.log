@@ -1,0 +1,46 @@
+
+Authorized users only. All activities may be monitored and reported.
+[W1217 19:13:00.839502113 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+[W1217 19:13:02.238647024 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+rank 0 FAILED RuntimeError npu_quant_matmul_all_to_all:../third_party/op-plugin/op_plugin/ops/opapi/QuantMatmulAlltoAllKernelNpuOpApi.cpp:123 NPU function error: call aclnnQuantMatmulAlltoAllV2 failed, error code is 107001
+[ERROR] 2026-12-17-19:13:05 (PID:533931, Device:0, RankID:0) ERR00100 PTA call acl api failed
+[Error]: Invalid device ID.
+        Check whether the device ID is valid.
+[PID: 533931] 2026-12-17-19:13:05.895.751 AclNN_Runtime_Error(EZ9903): Assert ((nnopbase::IndvHcclWrapper::GetInstance().HcomGetCommHandleByGroup(group, &commHandle)) == 0) failed
+        Solution: In this scenario, collect the plog when the fault occurs and locate the fault based on the plog.
+TraceBack (most recent call last):
+        Failed to convert the driver device ID 0 to user device ID, phyId=0, retCode=0x7010003[FUNC:GetDeviceIndexByPhyId][FILE:api_impl_device_topology.cc][LINE:356]
+        rtGetDeviceIndexByPhyId execution failed, reason=device id error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:76]
+     
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+rank 1 FAILED RuntimeError npu_quant_matmul_all_to_all:../third_party/op-plugin/op_plugin/ops/opapi/QuantMatmulAlltoAllKernelNpuOpApi.cpp:123 NPU function error: call aclnnQuantMatmulAlltoAllV2 failed, error code is 107001
+[ERROR] 2026-12-17-19:13:05 (PID:533932, Device:1, RankID:1) ERR00100 PTA call acl api failed
+[Error]: Invalid device ID.
+        Check whether the device ID is valid.
+[PID: 533932] 2026-12-17-19:13:05.984.207 AclNN_Runtime_Error(EZ9903): Assert ((nnopbase::IndvHcclWrapper::GetInstance().HcomGetCommHandleByGroup(group, &commHandle)) == 0) failed
+        Solution: In this scenario, collect the plog when the fault occurs and locate the fault based on the plog.
+TraceBack (most recent call last):
+        Failed to convert the driver device ID 1 to user device ID, phyId=1, retCode=0x7010003[FUNC:GetDeviceIndexByPhyId][FILE:api_impl_device_topology.cc][LINE:356]
+        rtGetDeviceIndexByPhyId execution failed, reason=device id error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:76]
+     
+rank 2 FAILED RuntimeError npu_quant_matmul_all_to_all:../third_party/op-plugin/op_plugin/ops/opapi/QuantMatmulAlltoAllKernelNpuOpApi.cpp:123 NPU function error: call aclnnQuantMatmulAlltoAllV2 failed, error code is 107001
+[ERROR] 2026-12-17-19:13:06 (PID:533933, Device:2, RankID:2) ERR00100 PTA call acl api failed
+[Error]: Invalid device ID.
+        Check whether the device ID is valid.
+[PID: 533933] 2026-12-17-19:13:06.028.080 AclNN_Runtime_Error(EZ9903): Assert ((nnopbase::IndvHcclWrapper::GetInstance().HcomGetCommHandleByGroup(group, &commHandle)) == 0) failed
+        Solution: In this scenario, collect the plog when the fault occurs and locate the fault based on the plog.
+TraceBack (most recent call last):
+        Failed to convert the driver device ID 2 to user device ID, phyId=2, retCode=0x7010003[FUNC:GetDeviceIndexByPhyId][FILE:api_impl_device_topology.cc][LINE:356]
+        rtGetDeviceIndexByPhyId execution failed, reason=device id error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:76]
+     
+rank 3 FAILED RuntimeError npu_quant_matmul_all_to_all:../third_party/op-plugin/op_plugin/ops/opapi/QuantMatmulAlltoAllKernelNpuOpApi.cpp:123 NPU function error: call aclnnQuantMatmulAlltoAllV2 failed, error code is 107001
+[ERROR] 2026-12-17-19:13:06 (PID:533934, Device:3, RankID:3) ERR00100 PTA call acl api failed
+[Error]: Invalid device ID.
+        Check whether the device ID is valid.
+[PID: 533934] 2026-12-17-19:13:06.042.634 AclNN_Runtime_Error(EZ9903): Assert ((nnopbase::IndvHcclWrapper::GetInstance().HcomGetCommHandleByGroup(group, &commHandle)) == 0) failed
+        Solution: In this scenario, collect the plog when the fault occurs and locate the fault based on the plog.
+TraceBack (most recent call last):
+        Failed to convert the driver device ID 3 to user device ID, phyId=3, retCode=0x7010003[FUNC:GetDeviceIndexByPhyId][FILE:api_impl_device_topology.cc][LINE:356]
+        rtGetDeviceIndexByPhyId execution failed, reason=device id error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:76]
+     

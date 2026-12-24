@@ -11,3 +11,11 @@
 - 精度：生产路径通过回归；历史微基准与不同 kv/order 实验见原始 bench/记录
 - 风险/回退：`.so` 缺失或不匹配时不可用；生产代码需保证条件不满足时回退原 attention 路径
 - 校验和：`SHA256SUMS.txt`
+
+## Validation / microbench summary
+
+- QTrim 微基准（历史记录，见 `validation/qtrim*.log` 与 `validation/bench_qtrim*.py`）：
+  - `kv=256` 约 32.87ms（最优）；`kv=128` 43.76ms；`kv=384` 触发 UB overflow
+  - order 变体：`snake` 31.93ms，`seq` 34.71ms，`greedy` 34.30ms，`sorted_rr` 34.82ms
+- 生产默认未改 kernel cfg；具体日志和脚本已归档在 `validation/`。
+- 集成到 Omni tile128 注意力分发；V1 tile64 不使用 QTrim。

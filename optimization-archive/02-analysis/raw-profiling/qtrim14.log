@@ -1,0 +1,47 @@
+
+Authorized users only. All activities may be monitored and reported.
+[W1218 09:31:28.877698216 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+[W1218 09:31:30.202737246 OptionRegister.cpp:95] Warning: Current device only support allow_internal_format=False, the requested value True is invalid and has been reverted to False. (function operator())
+[W1218 09:31:31.398618996 TensorFactories.cpp:437] Warning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (function operator())
+omni_opt_img_f124 full exact output/LSE True True
+omni_opt_img_f124 trim exact output/LSE True True
+omni_opt_img_f124 balanced exact output/LSE True True
+omni_opt_img_f124 ms {'native': 38.0285, 'full': 37.9474, 'trim': 36.4412, 'balanced': 37.3317}
+omni_opt_img_f243 full exact output/LSE True True
+omni_opt_img_f243 trim exact output/LSE True True
+omni_opt_img_f243 balanced exact output/LSE True True
+omni_opt_img_f243 ms {'native': 75.8704, 'full': 75.8151, 'trim': 78.3795, 'balanced': 74.4749}
+omni_opt_img_f362 full exact output/LSE True True
+omni_opt_img_f362 trim exact output/LSE True True
+omni_opt_img_f362 balanced exact output/LSE True True
+omni_opt_img_f362 ms {'native': 129.8142, 'full': 130.0878, 'trim': 127.1842, 'balanced': 127.4067}
+omni_opt_va_f124 full exact output/LSE True True
+omni_opt_va_f124 trim exact output/LSE True True
+omni_opt_va_f124 balanced exact output/LSE True True
+omni_opt_va_f124 ms {'native': 59.2688, 'full': 59.1444, 'trim': 57.5839, 'balanced': 54.2205}
+omni_opt_va_f243 full exact output/LSE True True
+omni_opt_va_f243 trim exact output/LSE True True
+omni_opt_va_f243 balanced exact output/LSE True True
+omni_opt_va_f243 ms {'native': 115.8332, 'full': 115.9611, 'trim': 114.3668, 'balanced': 106.9788}
+omni_opt_va_f362 full exact output/LSE True True
+omni_opt_va_f362 trim exact output/LSE True True
+omni_opt_va_f362 balanced exact output/LSE True True
+omni_opt_va_f362 ms {'native': 171.2276, 'full': 170.763, 'trim': 186.1013, 'balanced': 165.9302}
+t2va_f124 full exact output/LSE True True
+t2va_f124 trim exact output/LSE True True
+t2va_f124 balanced exact output/LSE True True
+t2va_f124 ms {'native': 9.8552, 'full': 9.9563, 'trim': 10.0562, 'balanced': 10.2593}
+t2va_f243 full exact output/LSE True True
+t2va_f243 trim exact output/LSE True True
+t2va_f243 balanced exact output/LSE True True
+t2va_f243 ms {'native': 30.8457, 'full': 30.4011, 'trim': 30.4019, 'balanced': 31.0259}
+t2va_f362 full exact output/LSE True True
+t2va_f362 trim exact output/LSE True True
+t2va_f362 balanced exact output/LSE True True
+t2va_f362 ms {'native': 66.188, 'full': 65.8233, 'trim': 65.6058, 'balanced': 66.4585}

@@ -1,0 +1,16 @@
+
+Authorized users only. All activities may be monitored and reported.
+[W1217 18:16:00.763665060 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+[W1217 18:16:03.046325535 OptionRegister.cpp:95] Warning: Current device only support allow_internal_format=False, the requested value True is invalid and has been reverted to False. (function operator())
+device Ascend950DT_9572
+shape (1, 14, 115840, 128) mask torch.Size([1, 14, 1810, 1810])
+prep_ms 1.2695114612579346 [torch.Size([1, 14, 115840, 64]), torch.Size([1, 14, 115840, 64]), torch.Size([1, 14, 115840, 64]), torch.Size([1, 14, 115840, 2, 2]), torch.Size([1, 14, 115840, 2, 2]), torch.Size([1, 14, 1810, 128, 2])]
+[W1217 18:16:04.715768096 TensorFactories.cpp:437] Warning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (function operator())
+kernel_ms 49.77668762207031
+pair_ms 53.67334747314453 fp4_total_ms 51.02529525756836 saved_200_s 0.5296104431152344 mae 0.0027988716028630733 max 0.05908203125 finite True cos 0.9688421487808228

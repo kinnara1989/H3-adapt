@@ -1,0 +1,18 @@
+[W1217 09:54:56.172993237 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+[W1217 09:54:58.502560522 OptionRegister.cpp:95] Warning: Current device only support allow_internal_format=False, the requested value True is invalid and has been reverted to False. (function operator())
+device Ascend950DT_9572
+[W1217 09:54:59.711770639 TensorFactories.cpp:437] Warning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (function operator())
+baseline [64,64] ms=62.548
+build_pair_masks ms=0.191
+shared=32.825 excl=21.419
+combine BR=32 ms=1.000 max_abs=0.067688 mean=0.007558 nan=False
+combine BR=64 ms=0.792 max_abs=0.113098 mean=0.010372 nan=False
+combine BR=128 ms=0.740 max_abs=0.137329 mean=0.011621 nan=False
+combine BR=256 FAILED MLIRCompilationError('ConvertLinalgIRToBinary', '[INFO] Using merged native A5 regbase pipeline\n[WARNING] --limit-auto-multi-buffer-only-for-local-buffer, --limit-auto-multi-buffer-of-local-buffer an
+full paired ms=51.899 speedup=1.205 max_abs=0.000244 mean_abs=0.000014 cos=0.9999954 nan=False

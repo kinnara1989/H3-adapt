@@ -1,0 +1,150 @@
+In file included from trim.asc:2:
+In file included from /usr/local/Ascend/cann-9.3.0/asc/include/kernel_operator.h:26:
+In file included from /usr/local/Ascend/cann-9.3.0/asc/include/basic_api/../../impl/basic_api/dav_3510/../../../include/basic_api/kernel_tpipe.h:32:
+/usr/local/Ascend/cann-9.3.0/asc/include/adv_api/matmul/../../../impl/adv_api/detail/matmul/../../../../include/basic_api/kernel_tensor.h:192:23: warning: candidate function not viable: callee function can only call callee function; called from GetTile
+    __aicore__ inline LocalTensor<T>(uint32_t addr);
+                      ^
+/mnt/nvme3n1/w00889129/H3-case/bsa_op_dev/cann_src/block_sparse_attention/op_kernel/arch35/../attn_infra/gemm/block/../../../attn_infra/gemm/block/block_mmad_qk_arch35_mxfp8.hpp:447:13: note: in instantiation of function template specialization 'tla::GetTile<tla::Tensor<AscendC::LocalTensor<float>, tla::Layout<tla::tuple<tla::tuple<tla::C<16>, unsigned int>, tla::tuple<tla::C<16>, unsigned int>>, tla::tuple<tla::tuple<tla::C<16>, tla::C<256>>, tla::tuple<tla::C<1>, long>>>, tla::tuple<tla::C<0>, tla::C<0>>, AscendC::TPosition::CO1>, tla::tuple<unsigned int, int>, tla::tuple<unsigned int, unsigned int>>' requested here
+            GetTile(l0CFullTla, tla::MakeCoord(l0cRowStart, 0), tla::MakeShape(n, qsActBaseTileAlign16));
+            ^
+In file included from trim.asc:24:
+In file included from /mnt/nvme3n1/w00889129/H3-case/bsa_op_dev/cann_src/block_sparse_attention/op_kernel/arch35/../attn_infra/epilogue/block/../../../arch35/kernel_utils.hpp:123:
+/mnt/nvme3n1/w00889129/H3-case/bsa_op_dev/cann_src/block_sparse_attention/op_kernel/arch35/../attn_infra/epilogue/block/bsa_block_epilogue.hpp:20:5: error: static assertion failed due to requirement 'DEPENDENT_FALSE<NpuArch::Epilogue::EpilogueOnlineSoftmaxBsa<true>>': Could not find an epilogue specialization
+    static_assert(DEPENDENT_FALSE<DispatchPolicy>, "Could not find an epilogue specialization");
+    ^             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+trim.asc:39:31: note: in instantiation of template class 'NpuArch::Epilogue::Block::BlockEpilogue<NpuArch::Epilogue::EpilogueOnlineSoftmaxBsa<true>, NpuArch::Gemm::GemmType<__bf16, NpuArch::layout::nZ, AscendC::TPosition::GM>, NpuArch::Gemm::GemmType<__bf16, NpuArch::layout::RowMajor, AscendC::TPosition::GM>>' requested here
+    using ElementS = typename EpilogueOnlineSoftmax::ElementInput;
+                              ^
+trim.asc:811:28: note: in instantiation of template class 'BsaKernelArch35::BsaRegularKernelArch35<NpuArch::Epilogue::Block::BlockEpilogue<NpuArch::Epilogue::EpilogueBsaMask2Idx, unsigned char, int, int>, NpuArch::Gemm::Block::BlockMmadTla<NpuArch::Gemm::MmadAtlasA5BsaQK<true, false>, tla::tuple<tla::C<128>, tla::C<128>, tla::C<128>>, tla::tuple<tla::C<128>, tla::C<128>, tla::C<128>>, __bf16, __bf16, __bf16, void, NpuArch::Gemm::Tile::PackedTileCopyTlaToUB<NpuArch::Arch::AtlasA5, __bf16, NpuArch::layout::RowMajor, __bf16, NpuArch::layout::ColumnMajor, __bf16, NpuArch::layout::RowMajor, void, NpuArch::Gemm::Tile::CopyL0CToUBMode::NO_SPLIT, false, NpuArch::Gemm::Tile::ScaleGranularity::NO_QUANT>, NpuArch::Gemm::Tile::TileMmadTla<NpuArch::Arch::AtlasA5, __bf16, NpuArch::layout::zN>>, NpuArch::Epilogue::Block::BlockEpilogue<NpuArch::Epilogue::EpilogueOnlineSoftmaxBsa<true>, NpuArch::Gemm::GemmType<__bf16, NpuArch::layout::nZ, AscendC::TPosition::GM>, NpuArch::Gemm::GemmType<__bf16, NpuArch::layout::RowMajor, AscendC::TPosition::GM>>, NpuArch::Gemm::Block::BlockMmadTla<NpuArch::Gemm::MmadAtlasA5BsaPV<true>, tla::tuple<tla::C<128>, tla::C<128>, tla::C<128>>, tla::tuple<tla::C<128>, tla::C<128>, tla::C<128>>, __bf16, __bf16, float, void, NpuArch::Gemm::Tile::PackedTileCopyTlaToUB<NpuArch::Arch::AtlasA5, __bf16, NpuArch::layout::nZ, __bf16, NpuArch::layout::RowMajor, float, NpuArch::layout::RowMajor, void, NpuArch::Gemm::Tile::CopyL0CToUBMode::SPLIT_M, false, NpuArch::Gemm::Tile::ScaleGranularity::NO_QUANT>, NpuArch::Gemm::Tile::TileMmadTla<NpuArch::Arch::AtlasA5, __bf16, NpuArch::layout::nZ>>, NpuArch::Epilogue::Block::BlockEpilogue<NpuArch::Epilogue::EpilogueAtlasA5BsaRescaleO<NpuArch::Epilogue::LseMode::OUT_ONLY, NpuArch::Epilogue::LseFormat::BNS1, true, false>, __bf16, float, __bf16, __bf16, NpuArch::Epilogue::Tile::TileCopyRescaleO<NpuArch::Arch::AtlasA5, __bf16, NpuArch::layout::RowMajor, NpuArch::layout::RowMajor>, std::integral_constant<AscendC::TPosition, AscendC::TPosition::CO1>>, BsaKernelArch35::Format::BNSD, BsaKernelArch35::Format::BNSD, true>' requested here
+    BsaRegularKernelArch35 bsaRegularKernelArch35;
+                           ^
+trim.asc:820:5: note: in instantiation of function template specialization 'BsaInferIntfRegular<__bf16, __bf16, float, BsaKernelArch35::Format::BNSD, BsaKernelArch35::Format::BNSD, NpuArch::Epilogue::LseMode::OUT_ONLY, NpuArch::Epilogue::LseFormat::BNS1, NpuArch::Gemm::Tile::CopyL0CToUBMode::NO_SPLIT, true>' requested here
+    BsaInferIntfRegular<bfloat16_t,bfloat16_t,float,BsaKernelArch35::Format::BNSD,BsaKernelArch35::Format::BNSD,
+    ^
+1 warning and 1 error generated.
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+In file included from trim.asc:2:
+In file included from /usr/local/Ascend/cann-9.3.0/asc/include/kernel_operator.h:26:
+In file included from /usr/local/Ascend/cann-9.3.0/asc/include/basic_api/../../impl/basic_api/dav_3510/../../../include/basic_api/kernel_tpipe.h:32:
+/usr/local/Ascend/cann-9.3.0/asc/include/adv_api/matmul/../../../impl/adv_api/detail/matmul/../../../../include/basic_api/kernel_tensor.h:192:23: warning: candidate function not viable: callee function can only call callee function; called from GetTile
+    __aicore__ inline LocalTensor<T>(uint32_t addr);
+                      ^
+/mnt/nvme3n1/w00889129/H3-case/bsa_op_dev/cann_src/block_sparse_attention/op_kernel/arch35/../attn_infra/gemm/block/../../../attn_infra/gemm/block/block_mmad_qk_arch35_mxfp8.hpp:447:13: note: in instantiation of function template specialization 'tla::GetTile<tla::Tensor<AscendC::LocalTensor<float>, tla::Layout<tla::tuple<tla::tuple<tla::C<16>, unsigned int>, tla::tuple<tla::C<16>, unsigned int>>, tla::tuple<tla::tuple<tla::C<16>, tla::C<256>>, tla::tuple<tla::C<1>, long>>>, tla::tuple<tla::C<0>, tla::C<0>>, AscendC::TPosition::CO1>, tla::tuple<unsigned int, int>, tla::tuple<unsigned int, unsigned int>>' requested here
+            GetTile(l0CFullTla, tla::MakeCoord(l0cRowStart, 0), tla::MakeShape(n, qsActBaseTileAlign16));
+            ^
+In file included from trim.asc:24:
+In file included from /mnt/nvme3n1/w00889129/H3-case/bsa_op_dev/cann_src/block_sparse_attention/op_kernel/arch35/../attn_infra/epilogue/block/../../../arch35/kernel_utils.hpp:123:
+/mnt/nvme3n1/w00889129/H3-case/bsa_op_dev/cann_src/block_sparse_attention/op_kernel/arch35/../attn_infra/epilogue/block/bsa_block_epilogue.hpp:20:5: error: static assertion failed due to requirement 'DEPENDENT_FALSE<NpuArch::Epilogue::EpilogueOnlineSoftmaxBsa<true>>': Could not find an epilogue specialization
+    static_assert(DEPENDENT_FALSE<DispatchPolicy>, "Could not find an epilogue specialization");
+    ^             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+trim.asc:39:31: note: in instantiation of template class 'NpuArch::Epilogue::Block::BlockEpilogue<NpuArch::Epilogue::EpilogueOnlineSoftmaxBsa<true>, NpuArch::Gemm::GemmType<__bf16, NpuArch::layout::nZ, AscendC::TPosition::GM>, NpuArch::Gemm::GemmType<__bf16, NpuArch::layout::RowMajor, AscendC::TPosition::GM>>' requested here
+    using ElementS = typename EpilogueOnlineSoftmax::ElementInput;
+                              ^
+trim.asc:811:28: note: in instantiation of template class 'BsaKernelArch35::BsaRegularKernelArch35<NpuArch::Epilogue::Block::BlockEpilogue<NpuArch::Epilogue::EpilogueBsaMask2Idx, unsigned char, int, int>, NpuArch::Gemm::Block::BlockMmadTla<NpuArch::Gemm::MmadAtlasA5BsaQK<true, false>, tla::tuple<tla::C<128>, tla::C<128>, tla::C<128>>, tla::tuple<tla::C<128>, tla::C<128>, tla::C<128>>, __bf16, __bf16, __bf16, void, NpuArch::Gemm::Tile::PackedTileCopyTlaToUB<NpuArch::Arch::AtlasA5, __bf16, NpuArch::layout::RowMajor, __bf16, NpuArch::layout::ColumnMajor, __bf16, NpuArch::layout::RowMajor, void, NpuArch::Gemm::Tile::CopyL0CToUBMode::NO_SPLIT, false, NpuArch::Gemm::Tile::ScaleGranularity::NO_QUANT>, NpuArch::Gemm::Tile::TileMmadTla<NpuArch::Arch::AtlasA5, __bf16, NpuArch::layout::zN>>, NpuArch::Epilogue::Block::BlockEpilogue<NpuArch::Epilogue::EpilogueOnlineSoftmaxBsa<true>, NpuArch::Gemm::GemmType<__bf16, NpuArch::layout::nZ, AscendC::TPosition::GM>, NpuArch::Gemm::GemmType<__bf16, NpuArch::layout::RowMajor, AscendC::TPosition::GM>>, NpuArch::Gemm::Block::BlockMmadTla<NpuArch::Gemm::MmadAtlasA5BsaPV<true>, tla::tuple<tla::C<128>, tla::C<128>, tla::C<128>>, tla::tuple<tla::C<128>, tla::C<128>, tla::C<128>>, __bf16, __bf16, float, void, NpuArch::Gemm::Tile::PackedTileCopyTlaToUB<NpuArch::Arch::AtlasA5, __bf16, NpuArch::layout::nZ, __bf16, NpuArch::layout::RowMajor, float, NpuArch::layout::RowMajor, void, NpuArch::Gemm::Tile::CopyL0CToUBMode::SPLIT_M, false, NpuArch::Gemm::Tile::ScaleGranularity::NO_QUANT>, NpuArch::Gemm::Tile::TileMmadTla<NpuArch::Arch::AtlasA5, __bf16, NpuArch::layout::nZ>>, NpuArch::Epilogue::Block::BlockEpilogue<NpuArch::Epilogue::EpilogueAtlasA5BsaRescaleO<NpuArch::Epilogue::LseMode::OUT_ONLY, NpuArch::Epilogue::LseFormat::BNS1, true, false>, __bf16, float, __bf16, __bf16, NpuArch::Epilogue::Tile::TileCopyRescaleO<NpuArch::Arch::AtlasA5, __bf16, NpuArch::layout::RowMajor, NpuArch::layout::RowMajor>, std::integral_constant<AscendC::TPosition, AscendC::TPosition::CO1>>, BsaKernelArch35::Format::BNSD, BsaKernelArch35::Format::BNSD, true>' requested here
+    BsaRegularKernelArch35 bsaRegularKernelArch35;
+                           ^
+trim.asc:820:5: note: in instantiation of function template specialization 'BsaInferIntfRegular<__bf16, __bf16, float, BsaKernelArch35::Format::BNSD, BsaKernelArch35::Format::BNSD, NpuArch::Epilogue::LseMode::OUT_ONLY, NpuArch::Epilogue::LseFormat::BNS1, NpuArch::Gemm::Tile::CopyL0CToUBMode::NO_SPLIT, true>' requested here
+    BsaInferIntfRegular<bfloat16_t,bfloat16_t,float,BsaKernelArch35::Format::BNSD,BsaKernelArch35::Format::BNSD,
+    ^
+1 warning and 1 error generated.
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+bisheng-warning: simd_vf function must be a free function or static member function
+Traceback (most recent call last):
+  File "/mnt/nvme3n1/w00889129/H3-case/profiling_20261216/analysis/build_qtrim_transposed.py", line 47, in <module>
+    subprocess.run(['bisheng','-x','asc','--npu-arch=dav-3510','-O3','-std=c++17','-shared','-fPIC',
+  File "/usr/local/python3.12.13/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['bisheng', '-x', 'asc', '--npu-arch=dav-3510', '-O3', '-std=c++17', '-shared', '-fPIC', '-I/mnt/nvme3n1/w00889129/H3-case/bsa_op_dev/cann_src/block_sparse_attention/op_kernel/arch35', 'trim.asc', '-o', 'trim.so']' returned non-zero exit status 1.

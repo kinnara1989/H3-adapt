@@ -1,0 +1,36 @@
+
+Authorized users only. All activities may be monitored and reported.
+[W1222 21:59:46.334336884 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+=== counts=[14, 14, 14, 14] chunks=([7, 7, 7, 7], [7, 7, 7, 7])
+copy_to_send qkv_view chunk0 rows=601664 ms=1.6424 equal=True
+  fallback ms=0.1290
+copy_to_send qkv_view chunk1 rows=601664 ms=1.6433 equal=True
+  fallback ms=0.1287
+copy_to_send contig chunk0 rows=601664 ms=1.6491 equal=True
+  fallback ms=0.1243
+copy_to_send contig chunk1 rows=601664 ms=1.6507 equal=True
+  fallback ms=0.1257
+materialize chunk0 ms=1.6192 equal=True
+  fallback ms=0.2019
+materialize chunk1 ms=1.6170 equal=True
+  fallback ms=0.1892
+=== counts=[14, 15, 12, 15] chunks=([7, 7, 6, 7], [7, 8, 6, 8])
+copy_to_send qkv_view chunk0 rows=580176 ms=1.6419 equal=True
+  fallback ms=0.1233
+copy_to_send qkv_view chunk1 rows=623152 ms=1.6723 equal=True
+  fallback ms=0.1296
+copy_to_send contig chunk0 rows=580176 ms=1.6517 equal=True
+  fallback ms=0.1219
+copy_to_send contig chunk1 rows=623152 ms=1.6758 equal=True
+  fallback ms=0.1281
+materialize chunk0 ms=1.6146 equal=True
+  fallback ms=0.1908
+materialize chunk1 ms=1.6614 equal=True
+  fallback ms=0.1914
+ALL_OK
