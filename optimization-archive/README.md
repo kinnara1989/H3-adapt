@@ -18,6 +18,7 @@
 
 ## 快速入口
 
+- **性能与优化项概要**：`04-latest/latest-overview.md`（从 xxx 优化至 xxx + 按阶段/技术分类优化项总览）
 - 最新 4/8 卡结果：`04-latest/performance-summary.md`、`04-latest/performance/`
 - 外部交付：`../deliver/`（README、patch、QTrim `.so`、tools、source）
 - 清理决策：`02-analysis/source-reports/CLEANUP_CHECKLIST.md`
