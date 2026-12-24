@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="980" viewBox="0 0 1300 980">
+<style>
+text{font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif;font-size:12px;fill:#1f2328}
+.title{font-size:17px;font-weight:bold}.sub{font-size:12px;fill:#57606a}
+.lane{font-size:13px;font-weight:bold;fill:#0b4f8a}
+.blk{stroke:#2f6fab;stroke-width:1;rx:4}.main{fill:#e8f2fc}.aux{fill:#fff3df;stroke:#c77c00}.comm{fill:#eaf7ee;stroke:#2d8a4e}
+.blk2{stroke:#7a4aa8;stroke-width:1;rx:4;fill:#f5edff}.blk3{stroke:#b45309;stroke-width:1;rx:4;fill:#fff7ed}
+.arrow{stroke:#57606a;stroke-width:1.2;fill:none;marker-end:url(#arr)}.dash{stroke:#b42318;stroke-width:1;stroke-dasharray:4 3;fill:none;marker-end:url(#arrred)}
+.event{fill:#b42318;font-size:10px}.note{font-size:11px;fill:#57606a}.axis{stroke:#d0d7de;stroke-width:1}
+</style>
+<defs>
+<marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#57606a"/></marker>
+<marker id="arrred" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b42318"/></marker>
+</defs>
+<rect width="1300" height="980" fill="#ffffff"/>
+<text x="24" y="28" class="title" text-anchor="start" >1. 单个 DiTBlock：Main / Aux / Comm 三 stream 的并行与串行（示意，非按时间比例）</text>
+<text x="24" y="48" class="sub" text-anchor="start" >蓝色=Main 计算；橙色=Aux gate/KV overlap；绿色=Comm Ulysses A2A；红色虚线=Event/同步依赖。实测每 block 平均约 58–115 ms（4/8卡 fastest，见 md §4）。</text>
+<text x="24" y="100" class="lane" text-anchor="start" fill="#0b4f8a">Main compute</text>
+<line x1="190" y1="148" x2="1190" y2="148" class="axis"/>
+<text x="24" y="260" class="lane" text-anchor="start" fill="#b45309">Aux stream</text>
+<line x1="190" y1="308" x2="1190" y2="308" class="axis"/>
+<text x="24" y="370" class="lane" text-anchor="start" fill="#2d8a4e">Comm stream</text>
+<line x1="190" y1="418" x2="1190" y2="418" class="axis"/>
+<rect x="210" y="90" width="120" height="56" class="blk main"/>
+<text x="270.0" y="115.0" class="" text-anchor="middle" >AdaLN</text>
+<text x="270.0" y="129.0" class="" text-anchor="middle" >+ norm1</text>
+<rect x="330" y="90" width="100" height="56" class="blk main"/>
+<text x="380.0" y="122.0" class="" text-anchor="middle" >Q GEMM</text>
+<rect x="430" y="90" width="110" height="56" class="blk main"/>
+<text x="485.0" y="115.0" class="" text-anchor="middle" >Q norm</text>
+<text x="485.0" y="129.0" class="" text-anchor="middle" >+ RoPE</text>
+<rect x="540" y="90" width="110" height="56" class="blk main"/>
+<text x="595.0" y="115.0" class="" text-anchor="middle" >K norm</text>
+<text x="595.0" y="129.0" class="" text-anchor="middle" >+ RoPE</text>
+<rect x="650" y="90" width="150" height="56" class="blk main"/>
+<text x="725.0" y="115.0" class="" text-anchor="middle" >Attn chunk0</text>
+<text x="725.0" y="129.0" class="" text-anchor="middle" >(QTrim / BSA)</text>
+<rect x="800" y="90" width="150" height="56" class="blk main"/>
+<text x="875.0" y="115.0" class="" text-anchor="middle" >Attn chunk1</text>
+<text x="875.0" y="129.0" class="" text-anchor="middle" >(QTrim / BSA)</text>
+<rect x="950" y="90" width="130" height="56" class="blk main"/>
+<text x="1015.0" y="115.0" class="" text-anchor="middle" >gate resid</text>
+<text x="1015.0" y="129.0" class="" text-anchor="middle" >+ out_proj</text>
+<rect x="1080" y="90" width="110" height="56" class="blk main"/>
+<text x="1135.0" y="115.0" class="" text-anchor="middle" >norm2</text>
+<text x="1135.0" y="129.0" class="" text-anchor="middle" >+ MLP</text>
+<rect x="430" y="252" width="110" height="44" class="blk aux"/>
+<text x="485.0" y="278.0" class="" text-anchor="middle" >KV GEMM (overlap)</text>
+<rect x="560" y="252" width="260" height="44" class="blk aux"/>
+<text x="690.0" y="278.0" class="" text-anchor="middle" >gate GEMM: to_gate_compress (Aux)</text>
+<rect x="400" y="360" width="125" height="44" class="blk comm"/>
+<text x="462.5" y="379.0" class="" text-anchor="middle" >chunk0 fwd A2A</text>
+<text x="462.5" y="393.0" class="" text-anchor="middle" >Q0/V0/K0</text>
+<rect x="525" y="360" width="125" height="44" class="blk comm"/>
+<text x="587.5" y="379.0" class="" text-anchor="middle" >chunk1 fwd A2A</text>
+<text x="587.5" y="393.0" class="" text-anchor="middle" >Q1/K1/V1</text>
+<rect x="800" y="360" width="100" height="44" class="blk comm"/>
+<text x="850.0" y="379.0" class="" text-anchor="middle" >rev A2A</text>
+<text x="850.0" y="393.0" class="" text-anchor="middle" >chunk0</text>
+<rect x="950" y="360" width="100" height="44" class="blk comm"/>
+<text x="1000.0" y="379.0" class="" text-anchor="middle" >rev A2A</text>
+<text x="1000.0" y="393.0" class="" text-anchor="middle" >chunk1</text>
+<rect x="1050" y="360" width="120" height="44" class="blk comm"/>
+<text x="1110.0" y="379.0" class="" text-anchor="middle" >defer: all_gather</text>
+<text x="1110.0" y="393.0" class="" text-anchor="middle" >compressed</text>
+<path d="M430,146 L430,250" class="arrow"/>
+<text x="438" y="160" class="event" text-anchor="start" >ev_q</text>
+<path d="M540,296 L540,147" class="arrow"/>
+<text x="546" y="174" class="event" text-anchor="start" >ev_kv</text>
+<path d="M560,296 L560,147" class="arrow"/>
+<text x="566" y="188" class="event" text-anchor="start" >gate starts after ev_kv</text>
+<path d="M820,298 L820,147" class="arrow"/>
+<text x="826" y="202" class="event" text-anchor="start" >gate_ready</text>
+<path d="M525,360 L650,148" class="arrow"/>
+<text x="585" y="356" class="event" text-anchor="middle" >ev_qkv0</text>
+<path d="M650,360 L800,148" class="arrow"/>
+<text x="715" y="356" class="event" text-anchor="middle" >ev_qkv1</text>
+<path d="M800,148 L800,359" class="arrow"/>
+<text x="794" y="204" class="event" text-anchor="end" >ev_out0</text>
+<path d="M950,148 L950,359" class="arrow"/>
+<text x="944" y="216" class="event" text-anchor="end" >ev_out1</text>
+<rect x="24" y="438" width="1250" height="52" rx="5" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="38" y="458" class="note" text-anchor="start" >并行窗口：1) Q norm/RoPE ∥ KV GEMM；2) gate GEMM(Aux) ∥ Main attention/Ulysses；3) chunk0 attention(Main) ∥ chunk1 fwd A2A(Comm) ∥ gate GEMM(Aux 尾段)；4) chunk1 attention(Main) ∥ chunk0 rev A2A(Comm)。</text>
+<text x="38" y="478" class="note" text-anchor="start" >串行边界：AdaLN→norm1→Q/K/V→attention→gate resid/out_proj→norm2→MLP；所有跨流读写由 ev_q / ev_kv / gate_ready / ev_qkv / ev_out / ev_rev / ev_gather 保证。</text>
+<text x="24" y="528" class="title" text-anchor="start" >2. Decode / MP4：Audio 串行前置，Video 解码 ∥ 异步 copy ∥ H.264/AAC 封装流水线（示意）</text>
+<text x="24" y="570" class="lane" text-anchor="start" fill="#7a4aa8">Video NPU decode</text>
+<line x1="190" y1="614" x2="1190" y2="614" class="axis"/>
+<text x="24" y="668" class="lane" text-anchor="start" fill="#2d8a4e">Copy stream</text>
+<line x1="190" y1="712" x2="1190" y2="712" class="axis"/>
+<text x="24" y="756" class="lane" text-anchor="start" fill="#b45309">Mux thread</text>
+<line x1="190" y1="800" x2="1190" y2="800" class="axis"/>
+<rect x="210" y="570" width="100" height="40" class="blk main"/>
+<text x="260.0" y="587.0" class="" text-anchor="middle" >audio decode</text>
+<text x="260.0" y="601.0" class="" text-anchor="middle" >0.071s(V1 0.084s)</text>
+<rect x="310" y="570" width="100" height="40" class="blk main"/>
+<text x="360.0" y="587.0" class="" text-anchor="middle" >host copy</text>
+<text x="360.0" y="601.0" class="" text-anchor="middle" >~0.0005s</text>
+<rect x="410" y="570" width="160" height="40" class="blk main"/>
+<text x="490.0" y="587.0" class="" text-anchor="middle" >session.start / audio track</text>
+<text x="490.0" y="601.0" class="" text-anchor="middle" >(encode_audio_first)</text>
+<text x="580" y="594" class="note" text-anchor="start" >→ 之后 video clip 解码</text>
+<rect x="610" y="604" width="150" height="42" class="blk2"/>
+<text x="685.0" y="622.0" class="" text-anchor="middle" >video clip k decode</text>
+<text x="685.0" y="636.0" class="" text-anchor="middle" >_adaptive_decode</text>
+<rect x="780" y="604" width="150" height="42" class="blk2"/>
+<text x="855.0" y="629.0" class="" text-anchor="middle" >video clip k+1 decode</text>
+<rect x="950" y="604" width="150" height="42" class="blk2"/>
+<text x="1025.0" y="629.0" class="" text-anchor="middle" >video clip k+2 decode</text>
+<rect x="650" y="696" width="130" height="38" class="blk comm"/>
+<text x="715.0" y="712.0" class="" text-anchor="middle" >quantize uint8</text>
+<text x="715.0" y="726.0" class="" text-anchor="middle" >+ async D2H copy k</text>
+<rect x="820" y="696" width="130" height="38" class="blk comm"/>
+<text x="885.0" y="712.0" class="" text-anchor="middle" >quantize uint8</text>
+<text x="885.0" y="726.0" class="" text-anchor="middle" >+ async D2H copy k+1</text>
+<rect x="990" y="696" width="130" height="38" class="blk comm"/>
+<text x="1055.0" y="712.0" class="" text-anchor="middle" >quantize uint8</text>
+<text x="1055.0" y="726.0" class="" text-anchor="middle" >+ async D2H copy k+2</text>
+<rect x="690" y="780" width="130" height="38" class="blk aux"/>
+<text x="755.0" y="796.0" class="" text-anchor="middle" >PyAV H.264/AAC</text>
+<text x="755.0" y="810.0" class="" text-anchor="middle" >mux chunk k</text>
+<rect x="860" y="780" width="130" height="38" class="blk aux"/>
+<text x="925.0" y="796.0" class="" text-anchor="middle" >PyAV H.264/AAC</text>
+<text x="925.0" y="810.0" class="" text-anchor="middle" >mux chunk k+1</text>
+<rect x="1030" y="780" width="130" height="38" class="blk aux"/>
+<text x="1095.0" y="796.0" class="" text-anchor="middle" >PyAV H.264/AAC</text>
+<text x="1095.0" y="810.0" class="" text-anchor="middle" >mux chunk k+2</text>
+<path d="M760,646 L650,695" class="arrow"/>
+<path d="M930,646 L820,695" class="arrow"/>
+<path d="M1100,646 L990,695" class="arrow"/>
+<path d="M780,734 L690,779" class="arrow"/>
+<path d="M950,734 L860,779" class="arrow"/>
+<path d="M1120,734 L1030,779" class="arrow"/>
+<rect x="24" y="848" width="1250" height="62" rx="5" fill="#f6f8fa" stroke="#d0d7de"/>
+<text x="38" y="868" class="note" text-anchor="start" >串行：audio_vae.decode_latent → audio host copy → session.start；video clip 之间在 NPU stream 上串行。</text>
+<text x="38" y="886" class="note" text-anchor="start" >并行：clip k NPU decode 未结束时，clip k 的 uint8 copy 已可在 copy stream 进行；同时 mux thread 正在封装 clip k-1；bounded ring / queue 提供背压与 slot 回收。</text>
+<text x="38" y="904" class="note" text-anchor="start" >输出：session.finish() join mux thread，返回 bytes；默认 H3_LOSSY_OPT=0 使用 official VAE + FP32 audio decoder，极速档 H3_LOSSY_OPT=1 才启用 LightVAE/stack_tiling + audio decoder BF16。</text>
+</svg>

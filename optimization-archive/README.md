@@ -25,7 +25,7 @@
 - 8 卡 memlock 根因：`03-experiments/EXP-20261223-03-8card-dlo-memlock.md`
 - QTrim：`06-operators/qtrim/`
 - 原始历史实验目录：`03-experiments/raw-bench-20261215/`（headers/requests/flags；大视频/trace 仍在原工作区）
-- 端到端调用流程与阶段耗时：`02-analysis/e2e-flow-timings.md`、`02-analysis/profiling_report.html`
+- 端到端调用流程与阶段耗时（串行/并行 + 算子/通信）：`02-analysis/e2e-flow-timings.md`、`02-analysis/figures/h3_call_flow_parallel.svg`、`02-analysis/profiling_report.html`
 - 图文案例集：`02-analysis/cases/`（11 个 case，按“问题→证据/图表→代码/流程前后对比→数据→结论”组织）
 - 优化项覆盖审计矩阵：`02-analysis/optimization-coverage-matrix.md`
 - 图文 profiling：`02-analysis/profiling-visuals.md`、`02-analysis/figures/`、浏览器报告 `02-analysis/profiling_report.html`

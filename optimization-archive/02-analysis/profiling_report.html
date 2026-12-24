@@ -40,18 +40,69 @@ a{color:#0969da}
 </div>
 <p>完整分阶段表见 <a href="../04-latest/performance-summary.md">performance-summary.md</a> / <a href="../04-latest/latest-overview.md">latest-overview.md</a>。</p>
 </section>
-<section><h2>1.1 端到端调用流程与阶段耗时</h2>
-<p>4卡 Omni 3图10s：default 63.099s → fastest 48.075s（-15.024s = DiT -9.660s + decode -5.343s）。</p>
+<section><h2>1.1 端到端调用流程（串行/并行 + 算子/通信 + 阶段耗时）</h2>
+<p><b>4卡 fastest Omni 3图 10s</b>：E2E <b>48.075s</b> = 其它/queue 0.386s + encode_prompt 0.000s(cache) + visual cond 0.041s + DiT 45.753s(8 steps × 50 blocks) + decode_to_mp4 1.894s（audio decode 0.071s + video decode/mux 1.788s）。<b>V1 T2VA 15s</b>：25.850s = 其它 0.063s + visual 0.003s + DiT 22.996s(4 steps) + decode 2.788s（audio 0.084s + video/mux 2.669s）。</p>
+<style>
+.parbox{border:1px dashed #2d8a4e;background:#f3fbf5;border-radius:6px;padding:8px 10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.parbox .parhead{width:100%;font-weight:bold;color:#1a6b3c;font-size:12px}
+.parbox .subchain{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.parbox .serial{border:1px solid #9ec5e8;background:#f3f9ff;border-radius:6px;padding:6px 8px;font-size:12px}
+.parbox .worker{border:1px solid #c77c00;background:#fff3df;border-radius:6px;padding:6px 8px;font-size:12px}
+.flow .box small{display:block;color:#57606a;font-size:11px}
+.legend{font-size:12px;color:#57606a;margin:6px 0}
+</style>
 <div class="flow">
-<div class="box">Client / HTTP<br>0.386s</div><div class="arrow">→</div>
-<div class="box">encode_prompt<br>0.000s (cache)</div><div class="arrow">→</div>
-<div class="box">visual cond<br>0.041s</div><div class="arrow">→</div>
-<div class="box"><b>DiT diffuse</b><br>45.753s (8 steps)</div><div class="arrow">→</div>
-<div class="box">audio decode<br>0.071s</div><div class="arrow">→</div>
-<div class="box">video decode + MP4<br>1.788s</div><div class="arrow">→</div>
-<div class="box">response<br>E2E 48.075s</div>
+<div class="box">Client / API<br><small>POST /v1/videos/sync<br>解析/排队 0.386s</small></div><div class="arrow">→</div>
+<div class="parbox">
+<div class="parhead">请求准备（并行）：主线程串行链 ∥ 2 个 CPU 噪声 worker</div>
+<div class="subchain"><span class="serial"><b>主线程 R4</b><br>encode_prompt (Qwen3VL)<br>0.000s cache / 1.462s miss</span><span class="arrow">→</span><span class="serial"><b>主线程 R5</b><br>_encode_local_media<br>video_vae/audio_vae + broadcast<br>0.041s / 2.043s(va)</span></div>
+<div class="worker"><b>worker1 R2</b><br>_cached_initial_noise<br>CPU torch.randn + patchify</div>
+<div class="worker"><b>worker2 R3</b><br>_cached_visual_noise<br>per-condition randn (内部线程池)</div>
+</div><div class="arrow">→</div>
+<div class="box"><b>DiT denoise</b><br>4/8 steps 串行<br>45.753s Omni / 22.996s V1<br><small>每 step：50 blocks 串行<br>block 内 Main∥Aux∥Comm</small></div><div class="arrow">→</div>
+<div class="parbox">
+<div class="parhead">Decode / MP4（音频先串行；视频流水并行）</div>
+<span class="serial"><b>V0 串行</b><br>audio_vae.decode_latent<br>0.071s(S) / 0.084s(V1)<br>+ host copy ~0.0005s</span><span class="arrow">→</span>
+<span class="serial"><b>V1 串行</b><br>session.start()<br>mux 线程 audio-first</span>
+<span class="worker"><b>V2 NPU</b><br>clip k decode：_adaptive_decode<br>官方VAE / LightVAE + stack_tiling</span>
+<span class="worker"><b>V3 copy stream</b><br>quantize uint8 + 异步 D2H<br>PinnedChunkRing</span>
+<span class="worker"><b>V4 mux thread</b><br>PyAV H.264/AAC<br>fragmented MP4</span>
+<span class="serial"><b>V5 收尾</b><br>session.finish() join</span>
+</div><div class="arrow">→</div>
+<div class="box">HTTP 返回 MP4<br><b>E2E 48.075s / 25.850s</b></div>
 </div>
-<p>4卡 V1 T2VA 15s：default 39.614s → fastest 25.850s（-13.764s = DiT -5.836s + decode -7.939s）。详见 <a href="e2e-flow-timings.md">e2e-flow-timings.md</a>。</p>
+<p class="legend">图例：实线箭头=串行依赖；绿色虚线框=可重叠并行；主线程 R4→R5 为串行链，而 worker1/2 与它们并行。所有预热后 prompt/media/noise 缓存命中时 R4/R5 接近 0。</p>
+
+<h3>单个 DiTBlock：Main / Aux / Comm 三 stream 调用顺序</h3>
+<img class="figimg" src="figures/h3_call_flow_parallel.svg" alt="FastH3 DiT block 与 decode 并行/串行调用流程图">
+<table>
+<tr><th>时间片</th><th>Main compute stream（串行链）</th><th>Aux stream（并行）</th><th>Comm stream（并行）</th><th>事件/同步</th></tr>
+<tr><td>1</td><td>AdaLN：silu→linear→chunk(6)；rms_norm_indexed_scale_shift(norm1+shift/scale)</td><td>idle</td><td>idle</td><td>block 入口</td></tr>
+<tr><td>2</td><td>MXFP8 shared quant；Q GEMM（_quant_matmul）</td><td>等 ev_q</td><td>idle</td><td>ev_q Main→Aux</td></tr>
+<tr><td>3</td><td>_norm_rope_one(Q)（Triton）</td><td>KV GEMM（与 Q norm/RoPE 重叠）→ev_kv</td><td>idle</td><td>ev_kv Aux→Main</td></tr>
+<tr><td>4</td><td>wait ev_kv；_norm_rope_one(K)；调度 gate</td><td>gate GEMM：to_gate_compress→gate_ready</td><td>chunk0 Q0/V0/K0 A2A→ev_qkv0</td><td>gate_ready Aux→下游</td></tr>
+<tr><td>5</td><td>wait ev_qkv0；attention chunk0（index_select→transpose_pad_pool→route→QTrim/BSA→compressed）</td><td>gate GEMM 尾段（可与 attention 重叠）</td><td>chunk1 Q1/K1/V1 A2A→ev_qkv1；tile64 另发 gate A2A→ev_gate</td><td>ev_qkv0/1 Comm→Main；ev_out0 Main→Comm</td></tr>
+<tr><td>6</td><td>wait ev_qkv1；attention chunk1</td><td>idle</td><td>reverse A2A chunk0→ev_rev0；chunk1→ev_rev1；tile128 defer gate all_gather_into_tensor(compressed)→ev_gather</td><td>rev0 与 chunk1 计算重叠</td></tr>
+<tr><td>7</td><td>materialize out_view；tile128 _deferred_gate_residual（等 gate_ready 与 ev_gather）</td><td>idle</td><td>收尾</td><td>ev_rev/ev_gather</td></tr>
+<tr><td>8</td><td>out_proj；indexed_gate_rms_norm_scale_shift；MLP（MXFP8 fused 或 BF16）；indexed_gate</td><td>idle</td><td>idle</td><td>所有流 join</td></tr>
+</table>
+<h3>Attention 变体（算子/通信）</h3>
+<table>
+<tr><th>配置</th><th>并行/通信结构</th><th>算子链</th><th>日志确认（4/8卡）</th></tr>
+<tr><td>Omni tile128（Ref2VA）</td><td>uneven head-chunk 2 chunk：Comm chunk0/1 fwd A2A、reverse A2A 与 Main attention 重叠；gate GEMM 在 Aux；defer gate：compressed 向量 all_gather_into_tensor + 末尾残差</td><td>index_select→transpose_pad_pool(Triton)→matmul(q_pool,k_pool^T)→topk(sorted=False)+scatter→qtrim（_schedule→queue.so→H3QTrim trim.so AscendC）→masked V compressed（softmax×v_pool）→untile→_deferred_gate_residual(Triton)</td><td>4卡 counts=[14×4], chunks=([7×4],[7×4]) defer_gate=True；8卡 counts=[7×8], chunks=([3×8],[4×8])；QTrim blocks=400/658/674/956/976/1258</td></tr>
+<tr><td>V1 tile64</td><td>head-chunk overlap 2 chunk：每个 chunk Q/V/K A2A + gate A2A 走 Comm；chunk c attention 与 chunk c+1 前向 A2A、chunk c-1 反向 A2A 重叠；gate residual 前 wait ev_gate</td><td>index_select→transpose_pad_pool→matmul/topk/scatter→bsa_pair：build_pair_masks_triton→MindIE-SD BSA shared 128×64 (LSE)+exclusive 64×64 (LSE)→pair_combine(Triton)→wait ev_gate→gate transpose_pad_pool→softmax×v_pool→gate_residual_add_(Triton)→untile</td><td>4卡 plan=[7,7] s_local=9568；8卡 plan=[3,4] s_local=4784；BSA pair-split logical=64 shared=128x64 exclusive=64x64</td></tr>
+</table>
+<table>
+<tr><th>阶段</th><th>4卡 Omni 3图10s default</th><th>4卡 Omni 3图10s fastest</th><th>4卡 V1 T2VA15s default</th><th>4卡 V1 T2VA15s fastest</th></tr>
+<tr><td>其它/queue</td><td>0.410</td><td>0.386</td><td>0.059</td><td>0.063</td></tr>
+<tr><td>encode_prompt</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000</td></tr>
+<tr><td>visual cond</td><td>0.039</td><td>0.041</td><td>0.002</td><td>0.003</td></tr>
+<tr><td>DiT diffuse</td><td>55.413</td><td>45.753</td><td>28.832</td><td>22.996</td></tr>
+<tr><td>audio decode</td><td>2.023</td><td>0.071</td><td>3.006</td><td>0.084</td></tr>
+<tr><td>video decode+mux</td><td>5.189</td><td>1.788</td><td>7.697</td><td>2.669</td></tr>
+<tr><td><b>E2E</b></td><td><b>63.099</b></td><td><b>48.075</b></td><td><b>39.614</b></td><td><b>25.850</b></td></tr>
+</table>
+<p>完整逐步调用（R0–R6 / D0–D4 / V0–V5）、算子与通信清单、4/8卡全部代表 case 见 <a href="e2e-flow-timings.md">e2e-flow-timings.md</a>；三 stream 与 decode 流水线图见 <a href="figures/h3_call_flow_parallel.svg">h3_call_flow_parallel.svg</a>。</p>
 </section>
 <section><h2>2. Omni Ref2VA 4卡 BF16 基线：阶段耗时拆分</h2><div class="chart"><svg xmlns="http://www.w3.org/2000/svg" width="1000" height="460" viewBox="0 0 1000 460">
 <style>text{font-family:Arial,sans-serif;font-size:12px;fill:#222}.title{font-size:16px;font-weight:bold}.axis{stroke:#333;stroke-width:1}.grid{stroke:#ddd;stroke-width:1}.bar{stroke:#333;stroke-width:0.5}</style>

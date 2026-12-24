@@ -4,9 +4,13 @@
 
 > 图表由 `02-analysis/raw-profiling/` 中原始数据/报告整理生成；SVG 源文件在 `figures/`。
 
-## 0. 端到端调用流程与阶段耗时
+## 0. 端到端调用流程与阶段耗时（串行/并行 + 算子/通信）
 
-详见 `e2e-flow-timings.md`（调用流程 + default/fastest 阶段耗时拆分），HTML 视图见 `profiling_report.html`。
+![parallel call flow](figures/h3_call_flow_parallel.svg)
+
+- 详见 `e2e-flow-timings.md`：总览序列图 + R0–R6/D0–D4/V0–V5 逐步调用 + 单 DiTBlock 三 stream（Main/Aux/Comm）事件依赖 + tile128/tile64 attention 算子/通信链 + 4/8 卡阶段耗时。
+- 并行关系：请求准备主线程与 2 个 CPU 噪声 worker 并行；DiT block 内 Q norm/RoPE∥KV GEMM、gate GEMM∥attention、chunk attention∥前后向 A2A；decode 阶段视频 clip 解码∥异步 D2H copy∥H.264/AAC mux 线程。
+- HTML 视图见 `profiling_report.html` 的 §1.1；三 stream 与 decode 流水线示意图见 `figures/h3_call_flow_parallel.svg`。
 
 ## 1. Omni Ref2VA 4 卡 BF16 基线：阶段耗时拆分
 
