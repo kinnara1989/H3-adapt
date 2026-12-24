@@ -40,6 +40,19 @@ a{color:#0969da}
 </div>
 <p>完整分阶段表见 <a href="../04-latest/performance-summary.md">performance-summary.md</a> / <a href="../04-latest/latest-overview.md">latest-overview.md</a>。</p>
 </section>
+<section><h2>1.1 端到端调用流程与阶段耗时</h2>
+<p>4卡 Omni 3图10s：default 63.099s → fastest 48.075s（-15.024s = DiT -9.660s + decode -5.343s）。</p>
+<div class="flow">
+<div class="box">Client / HTTP<br>0.386s</div><div class="arrow">→</div>
+<div class="box">encode_prompt<br>0.000s (cache)</div><div class="arrow">→</div>
+<div class="box">visual cond<br>0.041s</div><div class="arrow">→</div>
+<div class="box"><b>DiT diffuse</b><br>45.753s (8 steps)</div><div class="arrow">→</div>
+<div class="box">audio decode<br>0.071s</div><div class="arrow">→</div>
+<div class="box">video decode + MP4<br>1.788s</div><div class="arrow">→</div>
+<div class="box">response<br>E2E 48.075s</div>
+</div>
+<p>4卡 V1 T2VA 15s：default 39.614s → fastest 25.850s（-13.764s = DiT -5.836s + decode -7.939s）。详见 <a href="e2e-flow-timings.md">e2e-flow-timings.md</a>。</p>
+</section>
 <section><h2>2. Omni Ref2VA 4卡 BF16 基线：阶段耗时拆分</h2><div class="chart"><svg xmlns="http://www.w3.org/2000/svg" width="1000" height="460" viewBox="0 0 1000 460">
 <style>text{font-family:Arial,sans-serif;font-size:12px;fill:#222}.title{font-size:16px;font-weight:bold}.axis{stroke:#333;stroke-width:1}.grid{stroke:#ddd;stroke-width:1}.bar{stroke:#333;stroke-width:0.5}</style>
 <rect width="1000" height="460" fill="white"/>

@@ -4,6 +4,10 @@
 
 > 图表由 `02-analysis/raw-profiling/` 中原始数据/报告整理生成；SVG 源文件在 `figures/`。
 
+## 0. 端到端调用流程与阶段耗时
+
+详见 `e2e-flow-timings.md`（调用流程 + default/fastest 阶段耗时拆分），HTML 视图见 `profiling_report.html`。
+
 ## 1. Omni Ref2VA 4 卡 BF16 基线：阶段耗时拆分
 
 ![baseline stage breakdown](figures/baseline_omni_stage_breakdown.svg)
