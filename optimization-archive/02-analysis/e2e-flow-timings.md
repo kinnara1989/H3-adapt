@@ -4,7 +4,9 @@
 >
 > 图例：`━▶` 串行依赖；`par/and` 或“并行”表示可重叠执行；`Main` = 主计算 stream；`Aux` = `_get_gate_overlap_stream`；`Comm` = `_get_comm_stream`；`CPU` / `MUX` = Python 线程池 / 封装线程。
 >
-> 时间口径：`e2e_s` = 响应头 `x-inference-time-s`；`encode_prompt_s` / `visual_cond_s` / `diffuse_s` = `x-stage-durations`；`audio_decode_wall_s` / `audio_host_copy_s` / `video_decode_to_mp4_wall_s` / `decode_to_mp4_wall_s` = 服务日志 `H3 decode wall breakdown`（按 warmup 后请求顺序对应 5/10/15s）。单位：秒（s）。流程图中标注的耗时默认取 **4 卡 fastest Omni Ref2VA 3 图 10s**（括号内为 V1 T2VA 15s 对照）；8 卡数字见 §5。
+> 时间口径：`e2e_s` = 响应头 `x-inference-time-s`；`encode_prompt_s` / `visual_cond_s` / `diffuse_s` = `x-stage-durations`；`audio_decode_wall_s` / `audio_host_copy_s` / `video_decode_to_mp4_wall_s` / `decode_to_mp4_wall_s` = 服务日志 `H3 decode wall breakdown`（按 warmup 后请求顺序对应 5/10/15s）。单位：秒（s）。流程图中标注的耗时默认取 **4 卡 fastest V1 T2VA 4step 15s**（括号内为 Omni Ref2VA 3 图 10s 对照）；8 卡数字见 §4。
+>
+> 主例口径说明：T2VA 4step 15s 是 V1 4-step 生产配置的完整长度基准（1344×768、24fps、362 帧、tile64/BSA pair/head-chunk）；Omni 8-step 10s 保留为 tile128/QTrim/uneven/defer gate 复杂分支对照。历史原始 profiling 以 Omni 8-step 为目标采集，因此 `CASE-01` 的 baseline profiling 仍保留 Omni 数据，但具体调用流程统一优先用 T2VA 4step 15s 展示。
 
 ## 1. 总览：从 HTTP 到 MP4（串行/并行 + 阶段耗时）
 
@@ -21,12 +23,12 @@ sequenceDiagram
   participant MUX as MP4 mux thread
 
   C->>API: POST /v1/videos/sync
-  Note over API: 解析/排队/请求封装<br/>其它开销：0.386s（V1 0.063s）
+  Note over API: 解析/排队/请求封装<br/>其它开销：0.063s（Omni 10s 0.386s）
 
   Note over P: rank0：prepare_encoder_inputs（媒体解码/缓存）<br/>tokenizer/presentation（串行准备）
   par 请求准备并发段：主线程 与 2 个 CPU worker 并行
     P->>P: encode_prompt：Qwen3VL vision + text<br/>[算子: embedding/attention/MLP] [通信: dist.broadcast shape+data]<br/>0.000s(cache) / 1.462s(未命中)
-    P->>P: _encode_local_media：video_vae.encode_image/video + audio_vae.encode_waveform(FP32)<br/>[通信: broadcast_object_list/all_gather_object/broadcast]<br/>0.041s(3图) / 2.043s(va10s)
+    P->>P: _encode_local_media：video_vae.encode_image/video + audio_vae.encode_waveform(FP32)<br/>[通信: broadcast_object_list/all_gather_object/broadcast]<br/>0.003s(T2VA 15s) / 0.041s(Omni 3图) / 2.043s(va10s)
   and
     CPU->>CPU: worker1 _cached_initial_noise<br/>[CPU 算子: torch.randn + patchify + audio randn]
   and
@@ -34,16 +36,16 @@ sequenceDiagram
   end
   P->>P: join noise futures + _prepare_encoder_conditioning_inputs<br/>[构造 packed layout / VideoTokenLayout / cu_seqlens]
 
-  loop step = 1..N（Omni 8 步；V1 4 步）
+  loop step = 1..N（主例 V1 4 步；Omni 8 步）
     D->>D: prepare rows [index_copy_ / fill_timesteps / torch.unique / index_copy_]
-    D->>D: DiT forward：embed → 50× DiTBlock → final_layer<br/>[算子: GEMM/GEMM-MXFP8/norm/RoPE/attention/MLP]<br/>[通信: 2×A2A/head-chunk + sp_gather all_gather]<br/>diffuse 合计：45.753s / 22.996s
+    D->>D: DiT forward：embed → 50× DiTBlock → final_layer<br/>[算子: GEMM/GEMM-MXFP8/norm/RoPE/attention/MLP]<br/>[通信: 2×A2A/head-chunk + sp_gather all_gather]<br/>diffuse 合计（V1/Omni）：22.996s / 45.753s
     D->>D: sampler x0 + write_back [minimax_h3_rf_v_to_x0 / index 写回]
   end
 
-  P->>AV: decode_to_mp4：audio_vae.decode_latent（先音频）<br/>[算子: BigVGAN decoder；默认 FP32 / H3_LOSSY_OPT=1 时 BF16]<br/>0.071s（V1 0.084s）
+  P->>AV: decode_to_mp4：audio_vae.decode_latent（先音频）<br/>[算子: BigVGAN decoder；默认 FP32 / H3_LOSSY_OPT=1 时 BF16]<br/>0.084s（Omni 0.071s）
   AV-->>P: audio_np（detach().float().cpu().numpy()）
   P->>MUX: ChunkedVideoMP4Session.start()<br/>[创建 ChunkedMP4Encoder + mux 线程；encode_audio_first=True]
-  Note over V,MUX: 视频 temporal clip k 解码 与 clip k 的 D2H copy、clip k-1 的 H.264/AAC 封装并行<br/>decode_to_mp4 合计：1.894s（V1 2.788s）
+  Note over V,MUX: 视频 temporal clip k 解码 与 clip k 的 D2H copy、clip k-1 的 H.264/AAC 封装并行<br/>decode_to_mp4 合计：2.788s（Omni 1.894s）
   loop temporal clip（streaming）
     P->>V: decode_temporal_chunks → model._adaptive_decode(clip k)<br/>[官方 VAE 或 LightVAE；LOSSY_OPT=1 时 stack_tiling]<br/>[若 tile-parallel: VAE tile all_gather]
     V-->>P: callback publish(frames) → session.push()
@@ -54,7 +56,7 @@ sequenceDiagram
     end
   end
   P->>MUX: session.finish() 等 copy 与 mux 完成
-  P-->>C: 返回 MP4 bytes（E2E: 48.075s / 25.850s）
+  P-->>C: 返回 MP4 bytes（E2E V1/Omni: 25.850s / 48.075s）
 ```
 
 **流程级串行/并行结论：**
@@ -70,12 +72,12 @@ sequenceDiagram
 
 | # | 具体调用 | 类型（算子/通信） | 串/并行关系 | 说明与实测 |
 |---|---|---|---|---|
-| R0 | `serving_video` 解析 `/v1/videos/sync`，采样参数解析 `preencode_mp4=True`，排队/调度 | 调度 | 串行 | 队列/封装等“其它开销”约 0.386s（V1 15s 0.063s） |
+| R0 | `serving_video` 解析 `/v1/videos/sync`，采样参数解析 `preencode_mp4=True`，排队/调度 | 调度 | 串行 | 队列/封装等“其它开销”约 0.063s（T2VA 15s；Omni 10s 0.386s） |
 | R1 | `prepare_encoder_inputs(raw_prompt, sampling, task=...)`：媒体加载、视频帧解码、音频解码、`_load_video_audio_cached`（视频内嵌音频使用 `ThreadPoolExecutor(max_workers=1)`）、构造 `MiniMaxH3EncoderMediaInput` / packed metadata | CPU/IO 算子 | 串行（内部音频加载可单线程并行） | 相同 prompt/media 命中 `_minimax_h3_prepared_inputs_cache_key` 时跳过 |
 | R2 | `ThreadPoolExecutor(2).submit(_cached_initial_noise, ...)`：`torch.Generator(device="cpu")` → `torch.randn(video)` → `minimax_h3_patchify_video_latent`；`torch.randn(audio)` | CPU 算子 | **与 R4/R5 并行**（worker1） | 相同 seed/尺寸命中 `_initial_noise_cache` |
 | R3 | `executor.submit(_cached_visual_noise, ...)`：`minimax_h3_imgvid_cond_noise_rows` / 多条件时内部 `ThreadPoolExecutor(max_workers=len(parsed_shapes))` | CPU 算子 | **与 R4/R5 并行**（worker2） | 仅 Ref2VA/条件噪声；命中 `_visual_cond_noise_cache` |
 | R4 | `encode_prompt(prepared)`：`build_minimax_h3_presentation`（tokenizer）→ rank0 `vision`（`patch_embed` Conv3d → vision blocks → merger）→ `text_model.embed_tokens` → transformer layers（linear/attention/MLP/RMSNorm）→ hidden/tags | **算子**：embedding / Conv3d / Linear / SDPA / RMSNorm；**通信**：`_broadcast_rank0_exception`→`dist.broadcast_object_list`；`_distribute_encode_inputs`→`dist.broadcast`；`_broadcast_tensor`→`dist.broadcast` shape + data | 主线程串行（在 R5 之前） | 命中 `_prompt_condition_cache` 时为 0.000s；未命中 Omni va10s 为 1.462s；FL2VA 5s 为 0.577s |
-| R5 | `_encode_local_media(prepared.media)`→`encode_media(...)`：图片 `video_vae.encode_image`→`model.encode_images`；视频 `video_vae.encode_video`→`model.encode_videos`/`_adaptive_encode`（clip moments cache）；音频 `audio_vae.encode_waveform`（preprocess→encoder→pre_block→mean_proj，始终 FP32） | **算子**：VAE CNN encoder / temporal encoder / Conv / attention；**通信**：分布视频时 `_distribute_media_inputs`（`dist.broadcast_object_list` + `dist.broadcast`）；错误规约 `dist.all_gather_object`；回传 `_broadcast_media_conditioning`（`dist.broadcast_object_list` + `_broadcast_tensor`→`dist.broadcast`） | 主线程串行（在 R4 之后）；整体与 R2/R3 并行 | 3 图 Omni `_encode_local_media` 0.041s；音视频参考 va10s 2.043s（clip cache hits 后可降至 ~0.08s） |
+| R5 | `_encode_local_media(prepared.media)`→`encode_media(...)`：图片 `video_vae.encode_image`→`model.encode_images`；视频 `video_vae.encode_video`→`model.encode_videos`/`_adaptive_encode`（clip moments cache）；音频 `audio_vae.encode_waveform`（preprocess→encoder→pre_block→mean_proj，始终 FP32） | **算子**：VAE CNN encoder / temporal encoder / Conv / attention；**通信**：分布视频时 `_distribute_media_inputs`（`dist.broadcast_object_list` + `dist.broadcast`）；错误规约 `dist.all_gather_object`；回传 `_broadcast_media_conditioning`（`dist.broadcast_object_list` + `_broadcast_tensor`→`dist.broadcast`） | 主线程串行（在 R4 之后）；整体与 R2/R3 并行 | V1 T2VA 15s `_encode_local_media` 0.003s；Omni 3图 0.041s；音视频参考 va10s 2.043s（clip cache hits 后可降至 ~0.08s） |
 | R6 | `initial_noise.result()`、`visual_noise.result()` 汇合；`_prepare_encoder_conditioning_inputs`：`minimax_h3_packed_sequence`、`VideoTokenLayout`、`cu_seqlens`、编辑 mask、`resolve_minimax_h3_shape` 等 | 调度/张量构造 | 串行 join | 噪声与主线程 join 后进入 denoise |
 
 > 注：warmup 后 `encode_prompt` 通常命中缓存；若未命中，R4 与 R5 都在主线程顺序执行，而 R2/R3 的 CPU 噪声线程与它们重叠。`x-stage-durations` 中 `encode_prompt` 缺失等价于 0（cache hit）。
@@ -105,9 +107,9 @@ sequenceDiagram
 
 | # | 具体调用 | 类型 | 串/并行关系 | 说明与实测 |
 |---|---|---|---|---|
-| V0 | `audio_vae.decode_latent(audio_latent)`：首次预热 `remote.decode`（207/405/603 帧）；mean/std 反归一化；`with torch.jit.optimized_execution(False): remote.decode(...)`（BigVGAN decoder，默认 FP32；`H3_LOSSY_OPT=1` 时 `dec_in_proj`/`decoder` BF16）；`.detach().float().cpu().numpy()` | **算子**：BigVGAN 1D 上采样/卷积；D2H | 串行（先于视频解码） | 4 卡 Omni 10s audio_decode 0.071s / V1 15s 0.084s；host copy ~0.0005s |
+| V0 | `audio_vae.decode_latent(audio_latent)`：首次预热 `remote.decode`（207/405/603 帧）；mean/std 反归一化；`with torch.jit.optimized_execution(False): remote.decode(...)`（BigVGAN decoder，默认 FP32；`H3_LOSSY_OPT=1` 时 `dec_in_proj`/`decoder` BF16）；`.detach().float().cpu().numpy()` | **算子**：BigVGAN 1D 上采样/卷积；D2H | 串行（先于视频解码） | 4 卡 V1 T2VA 15s audio_decode 0.084s / Omni 10s 0.071s；host copy ~0.0005s |
 | V1 | `ChunkedVideoMP4Session(...)`；输出 owner 调 `session.start(width, height, batch_size=1)` → 创建 `ChunkedMP4Encoder` 线程，`run()` 内 `mux_av_video_audio_bytes(..., encode_audio_first=True)`；分布式 VAE 时 `dist.broadcast(failed, ...)` 同步启动错误 | **通信**：`dist.broadcast`；线程启动 | `session.start` 后 mux 线程与后续视频解码并行 | 音频轨先编码/声明，video fragment 随 chunk 到达 |
-| V2 | `decode_chunks_to_mp4`→`vae.decode_with_chunks`→`decode_h3_chunks`→`decode_temporal_chunks`：循环 temporal clip，`model._adaptive_decode(build_clip(index))`（官方 50 层 VAE decoder 或 LightVAE 保留 12 层 decoder；`H3_LOSSY_OPT=1` 时 `stack_tiling=True`）；分布式 VAE tile-parallel 时 `_persistent_tile_gather` 做 `all_gather` | **算子**：3D/2D Conv / attention / 上采样；**通信**：VAE tile `all_gather`（启用 tile parallel 时） | NPU 端 clip 之间串行；与 V3/V4 流水并行 | 4 卡 Omni 10s video_decode_to_mp4 1.788s / V1 15s 2.669s |
+| V2 | `decode_chunks_to_mp4`→`vae.decode_with_chunks`→`decode_h3_chunks`→`decode_temporal_chunks`：循环 temporal clip，`model._adaptive_decode(build_clip(index))`（官方 50 层 VAE decoder 或 LightVAE 保留 12 层 decoder；`H3_LOSSY_OPT=1` 时 `stack_tiling=True`）；分布式 VAE tile-parallel 时 `_persistent_tile_gather` 做 `all_gather` | **算子**：3D/2D Conv / attention / 上采样；**通信**：VAE tile `all_gather`（启用 tile parallel 时） | NPU 端 clip 之间串行；与 V3/V4 流水并行 | 4 卡 V1 T2VA 15s video_decode_to_mp4 2.669s / Omni 10s 1.788s |
 | V3 | `publish(raw)`：`host._revert_decoded`（processor revert/反归一化/clamp）+ `host._normalize_decoded_frames`；`session.push(frames)`：crop/skip→累计 `batch_frames=17`→`_flush`：`quantize_chunk`（clamp/sub/mul/round/uint8/permute）→`PinnedChunkRing.transfer`（copy stream 异步 D2H，事件 `landed` 保护）→`encoder.push` | **算子**：uint8 量化/permute；**异步 copy**：copy stream→pinned host ring | **与 V2 下一 clip 解码并行**；ring backpressure 保护编码器不落后太多 | `max_pending=2`；slot 在 encoder 消费后 release |
 | V4 | `ChunkedMP4Encoder` 线程 `run`：`mux_video_frames`（PyAV H.264 编码 + fragmented MP4 mux）；audio 已在 `encode_audio_first` 编码为 AAC；`finish` 时补齐静音尾帧 | **算子**：PyAV 编码/mux（CPU） | **与 V2/V3 并行**（独立线程 + bounded queue） | 大视频不整体物化到 host；MP4 边解码边产出字节 |
 | V5 | `session.finish()`：flush pending、等待 in-flight lease、join mux 线程、返回 `bytes`；`frame_counts` 记录实际帧数 | 同步 | 串行收尾 | 4/8 卡媒体校验：1344×768、24fps、124/243/362 帧、AAC 32kHz stereo |
@@ -117,6 +119,8 @@ sequenceDiagram
 ---
 
 ## 3. 单个 DiTBlock 的详细并行/串行调用（三 stream + 事件）
+
+> 主例 **V1 T2VA 4step 15s** 走 `maybe_run_head_chunk_attention`（tile64、head-chunk overlap、`paired_block_sparse_attention`、gate A2A）；其 4 卡/8 卡 block 平均耗时约 115ms/58ms。Omni 3图10s 走 `maybe_run_uneven_chunk_attention`（tile128、uneven head-chunk、QTrim、defer gate），在下方以分支形式一并展示。
 
 ### 3.1 Main / Aux / Comm 依赖图
 
@@ -275,22 +279,7 @@ flowchart TD
 
 ## 4. 代表性 case 的阶段耗时表
 
-### 4.1 4 卡 Omni Ref2VA 3图 10s（default vs fastest）
-
-| 阶段 | default (BF16+official VAE) | fastest (MXFP8+LightVAE+H3_LOSSY_OPT=1) |
-|---|---:|---:|
-| request/队列/其它开销 | 0.410 | 0.386 |
-| encode_prompt | 0.000（cache） | 0.000（cache） |
-| visual cond (`_encode_local_media`) | 0.039 | 0.041 |
-| DiT diffuse（8 steps） | 55.413 | 45.753 |
-| audio VAE decode（日志拆分） | 2.023 | 0.071 |
-| video VAE decode + MP4 mux（日志拆分） | 5.189 | 1.788 |
-| decode_to_mp4_wall_s（合计） | 7.237 | 1.894 |
-| **E2E（x-inference-time-s）** | **63.099** | **48.075** |
-
-**收益分解**：E2E 节省 **15.024s**，其中 DiT 节省 **9.660s**（约 64%），decode 节省 **5.343s**（约 36%）；visual/queue 基本不变。
-
-### 4.2 4 卡 V1 T2VA 15s（default vs fastest）
+### 4.1 4 卡 V1 T2VA 4step 15s（default vs fastest）
 
 | 阶段 | default (BF16+official VAE) | fastest (MXFP8+LightVAE+H3_LOSSY_OPT=1) |
 |---|---:|---:|
@@ -305,20 +294,22 @@ flowchart TD
 
 **收益分解**：E2E 节省 **13.764s**，其中 DiT 节省 **5.836s**（约 42%），decode 节省 **7.939s**（约 58%，主要来自 LightVAE 视频解码 + LOSSY audio BF16 + stack_tiling）。
 
-### 4.3 8 卡 Omni Ref2VA 3图 10s（fastest）
+### 4.2 4 卡 Omni Ref2VA 3图 10s（default vs fastest）
 
-| 阶段 | fastest 8卡 |
-|---|---:|
-| request/队列/其它开销 | 0.391 |
-| encode_prompt | 0.000（cache） |
-| visual cond | 0.040 |
-| DiT diffuse（8 steps） | 23.067 |
-| audio VAE decode | 0.070 |
-| video VAE decode + MP4 mux | 1.077 |
-| decode_to_mp4_wall_s | 1.188 |
-| **E2E** | **24.686** |
+| 阶段 | default (BF16+official VAE) | fastest (MXFP8+LightVAE+H3_LOSSY_OPT=1) |
+|---|---:|---:|
+| request/队列/其它开销 | 0.410 | 0.386 |
+| encode_prompt | 0.000（cache） | 0.000（cache） |
+| visual cond (`_encode_local_media`) | 0.039 | 0.041 |
+| DiT diffuse（8 steps） | 55.413 | 45.753 |
+| audio VAE decode（日志拆分） | 2.023 | 0.071 |
+| video VAE decode + MP4 mux（日志拆分） | 5.189 | 1.788 |
+| decode_to_mp4_wall_s（合计） | 7.237 | 1.894 |
+| **E2E（x-inference-time-s）** | **63.099** | **48.075** |
 
-### 4.4 8 卡 V1 T2VA 15s（fastest）
+**收益分解**：E2E 节省 **15.024s**，其中 DiT 节省 **9.660s**（约 64%），decode 节省 **5.343s**（约 36%）；visual/queue 基本不变。
+
+### 4.3 8 卡 V1 T2VA 4step 15s（fastest）
 
 | 阶段 | fastest 8卡 |
 |---|---:|
@@ -330,6 +321,19 @@ flowchart TD
 | video VAE decode + MP4 mux | 1.707 |
 | decode_to_mp4_wall_s | 1.829 |
 | **E2E** | **13.521** |
+
+### 4.4 8 卡 Omni Ref2VA 3图 10s（fastest）
+
+| 阶段 | fastest 8卡 |
+|---|---:|
+| request/队列/其它开销 | 0.391 |
+| encode_prompt | 0.000（cache） |
+| visual cond | 0.040 |
+| DiT diffuse（8 steps） | 23.067 |
+| audio VAE decode | 0.070 |
+| video VAE decode + MP4 mux | 1.077 |
+| decode_to_mp4_wall_s | 1.188 |
+| **E2E** | **24.686** |
 
 ### 4.5 Fl2VA 5s（4卡 fastest，带 prompt 编码）
 

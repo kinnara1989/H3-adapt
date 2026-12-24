@@ -14,7 +14,7 @@ text{font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif;font-size:12px
 </defs>
 <rect width="1300" height="980" fill="#ffffff"/>
 <text x="24" y="28" class="title" text-anchor="start" >1. 单个 DiTBlock：Main / Aux / Comm 三 stream 的并行与串行（示意，非按时间比例）</text>
-<text x="24" y="48" class="sub" text-anchor="start" >蓝色=Main 计算；橙色=Aux gate/KV overlap；绿色=Comm Ulysses A2A；红色虚线=Event/同步依赖。实测每 block 平均约 58–115 ms（4/8卡 fastest，见 md §4）。</text>
+<text x="24" y="48" class="sub" text-anchor="start" >蓝色=Main 计算；橙色=Aux gate/KV overlap；绿色=Comm Ulysses A2A；红色虚线=Event/同步依赖。主例 V1 T2VA 4step 15s：4/8卡 fastest 每 block 平均约 115/58 ms（见 md §4）。</text>
 <text x="24" y="100" class="lane" text-anchor="start" fill="#0b4f8a">Main compute</text>
 <line x1="190" y1="148" x2="1190" y2="148" class="axis"/>
 <text x="24" y="260" class="lane" text-anchor="start" fill="#b45309">Aux stream</text>

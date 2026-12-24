@@ -1,5 +1,11 @@
 # CASE-01：基线测量与瓶颈定位
 
+## 0. 示例选取说明
+
+- 本 CASE 的历史 baseline profiling 原始 trace 采集时以 **Omni Ref2VA 8-step / tile128** 为主（原始设备 trace、BSA/MatMul 占比和预算反推都基于该 shape），因此保留 Omni 数据，不把原始数据改写成其他 shape。
+- 后续“调用流程/阶段耗时”文档的主例统一改用 **V1 T2VA 4step 15s（362 帧，1344×768）**：它是 V1 4-step 生产配置的完整 15s 基准，且 4/8 卡 default/fastest 数据齐全（4 卡 E2E 39.614→25.850s、8 卡 default 22.184s / fastest 13.521s，见 `CASE-11` 与 `07-benchmarks/`）。
+- Omni 3图10s 继续作为 tile128 + QTrim + uneven + defer gate 的复杂分支对照保留；两套示例在 `02-analysis/e2e-flow-timings.md` 和 `profiling_report.html` 中都有完整表格。
+
 ## 1. 背景与问题
 初始阶段需要回答三个问题：
 1. 端到端时间到底花在哪里？

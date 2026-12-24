@@ -8,6 +8,7 @@
 
 ![parallel call flow](figures/h3_call_flow_parallel.svg)
 
+- 主例：**4 卡/8 卡 fastest V1 T2VA 4step 15s**（4 卡 E2E 25.850s = DiT 22.996s + decode 2.788s；8 卡 E2E 13.521s = DiT 11.635s + decode 1.829s）；Omni 3图10s 作为 tile128/QTrim/uneven/defer gate 复杂分支对照。
 - 详见 `e2e-flow-timings.md`：总览序列图 + R0–R6/D0–D4/V0–V5 逐步调用 + 单 DiTBlock 三 stream（Main/Aux/Comm）事件依赖 + tile128/tile64 attention 算子/通信链 + 4/8 卡阶段耗时。
 - 并行关系：请求准备主线程与 2 个 CPU 噪声 worker 并行；DiT block 内 Q norm/RoPE∥KV GEMM、gate GEMM∥attention、chunk attention∥前后向 A2A；decode 阶段视频 clip 解码∥异步 D2H copy∥H.264/AAC mux 线程。
 - HTML 视图见 `profiling_report.html` 的 §1.1；三 stream 与 decode 流水线示意图见 `figures/h3_call_flow_parallel.svg`。

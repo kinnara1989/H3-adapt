@@ -41,7 +41,7 @@ a{color:#0969da}
 <p>完整分阶段表见 <a href="../04-latest/performance-summary.md">performance-summary.md</a> / <a href="../04-latest/latest-overview.md">latest-overview.md</a>。</p>
 </section>
 <section><h2>1.1 端到端调用流程（串行/并行 + 算子/通信 + 阶段耗时）</h2>
-<p><b>4卡 fastest Omni 3图 10s</b>：E2E <b>48.075s</b> = 其它/queue 0.386s + encode_prompt 0.000s(cache) + visual cond 0.041s + DiT 45.753s(8 steps × 50 blocks) + decode_to_mp4 1.894s（audio decode 0.071s + video decode/mux 1.788s）。<b>V1 T2VA 15s</b>：25.850s = 其它 0.063s + visual 0.003s + DiT 22.996s(4 steps) + decode 2.788s（audio 0.084s + video/mux 2.669s）。</p>
+<p><b>主例：4卡 fastest V1 T2VA 4step 15s</b>：E2E <b>25.850s</b> = 其它/queue 0.063s + encode_prompt 0.000s(cache) + visual cond 0.003s + DiT 22.996s(4 steps × 50 blocks，5.749s/step，约 115ms/block) + decode_to_mp4 2.788s（audio decode 0.084s + video decode/mux 2.669s；default 为 39.614s）。<b>复杂分支对照 Omni 3图 10s</b>：E2E 48.075s = 其它 0.386s + visual cond 0.041s + DiT 45.753s(8 steps) + decode 1.894s（audio 0.071s + video/mux 1.788s）。</p>
 <style>
 .parbox{border:1px dashed #2d8a4e;background:#f3fbf5;border-radius:6px;padding:8px 10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .parbox .parhead{width:100%;font-weight:bold;color:#1a6b3c;font-size:12px}
@@ -52,27 +52,28 @@ a{color:#0969da}
 .legend{font-size:12px;color:#57606a;margin:6px 0}
 </style>
 <div class="flow">
-<div class="box">Client / API<br><small>POST /v1/videos/sync<br>解析/排队 0.386s</small></div><div class="arrow">→</div>
+<div class="box">Client / API<br><small>POST /v1/videos/sync<br>解析/排队 0.063s</small></div><div class="arrow">→</div>
 <div class="parbox">
 <div class="parhead">请求准备（并行）：主线程串行链 ∥ 2 个 CPU 噪声 worker</div>
-<div class="subchain"><span class="serial"><b>主线程 R4</b><br>encode_prompt (Qwen3VL)<br>0.000s cache / 1.462s miss</span><span class="arrow">→</span><span class="serial"><b>主线程 R5</b><br>_encode_local_media<br>video_vae/audio_vae + broadcast<br>0.041s / 2.043s(va)</span></div>
+<div class="subchain"><span class="serial"><b>主线程 R4</b><br>encode_prompt (Qwen3VL)<br>0.000s cache / 1.462s miss</span><span class="arrow">→</span><span class="serial"><b>主线程 R5</b><br>_encode_local_media<br>video_vae/audio_vae + broadcast<br>0.003s(T2VA 15s) / 0.041s(Omni)</span></div>
 <div class="worker"><b>worker1 R2</b><br>_cached_initial_noise<br>CPU torch.randn + patchify</div>
 <div class="worker"><b>worker2 R3</b><br>_cached_visual_noise<br>per-condition randn (内部线程池)</div>
 </div><div class="arrow">→</div>
-<div class="box"><b>DiT denoise</b><br>4/8 steps 串行<br>45.753s Omni / 22.996s V1<br><small>每 step：50 blocks 串行<br>block 内 Main∥Aux∥Comm</small></div><div class="arrow">→</div>
+<div class="box"><b>DiT denoise</b><br>4/8 steps 串行<br>22.996s V1 4step / 45.753s Omni 8step<br><small>每 step：50 blocks 串行<br>block 内 Main∥Aux∥Comm</small></div><div class="arrow">→</div>
 <div class="parbox">
 <div class="parhead">Decode / MP4（音频先串行；视频流水并行）</div>
-<span class="serial"><b>V0 串行</b><br>audio_vae.decode_latent<br>0.071s(S) / 0.084s(V1)<br>+ host copy ~0.0005s</span><span class="arrow">→</span>
+<span class="serial"><b>V0 串行</b><br>audio_vae.decode_latent<br>0.084s(V1 T2VA 15s) / 0.071s(Omni)<br>+ host copy ~0.0005s</span><span class="arrow">→</span>
 <span class="serial"><b>V1 串行</b><br>session.start()<br>mux 线程 audio-first</span>
 <span class="worker"><b>V2 NPU</b><br>clip k decode：_adaptive_decode<br>官方VAE / LightVAE + stack_tiling</span>
 <span class="worker"><b>V3 copy stream</b><br>quantize uint8 + 异步 D2H<br>PinnedChunkRing</span>
 <span class="worker"><b>V4 mux thread</b><br>PyAV H.264/AAC<br>fragmented MP4</span>
 <span class="serial"><b>V5 收尾</b><br>session.finish() join</span>
 </div><div class="arrow">→</div>
-<div class="box">HTTP 返回 MP4<br><b>E2E 48.075s / 25.850s</b></div>
+<div class="box">HTTP 返回 MP4<br><b>E2E 25.850s(V1) / 48.075s(Omni)</b></div>
 </div>
 <p class="legend">图例：实线箭头=串行依赖；绿色虚线框=可重叠并行；主线程 R4→R5 为串行链，而 worker1/2 与它们并行。所有预热后 prompt/media/noise 缓存命中时 R4/R5 接近 0。</p>
 
+<p class="legend"><b>主例 V1 T2VA 4step 15s 的调用路径</b>：tile64 → <code>maybe_run_head_chunk_attention</code>（head-chunk overlap）+ <code>paired_block_sparse_attention</code>（shared 128×64 / exclusive 64×64 + LSE combine）+ gate A2A；4/8 卡 block 平均约 115/58ms。Omni 3图10s 为 tile128 → uneven head-chunk + QTrim + defer gate 对照。</p>
 <h3>单个 DiTBlock：Main / Aux / Comm 三 stream 调用顺序</h3>
 <img class="figimg" src="figures/h3_call_flow_parallel.svg" alt="FastH3 DiT block 与 decode 并行/串行调用流程图">
 <table>
@@ -93,14 +94,14 @@ a{color:#0969da}
 <tr><td>V1 tile64</td><td>head-chunk overlap 2 chunk：每个 chunk Q/V/K A2A + gate A2A 走 Comm；chunk c attention 与 chunk c+1 前向 A2A、chunk c-1 反向 A2A 重叠；gate residual 前 wait ev_gate</td><td>index_select→transpose_pad_pool→matmul/topk/scatter→bsa_pair：build_pair_masks_triton→MindIE-SD BSA shared 128×64 (LSE)+exclusive 64×64 (LSE)→pair_combine(Triton)→wait ev_gate→gate transpose_pad_pool→softmax×v_pool→gate_residual_add_(Triton)→untile</td><td>4卡 plan=[7,7] s_local=9568；8卡 plan=[3,4] s_local=4784；BSA pair-split logical=64 shared=128x64 exclusive=64x64</td></tr>
 </table>
 <table>
-<tr><th>阶段</th><th>4卡 Omni 3图10s default</th><th>4卡 Omni 3图10s fastest</th><th>4卡 V1 T2VA15s default</th><th>4卡 V1 T2VA15s fastest</th></tr>
-<tr><td>其它/queue</td><td>0.410</td><td>0.386</td><td>0.059</td><td>0.063</td></tr>
+<tr><th>阶段</th><th>4卡 V1 T2VA 4step15s default</th><th>4卡 V1 T2VA 4step15s fastest</th><th>4卡 Omni 3图10s default（对照）</th><th>4卡 Omni 3图10s fastest（对照）</th></tr>
+<tr><td>其它/queue</td><td>0.059</td><td>0.063</td><td>0.410</td><td>0.386</td></tr>
 <tr><td>encode_prompt</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000</td></tr>
-<tr><td>visual cond</td><td>0.039</td><td>0.041</td><td>0.002</td><td>0.003</td></tr>
-<tr><td>DiT diffuse</td><td>55.413</td><td>45.753</td><td>28.832</td><td>22.996</td></tr>
-<tr><td>audio decode</td><td>2.023</td><td>0.071</td><td>3.006</td><td>0.084</td></tr>
-<tr><td>video decode+mux</td><td>5.189</td><td>1.788</td><td>7.697</td><td>2.669</td></tr>
-<tr><td><b>E2E</b></td><td><b>63.099</b></td><td><b>48.075</b></td><td><b>39.614</b></td><td><b>25.850</b></td></tr>
+<tr><td>visual cond</td><td>0.002</td><td>0.003</td><td>0.039</td><td>0.041</td></tr>
+<tr><td>DiT diffuse</td><td>28.832</td><td>22.996</td><td>55.413</td><td>45.753</td></tr>
+<tr><td>audio decode</td><td>3.006</td><td>0.084</td><td>2.023</td><td>0.071</td></tr>
+<tr><td>video decode+mux</td><td>7.697</td><td>2.669</td><td>5.189</td><td>1.788</td></tr>
+<tr><td><b>E2E</b></td><td><b>39.614</b></td><td><b>25.850</b></td><td><b>63.099</b></td><td><b>48.075</b></td></tr>
 </table>
 <p>完整逐步调用（R0–R6 / D0–D4 / V0–V5）、算子与通信清单、4/8卡全部代表 case 见 <a href="e2e-flow-timings.md">e2e-flow-timings.md</a>；三 stream 与 decode 流水线图见 <a href="figures/h3_call_flow_parallel.svg">h3_call_flow_parallel.svg</a>。</p>
 </section>
