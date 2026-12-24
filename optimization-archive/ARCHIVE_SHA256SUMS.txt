@@ -1,5 +1,5 @@
 baa79f2ebbe5ec4b43a12ad8c2568afac314a473b6fe05984d624d49434642b3  H3-adapt/optimization-archive/00-overview/PROJECT_PROFILE.md
-f58da2c67edcd37c602e8c45454bd9deb9802b3a881e61885140c8777d872204  H3-adapt/optimization-archive/00-overview/archive-spec.md
+e0643fa35e94b32b458c0fb68fb1d539465bdeecf94722058ef8ea7cf368fcd7  H3-adapt/optimization-archive/00-overview/archive-spec.md
 ccf9f5d847ec790b438adb9f41cb6932e9868fa633a271642d304b65d36defcd  H3-adapt/optimization-archive/00-overview/constraints.md
 c2b649effda9bd602ab74c965e259cf4731360947d36b3490633ec8c24187101  H3-adapt/optimization-archive/00-overview/glossary.md
 cd692e9aab78b1a2a5f56312d71aa853800442352cb401a20f5db5c3e9a8e3d8  H3-adapt/optimization-archive/00-overview/timeline.md
@@ -1266,6 +1266,7 @@ e797f78c988153e416a6e8c215babbef3d8974b9fb01e15b44b7cf788a9221cc  H3-adapt/optim
 fe10814e1c7f31634fb72befeb3818f1c0b59a2c7b5930c81ddd0115770e169d  H3-adapt/optimization-archive/08-experience/pitfalls.md
 a1c857d9bf3efb03089c5d3756543103426151f4e17aeaf7a8cccc338daa834b  H3-adapt/optimization-archive/08-experience/troubleshooting.md
 504b012726ece31cb7f4bd96c28c8f496ca9ce2988592f29ba908def62976177  H3-adapt/optimization-archive/09-templates/baseline-template.md
+7333f0b5ff2f3c14701609c66f134c940b6a4f003e4b44eda9a43a96a5dd77f0  H3-adapt/optimization-archive/09-templates/case-template.md
 f5fe364e586718a9490d935159125a30eaf776ffc1a268091b012231ec2af42d  H3-adapt/optimization-archive/09-templates/experiment-template.md
 3b02d22ef63b64aa46232443f2e69c7339c4d6293ed8af179f1f8eef6d7d53ea  H3-adapt/optimization-archive/09-templates/latest-state-template.md
 6a329605c024df23cfa171c429d2d49e38b8e7b7ed2e09abebd5805b89f57da0  H3-adapt/optimization-archive/09-templates/manifest-template.yaml

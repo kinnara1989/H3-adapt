@@ -47,7 +47,14 @@ optimization-archive/
 │   ├── bottleneck-analysis.md
 │   ├── candidates.md
 │   ├── constraints-and-decisions.md
-│   └── decision-log.md
+│   ├── decision-log.md
+│   ├── code-examples.md            # 前后代码样例、核心 diff、流程图/时序图
+│   ├── profiling-visuals.md        # 前后 profile/耗时图说明与数据来源
+│   ├── figures/                    # SVG/PNG/JPG 图表与画质对比图
+│   ├── cases/                      # 标准化案例：CASE-01...
+│   │   └── CASE-*.md
+│   ├── raw-profiling/              # 原始 profiling CSV/JSON/脚本/日志
+│   └── source-reports/             # 原始报告归档
 ├── 03-experiments/
 │   ├── EXP-YYYYMMDD-NN-<name>/
 │   │   ├── README.md
@@ -104,6 +111,7 @@ optimization-archive/
     ├── experiment-template.md
     ├── operator-template.md
     ├── latest-state-template.md
+    ├── case-template.md
     ├── project-profile-template.md
     └── manifest-template.yaml
 ```
@@ -185,6 +193,32 @@ optimization-archive/
 - 最新基准结果与质量结论；
 - 已知限制、未完成项与后续计划；
 - 对应源码快照、patch、operator manifest 和版本号。
+
+### 3.5 案例化与图文结合要求（强制）
+
+每个重点优化方向/重要失败/线上问题必须至少形成一个“案例”（`CASE-*.md`），并按统一逻辑组织，便于快速理解：
+
+1. **问题与目标**：背景、瓶颈现象、约束、目标指标。
+2. **证据与图表**：
+   - 数据表（基线 vs 实验，绝对值和相对变化）；
+   - 耗时拆分/阶段占比/算子/通信/掩盖图、优化进展图、前后对比图（有数据时必须提供）；
+   - 图表源数据、生成脚本、原始文件路径和口径说明（warmup/重复/统计定义）。
+3. **Before / After 对照**：
+   - 关键代码样例（真实 diff/核心片段，不只伪代码）；
+   - 流程/架构变化（Mermaid、框图或时序图）；
+   - 配置/命令前后对比（如环境变量→原生 CLI、统一开关）。
+4. **实验过程与数据**：分步步骤、有效判定标准、失败/回退分支。
+5. **精度/质量与副作用**：bitwise/有损/近似属性、SSIM/PSNR/MD5/媒体规格、显存/稳定性影响。
+6. **结论与归档动作**：采纳/否决/清理、默认行为/显式开关、代码和算子归档路径。
+7. **数据可复核**：所有关键数字能追溯到 headers/logs/csv/json/报告或可复现脚本；图表不能手工编造，需保留生成脚本或数据来源。
+
+图表/可视化至少覆盖以下类别（按项目数据可得性裁剪）：
+- 基线端到端阶段耗时拆分；
+- 优化进展/前后对比（E2E/DiT/算子/显存）；
+- profiling 阶段/算子/通信/计算掩盖及 rank skew/HCCL 干扰；
+- 质量对比（抽帧/接触表/SSIM/PSNR 曲线或表格）；
+- 失败/证明实验的关键错误与对比数据；
+- 4/8 卡、default/fastest 等矩阵的对比图与汇总表。
 
 ---
 
@@ -304,7 +338,50 @@ optimization-archive/
 - profiling：
 ```
 
-### 7.2 基线模板
+### 7.2 案例模板（CASE）
+
+````markdown
+# CASE-NN：<案例标题>
+
+## 1. 背景与问题
+- 场景/配置/约束：
+- 现象与目标指标：
+
+## 2. 证据与图表
+- 关键数据表：
+- 图表引用（相对路径）：
+- 数据来源/口径/warmup/重复策略：
+
+## 3. 分析与假设
+- 瓶颈定位过程：
+- 候选方案与判定标准：
+
+## 4. Before / After
+### 4.1 代码样例
+```python
+# before / after 核心 diff
+```
+### 4.2 流程/架构变化
+```mermaid
+flowchart LR
+  A[Before] --> B[After]
+```
+### 4.3 配置/命令变化
+...
+
+## 5. 实验数据
+| 指标 | 基线 | 实验 | 变化 | 质量/规格 |
+|---|---:|---:|---:|---|
+...
+
+## 6. 结论与生产状态
+- 采纳/否决/清理：
+- 默认/开关/回退：
+- 精度属性：
+- 归档路径：
+````
+
+### 7.3 基线模板
 
 ```markdown
 # Baseline: <名称>
@@ -328,7 +405,7 @@ optimization-archive/
 ...
 ```
 
-### 7.3 算子模板
+### 7.4 算子模板
 
 ```markdown
 # Operator: <名称/ID>
@@ -356,7 +433,7 @@ optimization-archive/
 ...
 ```
 
-### 7.4 项目 Profile 模板
+### 7.5 项目 Profile 模板
 
 ```markdown
 # PROJECT_PROFILE: <project-name>
@@ -393,7 +470,7 @@ optimization-archive/
 - 最新结果目录：
 ```
 
-### 7.5 MANIFEST.yaml 模板
+### 7.6 MANIFEST.yaml 模板
 
 ```yaml
 archive_version: 1
