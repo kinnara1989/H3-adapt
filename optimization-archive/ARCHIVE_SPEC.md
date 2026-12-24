@@ -26,6 +26,7 @@
 ```text
 optimization-archive/
 ├── README.md                       # 总览、版本、导航、检索说明
+├── ARCHIVE_SPEC.md                 # 本规范（单文件，包含全部规则与模板）
 ├── MANIFEST.yaml                   # 全局元数据、版本、校验和索引
 ├── 00-overview/
 │   ├── timeline.md                 # 版本/优化时间线
@@ -106,17 +107,9 @@ optimization-archive/
 │   ├── pitfalls.md
 │   ├── troubleshooting.md
 │   └── faq.md
-└── 09-templates/
-    ├── baseline-template.md
-    ├── experiment-template.md
-    ├── operator-template.md
-    ├── latest-state-template.md
-    ├── case-template.md
-    ├── project-profile-template.md
-    └── manifest-template.yaml
 ```
 
-核心类别必须可检索：**baseline、analysis、experiments、latest、code、operators、benchmarks、experience**；`00-overview`、`09-templates` 作为导航/模板辅助类同样应保留。目录可按项目裁剪或改名，但语义不能缺失。
+核心类别必须可检索：**baseline、analysis、experiments、latest、code、operators、benchmarks、experience**；`00-overview` 作为导航辅助类应保留。所有规则与模板统一放在根目录的 `ARCHIVE_SPEC.md`（单文件），不拆分模板文件。目录可按项目裁剪或改名，但语义不能缺失。
 
 ---
 
@@ -289,7 +282,7 @@ optimization-archive/
 
 ---
 
-## 7. 推荐模板
+## 7. 推荐模板（全部在本文件内，不单独拆分）
 
 ### 7.1 实验记录模板
 
@@ -515,14 +508,14 @@ checksums:
 - [ ] 算子归档包含源码/二进制/构建环境/重建/性能/精度/回退
 - [ ] 性能与质量回归矩阵完整，原始数据可查
 - [ ] 无 token、密码、私有凭据、未授权数据
-- [ ] `README.md`、`MANIFEST.yaml`、校验和文件完整
+- [ ] `README.md`、`ARCHIVE_SPEC.md`、`MANIFEST.yaml`、校验和文件完整
 - [ ] 目录命名、链接、可读性经过人工审阅
 
 ---
 
 ## 9. 项目适配方式（可选）
 
-各项目可新增 `00-overview/PROJECT_PROFILE.md`（模板见 `09-templates/project-profile-template.md`）：
+各项目可新增 `00-overview/PROJECT_PROFILE.md`（模板见本文件第 7.5 节）：
 
 - **平台与硬件**：架构、设备数量、显存/内存、驱动/库版本；
 - **模型与任务矩阵**：模型版本、任务、精度/量化、组件/VAE/编码器等；

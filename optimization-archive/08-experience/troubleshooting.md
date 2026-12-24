@@ -21,4 +21,4 @@
 
 ## 清理与归档
 - 清理/迁移后如果旧脚本设置 `FASTH3_*` 不再生效：改用原生 CLI 或 `H3_LOSSY_OPT`。
-- 归档前按 `09-templates` 与验收清单检查 manifest、校验和与脱敏。
+- 归档前按 `ARCHIVE_SPEC.md` 的验收清单与模板检查 manifest、校验和与脱敏。

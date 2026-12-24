@@ -5,6 +5,7 @@
 
 ## 导航
 
+- `ARCHIVE_SPEC.md`：归档规范（单文件，包含规则与全部模板）
 - `00-overview/`：时间线、术语、约束、项目 Profile
 - `01-baseline/`：原始状态与性能/质量基线
 - `02-analysis/`：瓶颈、候选、约束、决策日志、原始报告、**代码前后对比样例 `code-examples.md`**、**可视化 profiling `profiling-visuals.md` 与 `figures/`**
@@ -14,7 +15,6 @@
 - `06-operators/`：QTrim 算子、Triton kernel、MXFP8/BSA 算子调用
 - `07-benchmarks/`：回归矩阵、运行脚本、4/8 卡性能/媒体校验与原始结果
 - `08-experience/`：经验、踩坑、排查与 FAQ
-- `09-templates/`：复用模板
 
 ## 快速入口
 

@@ -6,6 +6,7 @@ review_status: "reviewed"
 visibility: "internal"
 project: "FastH3-A5"
 base_version: "06a28821a7f72bdb436c3df656b10f67fded0846"
+spec: "ARCHIVE_SPEC.md"
 project_profile: "00-overview/PROJECT_PROFILE.md"
 environment:
   platform: "A5 (Ascend950DT)"
@@ -21,7 +22,6 @@ sections:
   operators: "06-operators"
   benchmarks: "07-benchmarks"
   experience: "08-experience"
-  templates: "09-templates"
 checksums:
   code: "05-code/manifest.sha256"
   operators: "06-operators/qtrim/SHA256SUMS.txt"
