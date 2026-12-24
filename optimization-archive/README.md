@@ -26,7 +26,7 @@
 - QTrim：`06-operators/qtrim/`
 - 原始历史实验目录：`03-experiments/raw-bench-20261215/`（headers/requests/flags；大视频/trace 仍在原工作区）
 - 图文案例集：`02-analysis/cases/`（11 个 case，按“问题→证据/图表→代码/流程前后对比→数据→结论”组织）
-- 图文 profiling：`02-analysis/profiling-visuals.md`、`02-analysis/figures/`
+- 图文 profiling：`02-analysis/profiling-visuals.md`、`02-analysis/figures/`、浏览器报告 `02-analysis/profiling_report.html`
 - 代码样例：`02-analysis/code-examples.md`
 
 ## 说明

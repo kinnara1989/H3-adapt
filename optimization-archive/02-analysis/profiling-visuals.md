@@ -1,5 +1,7 @@
 # Profiling / performance visuals
 
+> 浏览器可视化总览（含图表/画质对比/代码对照）：[`profiling_report.html`](profiling_report.html)
+
 > 图表由 `02-analysis/raw-profiling/` 中原始数据/报告整理生成；SVG 源文件在 `figures/`。
 
 ## 1. Omni Ref2VA 4 卡 BF16 基线：阶段耗时拆分

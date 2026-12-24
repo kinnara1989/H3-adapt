@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>FastH3 优化归档 — Profiling & Case Report</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;background:#f6f8fa;color:#222;line-height:1.55}
+header{background:#0b4f8a;color:white;padding:24px 32px}
+header h1{margin:0 0 6px;font-size:26px} header p{margin:0;opacity:.9}
+main{max-width:1200px;margin:24px auto;padding:0 20px}
+section{background:white;border:1px solid #d0d7de;border-radius:8px;padding:20px 24px;margin:18px 0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+h2{border-bottom:1px solid #e5e7eb;padding-bottom:8px;margin-top:0;font-size:20px} h3{font-size:16px;margin:18px 0 8px}
+.chart{overflow-x:auto;background:#fff;border:1px solid #eee;border-radius:4px;padding:8px;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:13px;margin:10px 0} th,td{border:1px solid #d0d7de;padding:6px 8px;text-align:left;vertical-align:top} th{background:#f2f5f8}
+pre{background:#0d1117;color:#e6edf3;padding:12px 14px;border-radius:6px;overflow-x:auto;font-size:12px;line-height:1.45}
+code{font-family:SFMono-Regular,Consolas,"Liberation Mono",monospace}
+.kpi{display:flex;gap:12px;flex-wrap:wrap}.kpi div{background:#eef5fb;border:1px solid #cde0f2;border-radius:6px;padding:10px 14px;min-width:190px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px} @media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.figimg{max-width:100%;height:auto;border:1px solid #eee;border-radius:4px}
+.note{background:#fff8e1;border-left:4px solid #f0ad4e;padding:10px 14px;margin:10px 0}
+.tag{display:inline-block;background:#e7f3ff;color:#0b4f8a;border-radius:10px;padding:1px 8px;font-size:12px;margin-right:4px}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}.box{border:1px solid #9ec5e8;background:#f3f9ff;border-radius:6px;padding:8px 10px;font-size:13px}.arrow{color:#0b4f8a;font-weight:bold}
+a{color:#0969da}
+</style>
+</head>
+<body>
+<header>
+  <h1>FastH3 优化归档 — Profiling & Case Report</h1>
+  <p>A5（Ascend950DT） · 内部归档 · 4/8 卡 · default(BF16+official VAE) vs fastest(MXFP8+LightVAE+H3_LOSSY_OPT=1)</p>
+</header>
+<main>
+
+<section>
+<h2>1. 性能概要（从基线优化至当前）</h2>
+<div class="kpi">
+<div><b>Omni 4卡 3图 E2E</b><br>旧基线 42.884 / 75.062 / 116.880s<br>→ 4卡极速 <b>25.354 / 48.075 / 75.819s</b><br><span class="tag">约 -41%/-36%/-35%</span></div>
+<div><b>Omni 8卡 3图 E2E</b><br>4卡极速 → 8卡极速<br><b>13.089 / 24.686 / 38.229s</b><br><span class="tag">5/10/15s</span></div>
+<div><b>V1 8卡 T2VA</b><br>旧8卡 BF16 E2E≈28s<br>→ MXFP8 最快 <b>3.877 / 8.010 / 13.521s</b><br><span class="tag">5/10/15s</span></div>
+<div><b>8卡 memlock</b><br>默认 ulimit -l=64MB 启动失败<br>→ <b>ulimit -l unlimited</b> 后 24/24 通过</div>
+</div>
+<p>完整分阶段表见 <a href="../04-latest/performance-summary.md">performance-summary.md</a> / <a href="../04-latest/latest-overview.md">latest-overview.md</a>。</p>
+</section>
+<section><h2>2. Omni Ref2VA 4卡 BF16 基线：阶段耗时拆分</h2><div class="chart"><svg xmlns="http://www.w3.org/2000/svg" width="1000" height="460" viewBox="0 0 1000 460">
+<style>text{font-family:Arial,sans-serif;font-size:12px;fill:#222}.title{font-size:16px;font-weight:bold}.axis{stroke:#333;stroke-width:1}.grid{stroke:#ddd;stroke-width:1}.bar{stroke:#333;stroke-width:0.5}</style>
+<rect width="1000" height="460" fill="white"/>
+<text x="20" y="25" class="title">Omni Ref2VA 4-card BF16 baseline: stage breakdown (s)</text>
+<line x1="70" y1="365.0" x2="975" y2="365.0" class="grid"/>
+<text x="62" y="369.0" text-anchor="end">0</text>
+<line x1="70" y1="306.0" x2="975" y2="306.0" class="grid"/>
+<text x="62" y="310.0" text-anchor="end">35</text>
+<line x1="70" y1="247.0" x2="975" y2="247.0" class="grid"/>
+<text x="62" y="251.0" text-anchor="end">70</text>
+<line x1="70" y1="188.0" x2="975" y2="188.0" class="grid"/>
+<text x="62" y="192.0" text-anchor="end">105</text>
+<line x1="70" y1="129.0" x2="975" y2="129.0" class="grid"/>
+<text x="62" y="133.0" text-anchor="end">140</text>
+<line x1="70" y1="70.0" x2="975" y2="70.0" class="grid"/>
+<text x="62" y="74.0" text-anchor="end">175</text>
+<line x1="70" y1="365" x2="975" y2="365" class="axis"/>
+<line x1="70" y1="70" x2="70" y2="365" class="axis"/>
+<rect x="103.9" y="275.4" width="83.0" height="89.6" fill="#4e79a7" class="bar"/>
+<text x="145.4" y="324.2" text-anchor="middle" fill="white" font-size="10">53.3</text>
+<rect x="103.9" y="273.5" width="83.0" height="1.9" fill="#f28e2b" class="bar"/>
+<rect x="103.9" y="261.3" width="83.0" height="12.2" fill="#e15759" class="bar"/>
+<text x="145.4" y="271.4" text-anchor="middle" fill="white" font-size="10">7.2</text>
+<rect x="103.9" y="256.7" width="83.0" height="4.6" fill="#76b7b2" class="bar"/>
+<rect x="103.9" y="255.2" width="83.0" height="1.5" fill="#59a14f" class="bar"/>
+<rect x="103.9" y="244.1" width="83.0" height="11.0" fill="#9c755f" class="bar"/>
+<text x="145.4" y="381.0" text-anchor="middle" font-size="10">va_5s</text>
+<rect x="254.8" y="211.4" width="83.0" height="153.6" fill="#4e79a7" class="bar"/>
+<text x="296.2" y="292.2" text-anchor="middle" fill="white" font-size="10">91.3</text>
+<rect x="254.8" y="209.4" width="83.0" height="2.1" fill="#f28e2b" class="bar"/>
+<rect x="254.8" y="195.9" width="83.0" height="13.5" fill="#e15759" class="bar"/>
+<text x="296.2" y="206.6" text-anchor="middle" fill="white" font-size="10">8.1</text>
+<rect x="254.8" y="187.1" width="83.0" height="8.7" fill="#76b7b2" class="bar"/>
+<rect x="254.8" y="183.7" width="83.0" height="3.4" fill="#59a14f" class="bar"/>
+<rect x="254.8" y="171.1" width="83.0" height="12.6" fill="#9c755f" class="bar"/>
+<text x="296.2" y="181.4" text-anchor="middle" fill="white" font-size="10">7.5</text>
+<text x="296.2" y="381.0" text-anchor="middle" font-size="10">va_10s</text>
+<rect x="405.6" y="148.5" width="83.0" height="216.5" fill="#4e79a7" class="bar"/>
+<text x="447.1" y="260.8" text-anchor="middle" fill="white" font-size="10">128.8</text>
+<rect x="405.6" y="146.5" width="83.0" height="2.0" fill="#f28e2b" class="bar"/>
+<rect x="405.6" y="133.0" width="83.0" height="13.5" fill="#e15759" class="bar"/>
+<text x="447.1" y="143.8" text-anchor="middle" fill="white" font-size="10">8.1</text>
+<rect x="405.6" y="119.9" width="83.0" height="13.1" fill="#76b7b2" class="bar"/>
+<text x="447.1" y="130.4" text-anchor="middle" fill="white" font-size="10">7.8</text>
+<rect x="405.6" y="114.8" width="83.0" height="5.1" fill="#59a14f" class="bar"/>
+<rect x="405.6" y="101.6" width="83.0" height="13.2" fill="#9c755f" class="bar"/>
+<text x="447.1" y="112.2" text-anchor="middle" fill="white" font-size="10">7.9</text>
+<text x="447.1" y="381.0" text-anchor="middle" font-size="10">va_15s</text>
+<rect x="556.4" y="307.3" width="83.0" height="57.7" fill="#4e79a7" class="bar"/>
+<text x="597.9" y="340.1" text-anchor="middle" fill="white" font-size="10">34.3</text>
+<rect x="556.4" y="305.1" width="83.0" height="2.2" fill="#f28e2b" class="bar"/>
+<rect x="556.4" y="302.9" width="83.0" height="2.2" fill="#e15759" class="bar"/>
+<rect x="556.4" y="298.3" width="83.0" height="4.6" fill="#76b7b2" class="bar"/>
+<rect x="556.4" y="296.8" width="83.0" height="1.5" fill="#59a14f" class="bar"/>
+<rect x="556.4" y="292.9" width="83.0" height="3.9" fill="#9c755f" class="bar"/>
+<text x="597.9" y="381.0" text-anchor="middle" font-size="10">img_5s</text>
+<rect x="707.3" y="260.0" width="83.0" height="105.0" fill="#4e79a7" class="bar"/>
+<text x="748.8" y="316.5" text-anchor="middle" fill="white" font-size="10">62.4</text>
+<rect x="707.3" y="257.9" width="83.0" height="2.1" fill="#f28e2b" class="bar"/>
+<rect x="707.3" y="255.7" width="83.0" height="2.2" fill="#e15759" class="bar"/>
+<rect x="707.3" y="247.0" width="83.0" height="8.7" fill="#76b7b2" class="bar"/>
+<rect x="707.3" y="243.6" width="83.0" height="3.4" fill="#59a14f" class="bar"/>
+<rect x="707.3" y="238.8" width="83.0" height="4.8" fill="#9c755f" class="bar"/>
+<text x="748.8" y="381.0" text-anchor="middle" font-size="10">img_10s</text>
+<rect x="858.1" y="196.8" width="83.0" height="168.2" fill="#4e79a7" class="bar"/>
+<text x="899.6" y="284.9" text-anchor="middle" fill="white" font-size="10">100.1</text>
+<rect x="858.1" y="194.7" width="83.0" height="2.1" fill="#f28e2b" class="bar"/>
+<rect x="858.1" y="192.5" width="83.0" height="2.2" fill="#e15759" class="bar"/>
+<rect x="858.1" y="179.5" width="83.0" height="13.0" fill="#76b7b2" class="bar"/>
+<text x="899.6" y="190.0" text-anchor="middle" fill="white" font-size="10">7.7</text>
+<rect x="858.1" y="174.5" width="83.0" height="5.0" fill="#59a14f" class="bar"/>
+<rect x="858.1" y="168.5" width="83.0" height="5.9" fill="#9c755f" class="bar"/>
+<text x="899.6" y="381.0" text-anchor="middle" font-size="10">img_15s</text>
+<rect x="70" y="400" width="12" height="12" fill="#4e79a7"/>
+<text x="86" y="410">diffuse</text>
+<rect x="200" y="400" width="12" height="12" fill="#f28e2b"/>
+<text x="216" y="410">encode_prompt</text>
+<rect x="330" y="400" width="12" height="12" fill="#e15759"/>
+<text x="346" y="410">visual_cond</text>
+<rect x="460" y="400" width="12" height="12" fill="#76b7b2"/>
+<text x="476" y="410">video_vae</text>
+<rect x="590" y="400" width="12" height="12" fill="#59a14f"/>
+<text x="606" y="410">audio_vae</text>
+<rect x="720" y="400" width="12" height="12" fill="#9c755f"/>
+<text x="736" y="410">other/decode_pack</text>
+</svg></div><p>横轴 va/img 5/10/15s；纵轴秒。DiT 占 E2E 74–82%；va 的 visual cond 7.2–8.1s vs 3图 1.3s；VAE/封装随帧数增长。</p></section>
+<section><h2>3. V1 4卡 DiT diffuse 优化进展</h2><div class="chart"><svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420">
+<style>text{font-family:Arial,sans-serif;font-size:12px;fill:#222}.title{font-size:16px;font-weight:bold}.axis{stroke:#333;stroke-width:1}.grid{stroke:#ddd;stroke-width:1}.bar{stroke:#333;stroke-width:0.5}</style>
+<rect width="900" height="420" fill="white"/>
+<text x="20" y="25" class="title">V1 4-card DiT diffuse progress (seconds)</text>
+<line x1="70" y1="360.0" x2="875" y2="360.0" class="grid"/>
+<text x="62" y="364.0" text-anchor="end">0.000</text>
+<line x1="70" y1="298.0" x2="875" y2="298.0" class="grid"/>
+<text x="62" y="302.0" text-anchor="end">7.200</text>
+<line x1="70" y1="236.0" x2="875" y2="236.0" class="grid"/>
+<text x="62" y="240.0" text-anchor="end">14.400</text>
+<line x1="70" y1="174.0" x2="875" y2="174.0" class="grid"/>
+<text x="62" y="178.0" text-anchor="end">21.600</text>
+<line x1="70" y1="112.0" x2="875" y2="112.0" class="grid"/>
+<text x="62" y="116.0" text-anchor="end">28.800</text>
+<line x1="70" y1="50.0" x2="875" y2="50.0" class="grid"/>
+<text x="62" y="54.0" text-anchor="end">36.000</text>
+<line x1="70" y1="360" x2="875" y2="360" class="axis"/>
+<line x1="70" y1="50" x2="70" y2="360" class="axis"/>
+<rect x="110.2" y="80.7" width="120.8" height="279.3" fill="#59a14f" class="bar"/>
+<text x="170.6" y="75.7" text-anchor="middle">32.436s</text>
+<text x="170.6" y="378.0" text-anchor="middle">baseline</text>
+<rect x="311.5" y="87.9" width="120.8" height="272.1" fill="#59a14f" class="bar"/>
+<text x="371.9" y="82.9" text-anchor="middle">31.595s</text>
+<text x="371.9" y="378.0" text-anchor="middle">A4-topk</text>
+<rect x="512.8" y="103.4" width="120.8" height="256.6" fill="#59a14f" class="bar"/>
+<text x="573.1" y="98.4" text-anchor="middle">29.793s</text>
+<text x="573.1" y="378.0" text-anchor="middle">A5-pair</text>
+<rect x="714.0" y="107.0" width="120.8" height="253.0" fill="#59a14f" class="bar"/>
+<text x="774.4" y="102.0" text-anchor="middle">29.378s</text>
+<text x="774.4" y="378.0" text-anchor="middle">A6-fusedlayout</text>
+</svg></div><p>32.4357 → A4 31.5948 (-2.59%) → A5 29.7932 (-8.15% vs baseline) → A6 29.3777 (-9.43%)。A4 与基线 bitwise 相同；A5 非 bitwise（SSIM≈0.784 vs A4）；A6 与 A5 逐 bit 相同。</p></section>
+<section><h2>4. Omni 5s Ref2VA：BF16 vs MXFP8</h2><div class="chart"><svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420">
+<style>text{font-family:Arial,sans-serif;font-size:12px;fill:#222}.title{font-size:16px;font-weight:bold}.axis{stroke:#333;stroke-width:1}.grid{stroke:#ddd;stroke-width:1}.bar{stroke:#333;stroke-width:0.5}</style>
+<rect width="900" height="420" fill="white"/>
+<text x="20" y="25" class="title">Omni 5s ref2va: BF16 vs MXFP8 DiT (s)</text>
+<line x1="70" y1="360.0" x2="875" y2="360.0" class="grid"/>
+<text x="62" y="364.0" text-anchor="end">0.000</text>
+<line x1="70" y1="298.0" x2="875" y2="298.0" class="grid"/>
+<text x="62" y="302.0" text-anchor="end">12.000</text>
+<line x1="70" y1="236.0" x2="875" y2="236.0" class="grid"/>
+<text x="62" y="240.0" text-anchor="end">24.000</text>
+<line x1="70" y1="174.0" x2="875" y2="174.0" class="grid"/>
+<text x="62" y="178.0" text-anchor="end">36.000</text>
+<line x1="70" y1="112.0" x2="875" y2="112.0" class="grid"/>
+<text x="62" y="116.0" text-anchor="end">48.000</text>
+<line x1="70" y1="50.0" x2="875" y2="50.0" class="grid"/>
+<text x="62" y="54.0" text-anchor="end">60.000</text>
+<line x1="70" y1="360" x2="875" y2="360" class="axis"/>
+<line x1="70" y1="50" x2="70" y2="360" class="axis"/>
+<rect x="150.5" y="96.9" width="241.5" height="263.1" fill="#f28e2b" class="bar"/>
+<text x="271.2" y="91.9" text-anchor="middle">50.916s</text>
+<text x="271.2" y="378.0" text-anchor="middle">BF16 control</text>
+<rect x="553.0" y="142.1" width="241.5" height="217.9" fill="#f28e2b" class="bar"/>
+<text x="673.8" y="137.1" text-anchor="middle">42.178s</text>
+<text x="673.8" y="378.0" text-anchor="middle">MXFP8</text>
+</svg></div><p>DiT 50.916→42.178s (-17.16%)，峰值显存 35494→38734MB；质量 SSIM≈0.698/PSNR≈18.4dB，属于可选有损量化路径。</p></section>
+<section><h2>5. Trace 阶段组成：V1 baseline vs V1 A123 vs Omni pool3</h2><div class="chart"><svg xmlns="http://www.w3.org/2000/svg" width="1000" height="460" viewBox="0 0 1000 460">
+<style>text{font-family:Arial,sans-serif;font-size:12px;fill:#222}.title{font-size:16px;font-weight:bold}.axis{stroke:#333;stroke-width:1}.grid{stroke:#ddd;stroke-width:1}.bar{stroke:#333;stroke-width:0.5}</style>
+<rect width="1000" height="460" fill="white"/>
+<text x="20" y="25" class="title">Trace window composition: V1 base vs V1 A123 vs Omni pool3 (ms)</text>
+<line x1="70" y1="365.0" x2="975" y2="365.0" class="grid"/>
+<text x="62" y="369.0" text-anchor="end">0</text>
+<line x1="70" y1="306.0" x2="975" y2="306.0" class="grid"/>
+<text x="62" y="310.0" text-anchor="end">36</text>
+<line x1="70" y1="247.0" x2="975" y2="247.0" class="grid"/>
+<text x="62" y="251.0" text-anchor="end">72</text>
+<line x1="70" y1="188.0" x2="975" y2="188.0" class="grid"/>
+<text x="62" y="192.0" text-anchor="end">108</text>
+<line x1="70" y1="129.0" x2="975" y2="129.0" class="grid"/>
+<text x="62" y="133.0" text-anchor="end">144</text>
+<line x1="70" y1="70.0" x2="975" y2="70.0" class="grid"/>
+<text x="62" y="74.0" text-anchor="end">180</text>
+<line x1="70" y1="365" x2="975" y2="365" class="axis"/>
+<line x1="70" y1="70" x2="70" y2="365" class="axis"/>
+<rect x="137.9" y="334.8" width="165.9" height="30.2" fill="#4e79a7" class="bar"/>
+<text x="220.8" y="353.9" text-anchor="middle" fill="white" font-size="10">18.4</text>
+<rect x="137.9" y="324.8" width="165.9" height="10.1" fill="#f28e2b" class="bar"/>
+<rect x="137.9" y="221.4" width="165.9" height="103.3" fill="#e15759" class="bar"/>
+<text x="220.8" y="277.1" text-anchor="middle" fill="white" font-size="10">63.0</text>
+<rect x="137.9" y="212.2" width="165.9" height="9.3" fill="#76b7b2" class="bar"/>
+<rect x="137.9" y="175.0" width="165.9" height="37.2" fill="#59a14f" class="bar"/>
+<text x="220.8" y="197.6" text-anchor="middle" fill="white" font-size="10">22.6</text>
+<rect x="137.9" y="154.7" width="165.9" height="20.3" fill="#b07aa1" class="bar"/>
+<text x="220.8" y="168.9" text-anchor="middle" fill="white" font-size="10">12.4</text>
+<rect x="137.9" y="124.2" width="165.9" height="30.5" fill="#9c755f" class="bar"/>
+<text x="220.8" y="143.5" text-anchor="middle" fill="white" font-size="10">18.6</text>
+<rect x="137.9" y="101.6" width="165.9" height="22.6" fill="#bab0ac" class="bar"/>
+<text x="220.8" y="116.9" text-anchor="middle" fill="white" font-size="10">13.8</text>
+<text x="220.8" y="381.0" text-anchor="middle" font-size="10">V1_base362</text>
+<rect x="439.5" y="335.0" width="165.9" height="30.0" fill="#4e79a7" class="bar"/>
+<text x="522.5" y="354.0" text-anchor="middle" fill="white" font-size="10">18.3</text>
+<rect x="439.5" y="323.4" width="165.9" height="11.6" fill="#f28e2b" class="bar"/>
+<rect x="439.5" y="217.3" width="165.9" height="106.2" fill="#e15759" class="bar"/>
+<text x="522.5" y="274.3" text-anchor="middle" fill="white" font-size="10">64.7</text>
+<rect x="439.5" y="208.0" width="165.9" height="9.3" fill="#76b7b2" class="bar"/>
+<rect x="439.5" y="170.8" width="165.9" height="37.1" fill="#59a14f" class="bar"/>
+<text x="522.5" y="193.4" text-anchor="middle" fill="white" font-size="10">22.6</text>
+<rect x="439.5" y="150.5" width="165.9" height="20.3" fill="#b07aa1" class="bar"/>
+<text x="522.5" y="164.7" text-anchor="middle" fill="white" font-size="10">12.4</text>
+<rect x="439.5" y="123.2" width="165.9" height="27.3" fill="#9c755f" class="bar"/>
+<text x="522.5" y="140.9" text-anchor="middle" fill="white" font-size="10">16.7</text>
+<rect x="439.5" y="111.5" width="165.9" height="11.7" fill="#bab0ac" class="bar"/>
+<text x="522.5" y="381.0" text-anchor="middle" font-size="10">V1_A123_362</text>
+<rect x="741.2" y="350.9" width="165.9" height="14.1" fill="#4e79a7" class="bar"/>
+<text x="824.2" y="362.0" text-anchor="middle" fill="white" font-size="10">8.6</text>
+<rect x="741.2" y="345.8" width="165.9" height="5.1" fill="#f28e2b" class="bar"/>
+<rect x="741.2" y="280.0" width="165.9" height="65.9" fill="#e15759" class="bar"/>
+<text x="824.2" y="316.9" text-anchor="middle" fill="white" font-size="10">40.1</text>
+<rect x="741.2" y="275.6" width="165.9" height="4.4" fill="#76b7b2" class="bar"/>
+<rect x="741.2" y="258.6" width="165.9" height="17.0" fill="#59a14f" class="bar"/>
+<text x="824.2" y="271.1" text-anchor="middle" fill="white" font-size="10">10.4</text>
+<rect x="741.2" y="249.5" width="165.9" height="9.1" fill="#b07aa1" class="bar"/>
+<rect x="741.2" y="240.2" width="165.9" height="9.3" fill="#9c755f" class="bar"/>
+<rect x="741.2" y="231.0" width="165.9" height="9.2" fill="#bab0ac" class="bar"/>
+<text x="824.2" y="381.0" text-anchor="middle" font-size="10">Omni_pool3_img124</text>
+<rect x="70" y="400" width="12" height="12" fill="#4e79a7"/>
+<text x="86" y="410">qkv</text>
+<rect x="200" y="400" width="12" height="12" fill="#f28e2b"/>
+<text x="216" y="410">gate</text>
+<rect x="330" y="400" width="12" height="12" fill="#e15759"/>
+<text x="346" y="410">bsa</text>
+<rect x="460" y="400" width="12" height="12" fill="#76b7b2"/>
+<text x="476" y="410">out</text>
+<rect x="590" y="400" width="12" height="12" fill="#59a14f"/>
+<text x="606" y="410">up</text>
+<rect x="720" y="400" width="12" height="12" fill="#b07aa1"/>
+<text x="736" y="410">down</text>
+<rect x="850" y="400" width="12" height="12" fill="#9c755f"/>
+<text x="866" y="410">other</text>
+<rect x="70" y="418" width="12" height="12" fill="#bab0ac"/>
+<text x="86" y="428">comm/gap/etc</text>
+</svg></div><p>来源 raw-profiling/h3_flow.csv（rank0 每 intra-step window，不是总耗时）。V1 base 362 bsa 62.97ms；V1 A123 gate overlap A2A 6.279ms；Omni pool3 img124 bsa 40.15ms、gate overlap 2.895ms。</p></section>
+<section><h2>6. Omni stack1 4卡：旧基线 vs stack1 vs 40%目标</h2><div class="chart"><svg xmlns="http://www.w3.org/2000/svg" width="1000" height="460" viewBox="0 0 1000 460">
+<style>text{font-family:Arial,sans-serif;font-size:12px;fill:#222}.title{font-size:16px;font-weight:bold}.axis{stroke:#333;stroke-width:1}.grid{stroke:#ddd;stroke-width:1}.bar{stroke:#333;stroke-width:0.5}</style>
+<rect width="1000" height="460" fill="white"/>
+<text x="20" y="25" class="title">Omni Ref2VA 4-card E2E: baseline vs stack1 vs 40% target (s)</text>
+<line x1="70" y1="365.0" x2="975" y2="365.0" class="grid"/>
+<text x="62" y="369.0" text-anchor="end">0</text>
+<line x1="70" y1="306.0" x2="975" y2="306.0" class="grid"/>
+<text x="62" y="310.0" text-anchor="end">35</text>
+<line x1="70" y1="247.0" x2="975" y2="247.0" class="grid"/>
+<text x="62" y="251.0" text-anchor="end">70</text>
+<line x1="70" y1="188.0" x2="975" y2="188.0" class="grid"/>
+<text x="62" y="192.0" text-anchor="end">105</text>
+<line x1="70" y1="129.0" x2="975" y2="129.0" class="grid"/>
+<text x="62" y="133.0" text-anchor="end">140</text>
+<line x1="70" y1="70.0" x2="975" y2="70.0" class="grid"/>
+<text x="62" y="74.0" text-anchor="end">175</text>
+<line x1="70" y1="365" x2="975" y2="365" class="axis"/>
+<rect x="88.1" y="292.9" width="30.2" height="72.1" fill="#4e79a7" class="bar"/>
+<text x="103.2" y="289.9" text-anchor="middle" font-size="8">42.9</text>
+<rect x="118.3" y="323.0" width="30.2" height="42.0" fill="#59a14f" class="bar"/>
+<text x="133.3" y="320.0" text-anchor="middle" font-size="8">25.0</text>
+<rect x="148.4" y="321.7" width="30.2" height="43.3" fill="#e15759" class="bar"/>
+<text x="163.5" y="318.7" text-anchor="middle" font-size="8">25.7</text>
+<text x="145.4" y="385.0" text-anchor="middle" font-size="10">img_5s</text>
+<rect x="238.9" y="238.8" width="30.2" height="126.2" fill="#4e79a7" class="bar"/>
+<text x="254.0" y="235.8" text-anchor="middle" font-size="8">75.1</text>
+<rect x="269.1" y="284.5" width="30.2" height="80.5" fill="#59a14f" class="bar"/>
+<text x="284.2" y="281.5" text-anchor="middle" font-size="8">47.9</text>
+<rect x="299.3" y="289.3" width="30.2" height="75.7" fill="#e15759" class="bar"/>
+<text x="314.3" y="286.3" text-anchor="middle" font-size="8">45.0</text>
+<text x="296.2" y="385.0" text-anchor="middle" font-size="10">img_10s</text>
+<rect x="389.8" y="168.5" width="30.2" height="196.5" fill="#4e79a7" class="bar"/>
+<text x="404.9" y="165.5" text-anchor="middle" font-size="8">116.9</text>
+<rect x="419.9" y="238.7" width="30.2" height="126.3" fill="#59a14f" class="bar"/>
+<text x="435.0" y="235.7" text-anchor="middle" font-size="8">75.2</text>
+<rect x="450.1" y="247.1" width="30.2" height="117.9" fill="#e15759" class="bar"/>
+<text x="465.2" y="244.1" text-anchor="middle" font-size="8">70.1</text>
+<text x="447.1" y="385.0" text-anchor="middle" font-size="10">img_15s</text>
+<rect x="540.6" y="244.1" width="30.2" height="120.9" fill="#4e79a7" class="bar"/>
+<text x="555.7" y="241.1" text-anchor="middle" font-size="8">71.9</text>
+<rect x="570.8" y="301.7" width="30.2" height="63.3" fill="#59a14f" class="bar"/>
+<text x="585.9" y="298.7" text-anchor="middle" font-size="8">37.7</text>
+<rect x="600.9" y="292.5" width="30.2" height="72.5" fill="#e15759" class="bar"/>
+<text x="616.0" y="289.5" text-anchor="middle" font-size="8">43.1</text>
+<text x="597.9" y="385.0" text-anchor="middle" font-size="10">va_5s</text>
+<rect x="691.4" y="171.1" width="30.2" height="193.9" fill="#4e79a7" class="bar"/>
+<text x="706.5" y="168.1" text-anchor="middle" font-size="8">115.3</text>
+<rect x="721.6" y="246.5" width="30.2" height="118.5" fill="#59a14f" class="bar"/>
+<text x="736.7" y="243.5" text-anchor="middle" font-size="8">70.5</text>
+<rect x="751.8" y="248.7" width="30.2" height="116.3" fill="#e15759" class="bar"/>
+<text x="766.9" y="245.7" text-anchor="middle" font-size="8">69.2</text>
+<text x="748.8" y="385.0" text-anchor="middle" font-size="10">va_10s</text>
+<rect x="842.3" y="101.6" width="30.2" height="263.4" fill="#4e79a7" class="bar"/>
+<text x="857.4" y="98.6" text-anchor="middle" font-size="8">156.7</text>
+<rect x="872.4" y="203.9" width="30.2" height="161.1" fill="#59a14f" class="bar"/>
+<text x="887.5" y="200.9" text-anchor="middle" font-size="8">95.8</text>
+<rect x="902.6" y="207.0" width="30.2" height="158.0" fill="#e15759" class="bar"/>
+<text x="917.7" y="204.0" text-anchor="middle" font-size="8">94.0</text>
+<text x="899.6" y="385.0" text-anchor="middle" font-size="10">va_15s</text>
+<rect x="70" y="405" width="12" height="12" fill="#4e79a7"/><text x="88" y="415">baseline</text>
+<rect x="210" y="405" width="12" height="12" fill="#59a14f"/><text x="228" y="415">stack1</text>
+<rect x="350" y="405" width="12" height="12" fill="#e15759"/><text x="368" y="415">target</text>
+</svg></div><p>img/va × 5/10/15s E2E。img5/va5 达标，其余仍有差距；V5 非 bitwise 已清理并最终固定 P2 auto/POOL3=0/THW。</p></section>
+<section><h2>7. 最新 4卡 vs 8卡 fastest E2E</h2><div class="chart"><svg xmlns="http://www.w3.org/2000/svg" width="1000" height="460" viewBox="0 0 1000 460">
+<style>text{font-family:Arial,sans-serif;font-size:12px;fill:#222}.title{font-size:16px;font-weight:bold}.axis{stroke:#333;stroke-width:1}.grid{stroke:#ddd;stroke-width:1}.bar{stroke:#333;stroke-width:0.5}</style>
+<rect width="1000" height="460" fill="white"/>
+<text x="20" y="25" class="title">Fastest config E2E: 4-card vs 8-card (s)</text>
+<line x1="70" y1="365.0" x2="1000-25" y2="365.0" class="grid"/>
+<text x="62" y="369.0" text-anchor="end">0</text>
+<line x1="70" y1="306.0" x2="1000-25" y2="306.0" class="grid"/>
+<text x="62" y="310.0" text-anchor="end">22</text>
+<line x1="70" y1="247.0" x2="1000-25" y2="247.0" class="grid"/>
+<text x="62" y="251.0" text-anchor="end">43</text>
+<line x1="70" y1="188.0" x2="1000-25" y2="188.0" class="grid"/>
+<text x="62" y="192.0" text-anchor="end">65</text>
+<line x1="70" y1="129.0" x2="1000-25" y2="129.0" class="grid"/>
+<text x="62" y="133.0" text-anchor="end">87</text>
+<line x1="70" y1="70.0" x2="1000-25" y2="70.0" class="grid"/>
+<text x="62" y="74.0" text-anchor="end">109</text>
+<line x1="70" y1="365" x2="1000-25" y2="365" class="axis"/>
+<rect x="83.6" y="346.3" width="18.9" height="18.7" fill="#4e79a7" class="bar"/>
+<text x="93.0" y="343.3" text-anchor="middle" font-size="9">6.9</text>
+<rect x="102.4" y="354.5" width="18.9" height="10.5" fill="#59a14f" class="bar"/>
+<text x="111.9" y="351.5" text-anchor="middle" font-size="9">3.9</text>
+<text x="107.7" y="385.0" text-anchor="middle" font-size="9">t2va-5s</text>
+<rect x="159.0" y="324.8" width="18.9" height="40.2" fill="#4e79a7" class="bar"/>
+<text x="168.4" y="321.8" text-anchor="middle" font-size="9">14.8</text>
+<rect x="177.8" y="343.3" width="18.9" height="21.7" fill="#59a14f" class="bar"/>
+<text x="187.3" y="340.3" text-anchor="middle" font-size="9">8.0</text>
+<text x="183.1" y="385.0" text-anchor="middle" font-size="9">t2va-10s</text>
+<rect x="234.4" y="294.8" width="18.9" height="70.2" fill="#4e79a7" class="bar"/>
+<text x="243.8" y="291.8" text-anchor="middle" font-size="9">25.9</text>
+<rect x="253.3" y="328.3" width="18.9" height="36.7" fill="#59a14f" class="bar"/>
+<text x="262.7" y="325.3" text-anchor="middle" font-size="9">13.5</text>
+<text x="258.5" y="385.0" text-anchor="middle" font-size="9">t2va-15s</text>
+<rect x="309.8" y="340.1" width="18.9" height="24.9" fill="#4e79a7" class="bar"/>
+<text x="319.3" y="337.1" text-anchor="middle" font-size="9">9.2</text>
+<rect x="328.7" y="351.2" width="18.9" height="13.8" fill="#59a14f" class="bar"/>
+<text x="338.1" y="348.2" text-anchor="middle" font-size="9">5.1</text>
+<text x="334.0" y="385.0" text-anchor="middle" font-size="9">fl2va-5s</text>
+<rect x="385.2" y="314.9" width="18.9" height="50.1" fill="#4e79a7" class="bar"/>
+<text x="394.7" y="311.9" text-anchor="middle" font-size="9">18.4</text>
+<rect x="404.1" y="338.1" width="18.9" height="26.9" fill="#59a14f" class="bar"/>
+<text x="413.5" y="335.1" text-anchor="middle" font-size="9">9.9</text>
+<text x="409.4" y="385.0" text-anchor="middle" font-size="9">fl2va-10s</text>
+<rect x="460.7" y="280.5" width="18.9" height="84.5" fill="#4e79a7" class="bar"/>
+<text x="470.1" y="277.5" text-anchor="middle" font-size="9">31.1</text>
+<rect x="479.5" y="320.6" width="18.9" height="44.4" fill="#59a14f" class="bar"/>
+<text x="488.9" y="317.6" text-anchor="middle" font-size="9">16.3</text>
+<text x="484.8" y="385.0" text-anchor="middle" font-size="9">fl2va-15s</text>
+<rect x="536.1" y="296.2" width="18.9" height="68.8" fill="#4e79a7" class="bar"/>
+<text x="545.5" y="293.2" text-anchor="middle" font-size="9">25.4</text>
+<rect x="554.9" y="329.5" width="18.9" height="35.5" fill="#59a14f" class="bar"/>
+<text x="564.4" y="326.5" text-anchor="middle" font-size="9">13.1</text>
+<text x="560.2" y="385.0" text-anchor="middle" font-size="9">Omni（3图）-5s</text>
+<rect x="611.5" y="234.5" width="18.9" height="130.5" fill="#4e79a7" class="bar"/>
+<text x="620.9" y="231.5" text-anchor="middle" font-size="9">48.1</text>
+<rect x="630.3" y="298.0" width="18.9" height="67.0" fill="#59a14f" class="bar"/>
+<text x="639.8" y="295.0" text-anchor="middle" font-size="9">24.7</text>
+<text x="635.6" y="385.0" text-anchor="middle" font-size="9">Omni（3图）-10s</text>
+<rect x="686.9" y="159.2" width="18.9" height="205.8" fill="#4e79a7" class="bar"/>
+<text x="696.3" y="156.2" text-anchor="middle" font-size="9">75.8</text>
+<rect x="705.8" y="261.2" width="18.9" height="103.8" fill="#59a14f" class="bar"/>
+<text x="715.2" y="258.2" text-anchor="middle" font-size="9">38.2</text>
+<text x="711.0" y="385.0" text-anchor="middle" font-size="9">Omni（3图）-15s</text>
+<rect x="762.3" y="260.8" width="18.9" height="104.2" fill="#4e79a7" class="bar"/>
+<text x="771.8" y="257.8" text-anchor="middle" font-size="9">38.4</text>
+<rect x="781.2" y="312.0" width="18.9" height="53.0" fill="#59a14f" class="bar"/>
+<text x="790.6" y="309.0" text-anchor="middle" font-size="9">19.5</text>
+<text x="786.5" y="385.0" text-anchor="middle" font-size="9">Omni（视频+音频）-5s</text>
+<rect x="837.7" y="170.5" width="18.9" height="194.5" fill="#4e79a7" class="bar"/>
+<text x="847.2" y="167.5" text-anchor="middle" font-size="9">71.6</text>
+<rect x="856.6" y="264.9" width="18.9" height="100.1" fill="#59a14f" class="bar"/>
+<text x="866.0" y="261.9" text-anchor="middle" font-size="9">36.9</text>
+<text x="861.9" y="385.0" text-anchor="middle" font-size="9">Omni（视频+音频）-10s</text>
+<rect x="913.2" y="101.6" width="18.9" height="263.4" fill="#4e79a7" class="bar"/>
+<text x="922.6" y="98.6" text-anchor="middle" font-size="9">97.0</text>
+<rect x="932.0" y="232.5" width="18.9" height="132.5" fill="#59a14f" class="bar"/>
+<text x="941.4" y="229.5" text-anchor="middle" font-size="9">48.8</text>
+<text x="937.3" y="385.0" text-anchor="middle" font-size="9">Omni（视频+音频）-15s</text>
+<rect x="70" y="405" width="12" height="12" fill="#4e79a7"/><text x="88" y="415">4-card</text>
+<rect x="190" y="405" width="12" height="12" fill="#59a14f"/><text x="208" y="415">8-card</text>
+</svg></div><p>清理后极速配置（MXFP8+LightVAE+H3_LOSSY_OPT=1）4卡 vs 8卡 E2E 对比。</p></section>
+<section><h2>8. 最新 4卡 vs 8卡 default E2E</h2><div class="chart"><svg xmlns="http://www.w3.org/2000/svg" width="1000" height="460" viewBox="0 0 1000 460">
+<style>text{font-family:Arial,sans-serif;font-size:12px;fill:#222}.title{font-size:16px;font-weight:bold}.axis{stroke:#333;stroke-width:1}.grid{stroke:#ddd;stroke-width:1}.bar{stroke:#333;stroke-width:0.5}</style>
+<rect width="1000" height="460" fill="white"/>
+<text x="20" y="25" class="title">Default config E2E: 4-card vs 8-card (s)</text>
+<line x1="70" y1="365.0" x2="975" y2="365.0" class="grid"/>
+<text x="62" y="369.0" text-anchor="end">0</text>
+<line x1="70" y1="306.0" x2="975" y2="306.0" class="grid"/>
+<text x="62" y="310.0" text-anchor="end">27</text>
+<line x1="70" y1="247.0" x2="975" y2="247.0" class="grid"/>
+<text x="62" y="251.0" text-anchor="end">55</text>
+<line x1="70" y1="188.0" x2="975" y2="188.0" class="grid"/>
+<text x="62" y="192.0" text-anchor="end">82</text>
+<line x1="70" y1="129.0" x2="975" y2="129.0" class="grid"/>
+<text x="62" y="133.0" text-anchor="end">110</text>
+<line x1="70" y1="70.0" x2="975" y2="70.0" class="grid"/>
+<text x="62" y="74.0" text-anchor="end">137</text>
+<line x1="70" y1="365" x2="975" y2="365" class="axis"/>
+<rect x="83.6" y="340.0" width="18.9" height="25.0" fill="#4e79a7" class="bar"/>
+<text x="93.0" y="337.0" text-anchor="middle" font-size="9">11.6</text>
+<rect x="102.4" y="350.5" width="18.9" height="14.5" fill="#59a14f" class="bar"/>
+<text x="111.9" y="347.5" text-anchor="middle" font-size="9">6.7</text>
+<text x="107.7" y="385.0" text-anchor="middle" font-size="9">t2va-5s</text>
+<rect x="159.0" y="313.1" width="18.9" height="51.9" fill="#4e79a7" class="bar"/>
+<text x="168.4" y="310.1" text-anchor="middle" font-size="9">24.2</text>
+<rect x="177.8" y="335.5" width="18.9" height="29.5" fill="#59a14f" class="bar"/>
+<text x="187.3" y="332.5" text-anchor="middle" font-size="9">13.7</text>
+<text x="183.1" y="385.0" text-anchor="middle" font-size="9">t2va-10s</text>
+<rect x="234.4" y="279.9" width="18.9" height="85.1" fill="#4e79a7" class="bar"/>
+<text x="243.8" y="276.9" text-anchor="middle" font-size="9">39.6</text>
+<rect x="253.3" y="317.4" width="18.9" height="47.6" fill="#59a14f" class="bar"/>
+<text x="262.7" y="314.4" text-anchor="middle" font-size="9">22.2</text>
+<text x="258.5" y="385.0" text-anchor="middle" font-size="9">t2va-15s</text>
+<rect x="309.8" y="334.0" width="18.9" height="31.0" fill="#4e79a7" class="bar"/>
+<text x="319.3" y="331.0" text-anchor="middle" font-size="9">14.4</text>
+<rect x="328.7" y="347.5" width="18.9" height="17.5" fill="#59a14f" class="bar"/>
+<text x="338.1" y="344.5" text-anchor="middle" font-size="9">8.2</text>
+<text x="334.0" y="385.0" text-anchor="middle" font-size="9">fl2va-5s</text>
+<rect x="385.2" y="304.3" width="18.9" height="60.7" fill="#4e79a7" class="bar"/>
+<text x="394.7" y="301.3" text-anchor="middle" font-size="9">28.3</text>
+<rect x="404.1" y="331.0" width="18.9" height="34.0" fill="#59a14f" class="bar"/>
+<text x="413.5" y="328.0" text-anchor="middle" font-size="9">15.8</text>
+<text x="409.4" y="385.0" text-anchor="middle" font-size="9">fl2va-10s</text>
+<rect x="460.7" y="267.8" width="18.9" height="97.2" fill="#4e79a7" class="bar"/>
+<text x="470.1" y="264.8" text-anchor="middle" font-size="9">45.2</text>
+<rect x="479.5" y="310.9" width="18.9" height="54.1" fill="#59a14f" class="bar"/>
+<text x="488.9" y="307.9" text-anchor="middle" font-size="9">25.2</text>
+<text x="484.8" y="385.0" text-anchor="middle" font-size="9">fl2va-15s</text>
+<rect x="536.1" y="292.7" width="18.9" height="72.3" fill="#4e79a7" class="bar"/>
+<text x="545.5" y="289.7" text-anchor="middle" font-size="9">33.7</text>
+<rect x="554.9" y="326.3" width="18.9" height="38.7" fill="#59a14f" class="bar"/>
+<text x="564.4" y="323.3" text-anchor="middle" font-size="9">18.0</text>
+<text x="560.2" y="385.0" text-anchor="middle" font-size="9">Omni（3图）-5s</text>
+<rect x="611.5" y="229.5" width="18.9" height="135.5" fill="#4e79a7" class="bar"/>
+<text x="620.9" y="226.5" text-anchor="middle" font-size="9">63.1</text>
+<rect x="630.3" y="293.2" width="18.9" height="71.8" fill="#59a14f" class="bar"/>
+<text x="639.8" y="290.2" text-anchor="middle" font-size="9">33.4</text>
+<text x="635.6" y="385.0" text-anchor="middle" font-size="9">Omni（3图）-10s</text>
+<rect x="686.9" y="153.0" width="18.9" height="212.0" fill="#4e79a7" class="bar"/>
+<text x="696.3" y="150.0" text-anchor="middle" font-size="9">98.7</text>
+<rect x="705.8" y="255.1" width="18.9" height="109.9" fill="#59a14f" class="bar"/>
+<text x="715.2" y="252.1" text-anchor="middle" font-size="9">51.2</text>
+<text x="711.0" y="385.0" text-anchor="middle" font-size="9">Omni（3图）-15s</text>
+<rect x="762.3" y="257.0" width="18.9" height="108.0" fill="#4e79a7" class="bar"/>
+<text x="771.8" y="254.0" text-anchor="middle" font-size="9">50.3</text>
+<rect x="781.2" y="308.7" width="18.9" height="56.3" fill="#59a14f" class="bar"/>
+<text x="790.6" y="305.7" text-anchor="middle" font-size="9">26.2</text>
+<text x="786.5" y="385.0" text-anchor="middle" font-size="9">Omni（视频+音频）-5s</text>
+<rect x="837.7" y="170.2" width="18.9" height="194.8" fill="#4e79a7" class="bar"/>
+<text x="847.2" y="167.2" text-anchor="middle" font-size="9">90.7</text>
+<rect x="856.6" y="262.6" width="18.9" height="102.4" fill="#59a14f" class="bar"/>
+<text x="866.0" y="259.6" text-anchor="middle" font-size="9">47.7</text>
+<text x="861.9" y="385.0" text-anchor="middle" font-size="9">Omni（视频+音频）-10s</text>
+<rect x="913.2" y="101.6" width="18.9" height="263.4" fill="#4e79a7" class="bar"/>
+<text x="922.6" y="98.6" text-anchor="middle" font-size="9">122.6</text>
+<rect x="932.0" y="228.0" width="18.9" height="137.0" fill="#59a14f" class="bar"/>
+<text x="941.4" y="225.0" text-anchor="middle" font-size="9">63.8</text>
+<text x="937.3" y="385.0" text-anchor="middle" font-size="9">Omni（视频+音频）-15s</text>
+<rect x="70" y="405" width="12" height="12" fill="#4e79a7"/><text x="88" y="415">4-card</text>
+<rect x="190" y="405" width="12" height="12" fill="#59a14f"/><text x="208" y="415">8-card</text>
+</svg></div><p>清理后默认配置（BF16+official VAE）4卡 vs 8卡 E2E 对比。</p></section>
+<section><h2>9. 画质/抽帧对比</h2>
+<div class="grid2">
+<div><h3>MXFP8-01 vs A10 BF16</h3><img class="figimg" src="figures/mxfp8_01_compare.jpg" alt="mxfp8 01 compare"><p>左 A10 BF16，右 MXFP8。SSIM All 0.707942 / PSNR 17.46dB。</p></div>
+<div><h3>MXFP8-02 MLP 100层 vs A10</h3><img class="figimg" src="figures/mxfp8_02_compare.jpg" alt="mxfp8 02 compare"><p>SSIM All 0.716639 / PSNR 17.96dB；选择性量化收益有限。</p></div>
+<div><h3>A4 vs A5 BSA pair-split</h3><img class="figimg" src="figures/contact_a4_vs_a5.jpg" alt="a4 vs a5"><p>SSIM Y 0.7122 / All 0.7840；非 bitwise。</p></div>
+<div><h3>Omni MXFP8 5s 抽帧</h3><img class="figimg" src="figures/mxfp8_omni_frames.jpg" alt="omni frames"><p>Omni 5s MXFP8 质量抽帧；历次人工审核记录在 raw-mxfp8。</p></div>
+</div></section>
+<section><h2>10. 关键代码前后对比与流程</h2>
+<h3>10.1 A5 BSA pair-split (tile64)</h3>
+<div class="flow"><div class="box">Before: 一次 BSA 64×64</div><div class="arrow">→</div><div class="box">shared 128×64 + exclusive 64×64</div><div class="arrow">→</div><div class="box">Triton LSE combine</div></div>
+<pre><code># bsa_pair.py (核心)
+shared, excl, empty = build_pair_masks_triton(mask)
+o_s, lse_s = _call_bsa(q, k, v, shared, 128, 64, scale, lse_flag=1)
+o_e, lse_e = _call_bsa(q, k, v, excl,    64,  64, scale, lse_flag=1)
+out = pair_combine(o_s, o_e, lse_s, lse_e, empty, block_size=64)</code></pre>
+<h3>10.2 A6 fused layout / A10 gate residual</h3>
+<pre><code># Before: transpose_pad_pool x3 + cast/mul/add
+q_bnhd, q_sum = transpose_pad_pool(q.index_select(1, idx), ...)
+...
+out = out + compressed.unsqueeze(3).to(out_head.dtype) * gate_bnhd.view(...)
+
+# After: 生产固定 POOL3=0，一次调用/融合
+q_bnhd, q_sum = transpose_pad_pool(q.index_select(1, full_index), block_sizes, logical_blocks, block_size, True)
+gate_residual_add_(out_bnhd, gate_bnhd, compressed, block_size)</code></pre>
+<h3>10.3 QTrim 自定义算子</h3>
+<div class="flow"><div class="box">h3_qtrim.py: qtrim()</div><div class="arrow">→</div><div class="box">queue.so: enqueue()</div><div class="arrow">→</div><div class="box">OpCommand::RunOpApiV2("H3QTrim")</div><div class="arrow">→</div><div class="box">trim.so: AscendC kernel</div></div>
+<pre><code># qtrim_queue.cpp (核心)
+extern "C" int enqueue(void *stream, uint8_t *q, ... ) {
+  at_npu::native::OpCommand::RunOpApiV2("H3QTrim", [=]() -> int {
+    launch(stream, q, k, v, order, rows, o, ws, lse, tiling, route);
+    return 0;
+  });
+}</code></pre>
+<h3>10.4 VAE 有损开关</h3>
+<pre><code># Before: FASTH3_VAE_STACK_TILING=1 / FASTH3_AUDIO_VAE_BF16=1
+# After:
+if decoder_path is None and os.environ.get("H3_LOSSY_OPT", "0") == "1":
+    self.remote.model.stack_tiling = True
+self.decode_dtype = torch.bfloat16 if os.environ.get("H3_LOSSY_OPT", "0") == "1" else torch.float32</code></pre>
+<h3>10.5 MXFP8 清理后原生参数</h3>
+<pre><code># Before: FASTH3_TRANSFORMER_MXFP8=1 + FASTH3_QUANT_CONFIG=...
+# After:
+--diffusion-quantization-config '{"transformer":{"method":"mxfp8"}}'
+# minimax_h3_blocks.py 按 quant_method 自动检测 fused FFN / shared act quant</code></pre>
+</section>
+<section><h2>11. 关键结论与归档导航</h2>
+<ul>
+<li>默认路径：BF16 + official VAE + <code>H3_LOSSY_OPT=0</code>；极速路径：MXFP8 + LightVAE + <code>H3_LOSSY_OPT=1</code>。</li>
+<li>固定生产：V1 4 steps/tile64/sparsity0.9；Omni 8 steps/tile128/sparsity0.9/P2 multi-region；P2 auto/POOL3=0/THW。</li>
+<li>8 卡 OOM 根因：容器 <code>ulimit -l=64MB</code> 导致 DLO <code>pin_memory</code> 失败（非普通 RAM OOM）；设置 <code>ulimit -l unlimited</code> / <code>--ulimit memlock=-1:-1</code>。</li>
+<li>案例集：<a href="cases/README.md">cases/</a>；代码样例：<a href="code-examples.md">code-examples.md</a>；原始 profiling：<a href="raw-profiling/">raw-profiling/</a>；最新结果：<a href="../04-latest/latest-overview.md">latest-overview.md</a>。</li>
+</ul></section>
+</main></body></html>
