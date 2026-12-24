@@ -295,8 +295,26 @@
 - 现阶段运行时唯一保留的自定义开关：`H3_LOSSY_OPT=1`（默认关闭，有损优化：VAE stack_tiling + audio decode BF16）
 - 其余文档/README 与 benchmark 脚本中的旧 env 引用待同步清理
 - 旧脚本中 `FASTH3_*` 变量已不被运行时读取，需按新方式改写（原生 CLI / H3_LOSSY_OPT）
-- 验证：4-7 卡 Omni BF16 smoke 通过（img_base 124f 8step，200，50.04s；固定 P2 auto/Pool3=0/THW 后复测 48.18s）；4-7 卡 Omni MXFP8 smoke 通过（43.39s，日志确认 fused FFN + shared activation quant + uneven 14x4 自动启用）
-- 后续需补 MD5 对比（Omni 参考 MD5、V1 T2VA 8 卡 362f MD5）与 8 卡回归
+- 验证：4/8 卡完整矩阵已完成（2026-12-23），48 个正式 case 全部 HTTP 200；详见 `deliver/TEST_RESULTS.md` 与 `deliver/test_results/`。
+  - 4 卡：NPU 4,5,6,7；8 卡：NPU 0-7
+  - 默认：BF16 + 官方 VAE，`H3_LOSSY_OPT=0`
+  - 极速：MXFP8 + LightVAE，`H3_LOSSY_OPT=1`
+  - 输出校验：全部 1344x768 / 24fps / 124,243,362 帧 / AAC 32kHz 双声道
+  - 8 卡初次失败根因：容器 `ulimit -l=64MB` 导致 DLO `pin_memory` 的 `aclrtMallocHostWithCfg error 207001`；设置 `ulimit -l unlimited` 后全部通过（容器需 `--ulimit memlock=-1:-1`）
+- 8 卡 E2E（秒，默认 / 极速）：
+
+| 权重/场景 | 5s | 10s | 15s |
+|---|---:|---:|---:|
+| V1 T2VA 默认 | 6.743 | 13.717 | 22.184 |
+| V1 T2VA 极速 | 3.877 | 8.010 | 13.521 |
+| V1 FL2VA 默认 | 8.165 | 15.819 | 25.174 |
+| V1 FL2VA 极速 | 5.085 | 9.917 | 16.347 |
+| Omni（3图）默认 | 18.015 | 33.442 | 51.175 |
+| Omni（3图）极速 | 13.089 | 24.686 | 38.229 |
+| Omni（视频+音频）默认 | 26.222 | 47.698 | 63.778 |
+| Omni（视频+音频）极速 | 19.536 | 36.867 | 48.809 |
+
+- 4 卡极速 Omni 3 图 10s 输出 MD5 `8181ba4b7485518666e81a94a5e8371b` 与旧参考一致；其余参考 MD5 对比仍可按需补测。
 
 ---
 
