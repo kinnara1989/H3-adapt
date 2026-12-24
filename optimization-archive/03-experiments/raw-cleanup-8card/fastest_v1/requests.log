@@ -1,0 +1,8 @@
+[2026-12-23T10:40:27Z] warmup_t2va scenario=t2va frames=124 steps=4 seed=48 flow=12.0 curl='200 16.807877 7986477' wall=16.823
+[2026-12-23T10:40:31Z] t2va_5s scenario=t2va frames=124 steps=4 seed=48 flow=12.0 curl='200 3.885749 7986477' wall=3.900
+[2026-12-23T10:40:39Z] t2va_10s scenario=t2va frames=243 steps=4 seed=48 flow=12.0 curl='200 8.025406 13508680' wall=8.041
+[2026-12-23T10:40:52Z] t2va_15s scenario=t2va frames=362 steps=4 seed=48 flow=12.0 curl='200 13.538156 19198258' wall=13.553
+[2026-12-23T10:40:59Z] warmup_fl2va scenario=fl2va frames=124 steps=4 seed=48 flow=12.0 curl='200 6.280674 6113353' wall=6.296
+[2026-12-23T10:41:04Z] fl2va_5s scenario=fl2va frames=124 steps=4 seed=48 flow=12.0 curl='200 5.149402 6113353' wall=5.164
+[2026-12-23T10:41:14Z] fl2va_10s scenario=fl2va frames=243 steps=4 seed=48 flow=12.0 curl='200 9.990222 11798619' wall=10.005
+[2026-12-23T10:41:30Z] fl2va_15s scenario=fl2va frames=362 steps=4 seed=48 flow=12.0 curl='200 16.424772 19673938' wall=16.440

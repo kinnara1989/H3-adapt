@@ -1,0 +1,2 @@
+BASE=http://127.0.0.1:60831
+RUN_DIR=/mnt/nvme3n1/w00889129/H3-case/bench_20261215/v1_ref2va_uneven_img2

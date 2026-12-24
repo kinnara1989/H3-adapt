@@ -1,0 +1,24 @@
+--- a/vllm_omni/diffusion/models/minimax_h3/attention/fastvideo_h3.py
++++ b/vllm_omni/diffusion/models/minimax_h3/attention/fastvideo_h3.py
+@@ -368,9 +368,9 @@
+         v_tiled = value.index_select(1, full_index)
+         if has_pad:
+             if pad_idx is not None:
+-                q_tiled.index_fill_(1, pad_idx, 0)
+-                k_tiled.index_fill_(1, pad_idx, 0)
+-                v_tiled.index_fill_(1, pad_idx, 0)
++                q_tiled[:, pad_idx] = 0
++                k_tiled[:, pad_idx] = 0
++                v_tiled[:, pad_idx] = 0
+             else:
+                 q_tiled[:, pad_mask] = 0
+                 k_tiled[:, pad_mask] = 0
+@@ -458,7 +458,7 @@
+             gate_tiled = gate.index_select(1, full_index)
+             if has_pad:
+                 if pad_idx is not None:
+-                    gate_tiled.index_fill_(1, pad_idx, 0)
++                    gate_tiled[:, pad_idx] = 0
+                 else:
+                     gate_tiled[:, pad_mask] = 0
+             gate_bnhd = gate_tiled[:, : logical_blocks * block_size].permute(0, 2, 1, 3).contiguous()

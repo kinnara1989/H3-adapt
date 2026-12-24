@@ -1,0 +1,28 @@
+--- a/vllm_omni/diffusion/models/minimax_h3/attention/fastvideo_h3.py
++++ b/vllm_omni/diffusion/models/minimax_h3/attention/fastvideo_h3.py
+@@ -517,13 +517,18 @@
+                     / sizes_f
+                 )
+             compressed = torch.matmul(torch.softmax(scores, dim=-1), v_pool)
+-            out_head = out_bnhd[:, :, : logical_blocks * block_size].view(
+-                batch, heads, logical_blocks, block_size, head_dim
+-            )
+-            out_head = out_head + compressed.unsqueeze(3).to(out_head.dtype) * gate_bnhd.view(
+-                batch, heads, logical_blocks, block_size, head_dim
+-            )
+-            out_bnhd = out_head.view(batch, heads, logical_blocks * block_size, head_dim)
++            if fused_layout and os.environ.get("FASTH3_FUSED_GATE_RES", "1") == "1":
++                from vllm_omni.diffusion.attention.ops.h3_fused_layout import gate_residual_add_
++
++                gate_residual_add_(out_bnhd, gate_bnhd, compressed, block_size)
++            else:
++                out_head = out_bnhd[:, :, : logical_blocks * block_size].view(
++                    batch, heads, logical_blocks, block_size, head_dim
++                )
++                out_head = out_head + compressed.unsqueeze(3).to(out_head.dtype) * gate_bnhd.view(
++                    batch, heads, logical_blocks, block_size, head_dim
++                )
++                out_bnhd = out_head.view(batch, heads, logical_blocks * block_size, head_dim)
+ 
+         out_bnhd = out_bnhd[:, :, : logical_blocks * block_size]
+         out_bshd = out_bnhd.permute(0, 2, 1, 3).contiguous()

@@ -1,0 +1,4 @@
+profile=default release=omni port=34891 models=0,1,2,3,4,5,6,7
+H3_LOSSY_OPT=0
+args='' 
+LIGHTVAE=/mnt/nvme3n1/models/lightvae/lightvae-lite-h3-decoder.safetensors

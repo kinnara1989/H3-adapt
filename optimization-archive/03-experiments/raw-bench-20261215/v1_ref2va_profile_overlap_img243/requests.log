@@ -1,0 +1,2 @@
+[2026-12-22T22:26:31Z] warmup_img_base scenario=img_base frames=124 steps=8 seed=48 flow=12.0 curl='200 36.602615 8351827' wall=36.618
+[2026-12-22T22:27:22Z] profile_img_base scenario=img_base frames=243 steps=8 seed=48 flow=12.0 curl='200 50.952803 16367910' wall=50.969

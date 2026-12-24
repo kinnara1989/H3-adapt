@@ -1,0 +1,4 @@
+profile=fastest release=v1 port=54385 models=0,1,2,3,4,5,6,7
+H3_LOSSY_OPT=1
+args=--diffusion-quantization-config \{\"transformer\":\{\"method\":\"mxfp8\"\}\} --additional-config \{\"lightvae_decoder_path\":\"/mnt/nvme3n1/models/lightvae/lightvae-lite-h3-decoder.safetensors\"\} 
+LIGHTVAE=/mnt/nvme3n1/models/lightvae/lightvae-lite-h3-decoder.safetensors

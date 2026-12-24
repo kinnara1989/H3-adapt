@@ -1,0 +1,2 @@
+vllm-omni base commit: 06a28821a7f72bdb436c3df656b10f67fded0846
+target source tree: /vllm-workspace/vllm-omni

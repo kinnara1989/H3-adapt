@@ -1,0 +1,8 @@
+[2026-12-22T14:04:24Z] warmup_img_base scenario=img_base frames=124 steps=8 seed=48 flow=12.0 curl='200 35.396536 8254380' wall=35.412
+[2026-12-22T14:04:51Z] img_base_5s scenario=img_base frames=124 steps=8 seed=48 flow=12.0 curl='200 26.400912 8254380' wall=26.416
+[2026-12-22T14:05:40Z] img_base_10s scenario=img_base frames=243 steps=8 seed=48 flow=12.0 curl='200 49.109893 16367910' wall=49.125
+[2026-12-22T14:06:58Z] img_base_15s scenario=img_base frames=362 steps=8 seed=48 flow=12.0 curl='200 78.602463 23814460' wall=78.617
+[2026-12-22T14:07:50Z] warmup_va_base scenario=va_base frames=124 steps=8 seed=48 flow=12.0 curl='200 51.580372 8530715' wall=51.596
+[2026-12-22T14:08:32Z] va_base_5s scenario=va_base frames=124 steps=8 seed=48 flow=12.0 curl='200 41.759139 8530715' wall=41.774
+[2026-12-22T14:09:52Z] va_base_10s scenario=va_base frames=243 steps=8 seed=48 flow=12.0 curl='200 80.136731 17576988' wall=80.152
+[2026-12-22T14:11:36Z] va_base_15s scenario=va_base frames=362 steps=8 seed=48 flow=12.0 curl='200 103.734220 25530636' wall=103.750

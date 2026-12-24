@@ -1,0 +1,48 @@
+--- a/vllm_omni/diffusion/models/minimax_h3/attention/fastvideo_h3.py
++++ b/vllm_omni/diffusion/models/minimax_h3/attention/fastvideo_h3.py
+@@ -6,6 +6,7 @@
+ 
+ import functools
+ import math
++import os
+ 
+ import torch
+ from vllm.logger import init_logger
+@@ -443,18 +444,25 @@
+                 "FASTVIDEO_VSA on Ascend NPU requires MindIE-SD for its block-sparse attention kernel"
+             ) from exc
+         block_sparse_mask = block_map if block_map.dtype == torch.int8 else block_map.to(torch.int8)
+-        out_bnhd, _ = torch.ops.mindiesd.block_sparse_attention(
+-            query=q_bnhd,
+-            key=k_bnhd,
+-            value=v_bnhd,
+-            block_sparse_mask=block_sparse_mask,
+-            block_shape=[block_size, block_size],
+-            q_input_layout="BNSD",
+-            kv_input_layout="BNSD",
+-            num_key_value_heads=heads,
+-            scale_value=self.softmax_scale,
+-            inner_precise=_bsa_inner_precise(),
+-        )
++        if block_size == 64 and os.environ.get("FASTH3_BSA_PAIR", "1") == "1":
++            from vllm_omni.diffusion.attention.ops.bsa_pair import paired_block_sparse_attention
++
++            out_bnhd = paired_block_sparse_attention(
++                q_bnhd, k_bnhd, v_bnhd, block_sparse_mask, block_size, self.softmax_scale
++            )
++        else:
++            out_bnhd, _ = torch.ops.mindiesd.block_sparse_attention(
++                query=q_bnhd,
++                key=k_bnhd,
++                value=v_bnhd,
++                block_sparse_mask=block_sparse_mask,
++                block_shape=[block_size, block_size],
++                q_input_layout="BNSD",
++                kv_input_layout="BNSD",
++                num_key_value_heads=heads,
++                scale_value=self.softmax_scale,
++                inner_precise=_bsa_inner_precise(),
++            )
+ 
+         if gate is not None:
+             gate_tiled = gate.index_select(1, full_index)

@@ -1,0 +1,40 @@
+archive_version: 1
+visibility: internal
+operators:
+  - id: qtrim
+    name: H3QTrim
+    type: ascendc_cann_binary
+    status: production
+    entry: vllm_omni/diffusion/attention/ops/h3_qtrim.py
+    binaries:
+      - operators/qtrim/queue.so
+      - operators/qtrim/trim.so
+    sources:
+      - operators/qtrim/source/qtrim_queue.cpp
+      - operators/qtrim/source/trim.asc
+      - operators/qtrim/source/bsa_op_dev_kernel
+    platform: A5 (Ascend950DT)
+    checksums: operators/qtrim/SHA256SUMS.txt
+  - id: h3_fused_layout
+    name: h3_fused_layout
+    type: triton
+    status: production
+    source: operators/triton/source/h3_fused_layout.py
+    kernels: [_transpose_pad_pool_kernel, _gate_residual_kernel]
+  - id: bsa_pair
+    name: bsa_pair
+    type: triton+mindiesd
+    status: production
+    source: operators/triton/source/bsa_pair.py
+    kernels: [_pair_masks_kernel, _pair_combine_kernel]
+  - id: head_chunk_overlap
+    name: h3_head_chunk_overlap
+    type: triton+scheduling
+    status: production
+    source: operators/triton/source/h3_head_chunk_overlap.py
+    kernels: [_deferred_gate_residual_kernel]
+  - id: fused_qk_norm_rope
+    name: fused_qk_norm_rope
+    type: triton/dependency
+    status: production
+    source: operators/triton/source/fused_qk_norm_rope.a7.py

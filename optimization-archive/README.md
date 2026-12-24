@@ -1,0 +1,32 @@
+# FastH3 Optimization Archive（内部归档）
+
+> 本目录为**内部优化归档**，与外部部署交付 `../deliver/` 分离。
+> 内部归档保留完整基线、分析、失败/否决实验、原始 header/log、代码/算子/环境细节与经验；外部 `deliver/` 只保留部署所需内容。
+
+## 导航
+
+- `00-overview/`：时间线、术语、约束、项目 Profile
+- `01-baseline/`：原始状态与性能/质量基线
+- `02-analysis/`：瓶颈、候选、约束、决策日志和原始报告
+- `03-experiments/`：重点实验记录 + 原始 headers/requests/日志（105 个历史 run 目录摘要与 MXFP8 实验）
+- `04-latest/`：当前生产配置、已采纳/已清理列表、4/8 卡最新性能与限制
+- `05-code/`：生产 patch、改动文件、脚本、工具、清理前/后历史快照
+- `06-operators/`：QTrim 算子、Triton kernel、MXFP8/BSA 算子调用
+- `07-benchmarks/`：回归矩阵、运行脚本、4/8 卡性能/媒体校验与原始结果
+- `08-experience/`：经验、踩坑、排查与 FAQ
+- `09-templates/`：复用模板
+
+## 快速入口
+
+- 最新 4/8 卡结果：`04-latest/performance-summary.md`、`04-latest/performance/`
+- 外部交付：`../deliver/`（README、patch、QTrim `.so`、tools、source）
+- 清理决策：`02-analysis/source-reports/CLEANUP_CHECKLIST.md`
+- 8 卡 memlock 根因：`03-experiments/EXP-20261223-03-8card-dlo-memlock.md`
+- QTrim：`06-operators/qtrim/`
+- 原始历史实验目录：`03-experiments/raw-bench-20261215/`（headers/requests/flags；大视频/trace 仍在原工作区）
+
+## 说明
+
+- `03-experiments/raw-bench-20261215/` 只复制了体积较小的 headers、requests/flags/phase/startup_checks；原始 `outputs/`、`traces/`、`service.log`（多数）不在本归档，仍在原工作区 `H3-case/bench_20261215/`。
+- 清理前后完整源码：`05-code/history/pre-cleanup/` 和 `05-code/history/post-cleanup/`。
+- 所有二进制与 patch 的校验和见 `05-code/manifest.sha256`、`06-operators/qtrim/SHA256SUMS.txt` 与 `MANIFEST.yaml`。

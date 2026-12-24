@@ -1,0 +1,4 @@
+[2026-12-22T20:43:33Z] warmup_img_base scenario=img_base frames=124 steps=8 seed=48 flow=12.0 curl='200 39.053486 8351827' wall=39.069
+[2026-12-22T20:44:02Z] img_base_5s scenario=img_base frames=124 steps=8 seed=48 flow=12.0 curl='200 28.657036 8351827' wall=28.672
+[2026-12-22T20:44:56Z] img_base_10s scenario=img_base frames=243 steps=8 seed=48 flow=12.0 curl='200 54.265906 16367910' wall=54.281
+[2026-12-22T20:46:16Z] img_base_15s scenario=img_base frames=362 steps=8 seed=48 flow=12.0 curl='200 79.971992 23541589' wall=79.987

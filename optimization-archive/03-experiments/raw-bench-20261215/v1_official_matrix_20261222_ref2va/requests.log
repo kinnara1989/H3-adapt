@@ -1,0 +1,4 @@
+[2026-12-22T08:59:17Z] warmup_ref2va scenario=ref2va frames=124 steps=8 seed=48 flow=12.0 curl='200 68.802595 6438171' wall=68.818
+[2026-12-22T09:00:17Z] ref2va_5s scenario=ref2va frames=124 steps=8 seed=48 flow=12.0 curl='200 60.273286 6438171' wall=60.288
+[2026-12-22T09:01:57Z] ref2va_10s scenario=ref2va frames=243 steps=8 seed=48 flow=12.0 curl='200 99.997575 11295382' wall=100.013
+[2026-12-22T09:04:03Z] ref2va_15s scenario=ref2va frames=362 steps=8 seed=48 flow=12.0 curl='200 126.402421 15766253' wall=126.417

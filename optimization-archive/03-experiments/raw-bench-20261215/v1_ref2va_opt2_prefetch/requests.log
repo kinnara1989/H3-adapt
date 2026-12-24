@@ -1,0 +1,6 @@
+[2026-12-22T12:52:10Z] warmup_img_base scenario=img_base frames=124 steps=8 seed=48 flow=12.0 curl='200 37.227893 8190696' wall=37.244
+[2026-12-22T12:52:38Z] img_base_5s scenario=img_base frames=124 steps=8 seed=48 flow=12.0 curl='200 28.081141 8190696' wall=28.097
+[2026-12-22T12:54:01Z] img_base_15s scenario=img_base frames=362 steps=8 seed=48 flow=12.0 curl='200 82.696297 23279651' wall=82.712
+[2026-12-22T12:54:55Z] warmup_va_base scenario=va_base frames=124 steps=8 seed=48 flow=12.0 curl='200 53.929185 8187553' wall=53.944
+[2026-12-22T12:55:41Z] va_base_5s scenario=va_base frames=124 steps=8 seed=48 flow=12.0 curl='200 46.011731 8187553' wall=46.027
+[2026-12-22T12:57:40Z] va_base_15s scenario=va_base frames=362 steps=8 seed=48 flow=12.0 curl='200 119.597248 25311411' wall=119.613

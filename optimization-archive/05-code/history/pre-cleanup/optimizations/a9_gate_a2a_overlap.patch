@@ -1,0 +1,148 @@
+--- a/vllm_omni/diffusion/attention/parallel/ulysses.py
++++ b/vllm_omni/diffusion/attention/parallel/ulysses.py
+@@ -71,6 +71,64 @@
+     )
+ 
+ 
++_GATE_A2A_STREAMS: dict[str, Any] = {}
++
++
++def _gate_a2a_overlap_enabled() -> bool:
++    import os
++
++    if os.environ.get("FASTH3_OVERLAP_GATE_A2A", "1") != "1":
++        return False
++    if not (hasattr(torch, "npu") and torch.npu.is_available()):
++        return False
++    if not torch.distributed.is_available() or not torch.distributed.is_initialized():
++        return False
++    return torch.distributed.get_world_size() > 1
++
++
++def _get_gate_a2a_stream(device: torch.device) -> Any:
++    key = str(device)
++    stream = _GATE_A2A_STREAMS.get(key)
++    if stream is None:
++        stream = torch.npu.Stream(device=device)
++        _GATE_A2A_STREAMS[key] = stream
++    return stream
++
++
++def _gate_a2a_maybe_async(gate_compress, gate_ready_event, fn):
++    """Run gate AllToAll on a side stream after Q/K/V AllToAll completes.
++
++    Returns (gate_compress, done_event_or_None). The main stream continues with
++    VSA routing/attention while the gate collective runs concurrently; the VSA
++    consumer waits on the returned event right before using gate_compress.
++    """
++    if not _gate_a2a_overlap_enabled():
++        if gate_ready_event is not None and hasattr(torch, "npu") and torch.npu.is_available():
++            torch.npu.current_stream().wait_event(gate_ready_event)
++        return fn(gate_compress), None
++    try:
++        cur_stream = torch.npu.current_stream()
++        qkv_done = torch.npu.Event()
++        qkv_done.record(cur_stream)
++        aux_stream = _get_gate_a2a_stream(gate_compress.device)
++        with torch.npu.stream(aux_stream):
++            aux_stream.wait_event(qkv_done)
++            if gate_ready_event is not None:
++                aux_stream.wait_event(gate_ready_event)
++            result = fn(gate_compress)
++            done = torch.npu.Event()
++            done.record(aux_stream)
++        try:
++            result.record_stream(cur_stream)
++        except Exception:
++            pass
++        return result, done
++    except Exception:
++        if gate_ready_event is not None and hasattr(torch, "npu") and torch.npu.is_available():
++            torch.npu.current_stream().wait_event(gate_ready_event)
++        return fn(gate_compress), None
++
++
+ def _a2a_permute_enabled(enabled: bool, scatter_idx: int, gather_idx: int, world_size: int) -> bool:
+     """Whether the fused permute-free all-to-all applies (strict layout only)."""
+     return enabled and world_size > 1 and scatter_idx == 2 and gather_idx == 1
+@@ -301,6 +359,7 @@
+         ulysses_world_size = self._sp_group.ulysses_world_size
+         gate_compress = None
+         gate_ready_event = None
++        gate_done_event = None
+         if attn_metadata is not None:
+             candidate = attn_metadata.extra.get("gate_compress")
+             if isinstance(candidate, torch.Tensor):
+@@ -522,17 +581,20 @@
+                 use_sync=self._use_sync,
+                 padded_head_cnt=padded_kv_head_cnt,
+             )
++            gate_done_event = None
+             if gate_compress is not None:
+-                if gate_ready_event is not None and hasattr(torch, "npu") and torch.npu.is_available():
+-                    torch.npu.current_stream().wait_event(gate_ready_event)
+                 # gate_compress mirrors the query layout, so it must follow the
+                 # same GQA-derived head padding as the query all-to-all.
+-                gate_compress, _ = _ulysses_all_to_all_any_qkv(
+-                    self._ulysses_pg,
++                gate_compress, gate_done_event = _gate_a2a_maybe_async(
+                     gate_compress,
+-                    seq_lens=seq_lens,
+-                    use_sync=self._use_sync,
+-                    padded_head_cnt=padded_query_head_cnt,
++                    gate_ready_event,
++                    lambda g: _ulysses_all_to_all_any_qkv(
++                        self._ulysses_pg,
++                        g,
++                        seq_lens=seq_lens,
++                        use_sync=self._use_sync,
++                        padded_head_cnt=padded_query_head_cnt,
++                    )[0],
+                 )
+         else:
+             # Strict mode: fail fast with actionable errors for head divisibility.
+@@ -559,10 +621,13 @@
+ 
+                 group_name = self._ulysses_pg.group_name
+                 query, key, value = ulysses_qkv_fwd_group(query, key, value, group_name, ulysses_world_size)
++                gate_done_event = None
+                 if gate_compress is not None:
+-                    if gate_ready_event is not None and hasattr(torch, "npu") and torch.npu.is_available():
+-                        torch.npu.current_stream().wait_event(gate_ready_event)
+-                    gate_compress = ulysses_qkv_fwd(gate_compress, group_name, ulysses_world_size)
++                    gate_compress, gate_done_event = _gate_a2a_maybe_async(
++                        gate_compress,
++                        gate_ready_event,
++                        lambda g: ulysses_qkv_fwd(g, group_name, ulysses_world_size),
++                    )
+                 if self._use_sync:
+                     current_omni_platform.synchronize()
+             else:
+@@ -573,11 +638,14 @@
+                 value = SeqAllToAll4D.apply(
+                     self._ulysses_pg, value, self._scatter_idx, self._gather_idx, self._use_sync
+                 )
++                gate_done_event = None
+                 if gate_compress is not None:
+-                    if gate_ready_event is not None and hasattr(torch, "npu") and torch.npu.is_available():
+-                        torch.npu.current_stream().wait_event(gate_ready_event)
+-                    gate_compress = SeqAllToAll4D.apply(
+-                        self._ulysses_pg, gate_compress, self._scatter_idx, self._gather_idx, self._use_sync
++                    gate_compress, gate_done_event = _gate_a2a_maybe_async(
++                        gate_compress,
++                        gate_ready_event,
++                        lambda g: SeqAllToAll4D.apply(
++                            self._ulysses_pg, g, self._scatter_idx, self._gather_idx, self._use_sync
++                        ),
+                     )
+             seq_lens = []
+             local_seq_len = 0
+@@ -611,6 +679,8 @@
+             # Q/K/V so every rank sees the full packed sequence for its local
+             # head shard, matching FastVideo's DistributedAttention_VSA.
+             attn_metadata.extra["gate_compress"] = gate_compress
++            if gate_done_event is not None:
++                attn_metadata.extra["_gate_compress_done_event"] = gate_done_event
+ 
+         ctx = _UlyssesCtx(
+             name=self.name,

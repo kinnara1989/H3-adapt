@@ -1,0 +1,9 @@
+[0;36m(APIServer pid=25950)[0;0m [32mINFO[0m [90m12-23 09:13:54[0m [90m[factory.py:444][0m Per-component quantization: {'transformer': 'mxfp8'}
+[0;36m(DiffusionWorker_SP1 pid=26117)[0;0m [32mINFO[0m [90m12-23 09:14:15[0m [90m[pipeline_minimax_h3.py:1429][0m pre-fused FastH3 VSA: gates enabled (partition=fl2va, tile=64, sparsity=0.9)
+[0;36m(DiffusionWorker_SP3 pid=26119)[0;0m [32mINFO[0m [90m12-23 09:14:15[0m [90m[pipeline_minimax_h3.py:1429][0m pre-fused FastH3 VSA: gates enabled (partition=fl2va, tile=64, sparsity=0.9)
+[0;36m(DiffusionWorker_SP0 pid=26116)[0;0m [32mINFO[0m [90m12-23 09:14:15[0m [90m[pipeline_minimax_h3.py:1429][0m pre-fused FastH3 VSA: gates enabled (partition=fl2va, tile=64, sparsity=0.9)
+[0;36m(DiffusionWorker_SP2 pid=26118)[0;0m [32mINFO[0m [90m12-23 09:14:15[0m [90m[pipeline_minimax_h3.py:1429][0m pre-fused FastH3 VSA: gates enabled (partition=fl2va, tile=64, sparsity=0.9)
+[0;36m(DiffusionWorker_SP0 pid=26116)[0;0m [32mINFO[0m [90m12-23 09:14:49[0m [90m[vae.py:381][0m Loaded H3 Lite video decoder: path=/mnt/nvme3n1/models/lightvae/lightvae-lite-h3-decoder.safetensors layers=12 device=npu:0
+[0;36m(DiffusionWorker_SP3 pid=26119)[0;0m [32mINFO[0m [90m12-23 09:14:49[0m [90m[vae.py:381][0m Loaded H3 Lite video decoder: path=/mnt/nvme3n1/models/lightvae/lightvae-lite-h3-decoder.safetensors layers=12 device=npu:3
+[0;36m(DiffusionWorker_SP2 pid=26118)[0;0m [32mINFO[0m [90m12-23 09:14:50[0m [90m[vae.py:381][0m Loaded H3 Lite video decoder: path=/mnt/nvme3n1/models/lightvae/lightvae-lite-h3-decoder.safetensors layers=12 device=npu:2
+[0;36m(DiffusionWorker_SP1 pid=26117)[0;0m [32mINFO[0m [90m12-23 09:14:52[0m [90m[vae.py:381][0m Loaded H3 Lite video decoder: path=/mnt/nvme3n1/models/lightvae/lightvae-lite-h3-decoder.safetensors layers=12 device=npu:1

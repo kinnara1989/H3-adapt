@@ -1,0 +1,7 @@
+task	steps	duration	weights	resolution	step_s	diffuse_s	encode_prompt_s	visual_cond_s	video_decode_s	audio_other_s	e2e_s	peak_memory_mb	md5
+ref2va	8	5s	Omni（视频+音频）	1344x768	6.665	53.317	1.135	7.237	2.723	4.533	71.891	20010	
+ref2va	8	10s	Omni（视频+音频）	1344x768	11.418	91.344	1.222	8.051	5.198	3.530	115.342	20436	
+ref2va	8	15s	Omni（视频+音频）	1344x768	16.096	128.771	1.191	8.053	7.786	3.882	156.682	20878	
+ref2va	8	5s	Omni（3图）	1344x768	4.292	34.333	1.285	1.316	2.733	2.936	42.884	20012	
+ref2va	8	10s	Omni（3图）	1344x768	7.806	62.448	1.254	1.310	5.198	3.854	75.062	20438	
+ref2va	8	15s	Omni（3图）	1344x768	12.508	100.060	1.251	1.305	7.728	4.536	116.880	20882	

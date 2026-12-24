@@ -1,0 +1,9 @@
+HTTP/1.1 100 Continue
+
+HTTP/1.1 500 Internal Server Error
+date: Tue, 22 Dec 2026 20:23:55 GMT
+server: uvicorn
+content-length: 683
+content-type: application/json
+vary: Origin
+

@@ -1,0 +1,8 @@
+[0;36m(DiffusionWorker_SP4 pid=32832)[0;0m [32mINFO[0m [90m12-23 10:24:10[0m [90m[pipeline_minimax_h3.py:1429][0m pre-fused FastH3 VSA: gates enabled (partition=fl2va, tile=64, sparsity=0.9)
+[0;36m(DiffusionWorker_SP5 pid=32833)[0;0m [32mINFO[0m [90m12-23 10:24:10[0m [90m[pipeline_minimax_h3.py:1429][0m pre-fused FastH3 VSA: gates enabled (partition=fl2va, tile=64, sparsity=0.9)
+[0;36m(DiffusionWorker_SP1 pid=32829)[0;0m [32mINFO[0m [90m12-23 10:24:10[0m [90m[pipeline_minimax_h3.py:1429][0m pre-fused FastH3 VSA: gates enabled (partition=fl2va, tile=64, sparsity=0.9)
+[0;36m(DiffusionWorker_SP3 pid=32831)[0;0m [32mINFO[0m [90m12-23 10:24:10[0m [90m[pipeline_minimax_h3.py:1429][0m pre-fused FastH3 VSA: gates enabled (partition=fl2va, tile=64, sparsity=0.9)
+[0;36m(DiffusionWorker_SP6 pid=32834)[0;0m [32mINFO[0m [90m12-23 10:24:10[0m [90m[pipeline_minimax_h3.py:1429][0m pre-fused FastH3 VSA: gates enabled (partition=fl2va, tile=64, sparsity=0.9)
+[0;36m(DiffusionWorker_SP0 pid=32828)[0;0m [32mINFO[0m [90m12-23 10:24:10[0m [90m[pipeline_minimax_h3.py:1429][0m pre-fused FastH3 VSA: gates enabled (partition=fl2va, tile=64, sparsity=0.9)
+[0;36m(DiffusionWorker_SP2 pid=32830)[0;0m [32mINFO[0m [90m12-23 10:24:10[0m [90m[pipeline_minimax_h3.py:1429][0m pre-fused FastH3 VSA: gates enabled (partition=fl2va, tile=64, sparsity=0.9)
+[0;36m(DiffusionWorker_SP7 pid=32835)[0;0m [32mINFO[0m [90m12-23 10:24:10[0m [90m[pipeline_minimax_h3.py:1429][0m pre-fused FastH3 VSA: gates enabled (partition=fl2va, tile=64, sparsity=0.9)

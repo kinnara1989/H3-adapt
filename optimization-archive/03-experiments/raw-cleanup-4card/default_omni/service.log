@@ -1,0 +1,704 @@
+== model=/mnt/nvme3n1/models/FastH3-Omni-8-Step-Fused/Ref2VA port=58131 gpus=4,5,6,7 nproc=4 sparsity=0.9
+== trace_dir=/mnt/nvme3n1/w00889129/H3-case/bench_20261215/cleanup_4card_20261223/default_omni/traces
+[W1223 09:01:26.666582427 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+[npu] contiguous KV patch not applied: No module named 'vllm_ascend.worker.v1'
+The kv-cache-dtype 'fp8' already exists and will be overwritten by handler <class 'vllm_ascend.core.kv_cache_dtype_handlers.Fp8AscendHandler'>.
+[0;36m(MainProcess pid=23055)[0;0m [32mINFO[0m [90m12-23 09:01:40[0m [90m[serve.py:369][0m Detected diffusion model: /mnt/nvme3n1/models/FastH3-Omni-8-Step-Fused/Ref2VA
+[0;36m(MainProcess pid=23055)[0;0m [32mINFO[0m [90m12-23 09:01:40[0m [90m[logo.py:52][0m        [97m█     █     █▄   ▄█[0m    [34m   ▄▀▀[38;5;208m▀▀▄ [0m[97m█▄   ▄█ █▄    █ ▀█▀ [0m
+[0;36m(MainProcess pid=23055)[0;0m [32mINFO[0m [90m12-23 09:01:40[0m [90m[logo.py:52][0m  [38;5;208m▄▄[0m [34m▄█[0m [97m█     █     █ ▀▄▀ █[0m[97m  ▄▄▄ [0m[34m █    [38;5;208m█ [0m[97m█ ▀▄▀ █ █ ▀▄  █  █  [0m
+[0;36m(MainProcess pid=23055)[0;0m [32mINFO[0m [90m12-23 09:01:40[0m [90m[logo.py:52][0m   [38;5;208m█[0m[34m▄█▀[0m [97m█     █     █     █[0m[97m      [0m[34m █    [38;5;208m█ [0m[97m█     █ █   ▀▄█  █  [0m
+[0;36m(MainProcess pid=23055)[0;0m [32mINFO[0m [90m12-23 09:01:40[0m [90m[logo.py:52][0m    [34m▀▀[0m  [97m▀▀▀▀▀ ▀▀▀▀▀ ▀     ▀[0m      [35m  ▀▀▀▀  [0m[97m▀     ▀ ▀     ▀ ▀▀▀ [0m
+[0;36m(MainProcess pid=23055)[0;0m [32mINFO[0m [90m12-23 09:01:40[0m [90m[logo.py:52][0m 
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:01:40[0m [90m[startup.py:38][0m vLLM server version 0.34.0, serving model /mnt/nvme3n1/models/FastH3-Omni-8-Step-Fused/Ref2VA
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:01:40[0m [90m[startup.py:96][0m non-default args: {'model_tag': '/mnt/nvme3n1/models/FastH3-Omni-8-Step-Fused/Ref2VA', 'host': '0.0.0.0', 'port': 58131, 'model': '/mnt/nvme3n1/models/FastH3-Omni-8-Step-Fused/Ref2VA', 'trust_remote_code': True, 'dtype': 'bfloat16', 'served_model_name': ['fasth3-omni'], 'profiler_config': ProfilerConfig(profiler='torch', torch_profiler_dir='/mnt/nvme3n1/w00889129/H3-case/bench_20261215/cleanup_4card_20261223/default_omni/traces', torch_profiler_activities=None, proton_profiler_dir='', proton_context='shadow', proton_data='tree', proton_backend=None, proton_mode=None, proton_hook=None, proton_output_format=None, proton_graph_attribution=False, torch_profiler_with_stack=False, torch_profiler_with_flops=False, torch_profiler_use_gzip=False, torch_profiler_dump_cuda_time_total=False, torch_profiler_record_shapes=False, torch_profiler_with_memory=False, capture_torch_profiler=False, detailed_trace_annotation=False, ignore_frontend=False, delay_iterations=0, max_iterations=0, warmup_iterations=0, active_iterations=5, wait_iterations=0)}
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:01:40[0m [90m[omni_base.py:217][0m [AsyncOmni] Initializing with model /mnt/nvme3n1/models/FastH3-Omni-8-Step-Fused/Ref2VA
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:01:40[0m [90m[omni_engine_base.py:206][0m [OmniEngine] Initializing with model /mnt/nvme3n1/models/FastH3-Omni-8-Step-Fused/Ref2VA
+[0;36m(APIServer pid=23055)[0;0m [33mWARNING[0m [90m12-23 09:01:40[0m [90m[warnings.py:112][0m /workspace/h3_omni_opt.cpziy25F/vllm_omni/config/omni_config.py:1664: FutureWarning: Diffusion config field 'diffusion_attention_backend' is deprecated; use 'diffusion_attention_config'.
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:01:40[0m [90m[config_factory.py:697][0m Resolved generic diffusion final_output_type='video' for model_class_name='MiniMaxH3Pipeline'.
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:01:40[0m [90m[omni_engine_base.py:368][0m [OmniEngine] Launching Orchestrator thread with 1 stages
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:01:40[0m [90m[stage_utils.py:178][0m Stage 0 logical-to-physical device mapping: 0->4, 1->5, 2->6, 3->7
+[W1223 09:01:41.433365497 OptionRegister.cpp:95] Warning: Current device only support allow_internal_format=False, the requested value True is invalid and has been reverted to False. (function operator())
+[0;36m(APIServer pid=23055)[0;0m [33mWARNING[0m [90m12-23 09:01:41[0m [90m[ring_globals.py:92][0m FlashInfer ring kernels are unavailable. Reason: No module named 'flashinfer'
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:01:41[0m [90m[multiproc_executor.py:381][0m Starting server...
+[W1223 09:01:43.242042983 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+[W1223 09:01:43.243072780 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+[W1223 09:01:43.245192654 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+[W1223 09:01:43.245583497 FunctionLoader.cpp:48] Warning: LD_PRELOAD detected, FunctionLoader prefers RTLD_DEFAULT for symbol resolution. (function operator())
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.13/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+[npu] contiguous KV patch not applied: No module named 'vllm_ascend.worker.v1'
+[npu] contiguous KV patch not applied: No module named 'vllm_ascend.worker.v1'
+[npu] contiguous KV patch not applied: No module named 'vllm_ascend.worker.v1'
+[npu] contiguous KV patch not applied: No module named 'vllm_ascend.worker.v1'
+FlashInfer ring kernels are unavailable. Reason: No module named 'flashinfer'
+FlashInfer ring kernels are unavailable. Reason: No module named 'flashinfer'
+FlashInfer ring kernels are unavailable. Reason: No module named 'flashinfer'
+FlashInfer ring kernels are unavailable. Reason: No module named 'flashinfer'
+[W1223 09:01:55.683404101 OptionRegister.cpp:95] Warning: Current device only support allow_internal_format=False, the requested value True is invalid and has been reverted to False. (function operator())
+[W1223 09:01:55.743844508 OptionRegister.cpp:95] Warning: Current device only support allow_internal_format=False, the requested value True is invalid and has been reverted to False. (function operator())
+[W1223 09:01:55.744356001 OptionRegister.cpp:95] Warning: Current device only support allow_internal_format=False, the requested value True is invalid and has been reverted to False. (function operator())
+[W1223 09:01:55.785854360 OptionRegister.cpp:95] Warning: Current device only support allow_internal_format=False, the requested value True is invalid and has been reverted to False. (function operator())
+[0;36m(DiffusionWorker pid=23222)[0;0m [32mINFO[0m [90m12-23 09:01:56[0m [90m[__init__.py:113][0m Registered model loader `<class 'vllm_ascend.model_loader.netloader.netloader.ModelNetLoaderElastic'>` with load format `netloader`
+[0;36m(DiffusionWorker pid=23222)[0;0m [32mINFO[0m [90m12-23 09:01:56[0m [90m[__init__.py:113][0m Registered model loader `<class 'vllm_ascend.model_loader.rfork.rfork_loader.RForkModelLoader'>` with load format `rfork`
+[0;36m(DiffusionWorker pid=23222)[0;0m [32mINFO[0m [90m12-23 09:01:56[0m [90m[diffusion_worker.py:1787][0m Worker 1 created result MessageQueue
+[0;36m(DiffusionWorker pid=23224)[0;0m [32mINFO[0m [90m12-23 09:01:56[0m [90m[__init__.py:113][0m Registered model loader `<class 'vllm_ascend.model_loader.netloader.netloader.ModelNetLoaderElastic'>` with load format `netloader`
+[0;36m(DiffusionWorker pid=23221)[0;0m [32mINFO[0m [90m12-23 09:01:56[0m [90m[__init__.py:113][0m Registered model loader `<class 'vllm_ascend.model_loader.netloader.netloader.ModelNetLoaderElastic'>` with load format `netloader`
+[0;36m(DiffusionWorker pid=23224)[0;0m [32mINFO[0m [90m12-23 09:01:56[0m [90m[__init__.py:113][0m Registered model loader `<class 'vllm_ascend.model_loader.rfork.rfork_loader.RForkModelLoader'>` with load format `rfork`
+[0;36m(DiffusionWorker pid=23221)[0;0m [32mINFO[0m [90m12-23 09:01:56[0m [90m[__init__.py:113][0m Registered model loader `<class 'vllm_ascend.model_loader.rfork.rfork_loader.RForkModelLoader'>` with load format `rfork`
+[0;36m(DiffusionWorker pid=23223)[0;0m [32mINFO[0m [90m12-23 09:01:56[0m [90m[__init__.py:113][0m Registered model loader `<class 'vllm_ascend.model_loader.netloader.netloader.ModelNetLoaderElastic'>` with load format `netloader`
+[0;36m(DiffusionWorker pid=23224)[0;0m [32mINFO[0m [90m12-23 09:01:56[0m [90m[diffusion_worker.py:1787][0m Worker 3 created result MessageQueue
+[0;36m(DiffusionWorker pid=23223)[0;0m [32mINFO[0m [90m12-23 09:01:56[0m [90m[__init__.py:113][0m Registered model loader `<class 'vllm_ascend.model_loader.rfork.rfork_loader.RForkModelLoader'>` with load format `rfork`
+[0;36m(DiffusionWorker pid=23221)[0;0m [32mINFO[0m [90m12-23 09:01:56[0m [90m[diffusion_worker.py:1787][0m Worker 0 created result MessageQueue
+[0;36m(DiffusionWorker pid=23223)[0;0m [32mINFO[0m [90m12-23 09:01:56[0m [90m[diffusion_worker.py:1787][0m Worker 2 created result MessageQueue
+[0;36m(DiffusionWorker pid=23222)[0;0m [32mINFO[0m [90m12-23 09:01:57[0m [90m[scheduler.py:354][0m Chunked prefill is enabled with max_num_batched_tokens=2048.
+[0;36m(DiffusionWorker pid=23222)[0;0m [32mINFO[0m [90m12-23 09:01:57[0m [90m[kernel.py:517][0m Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['native'])
+[0;36m(DiffusionWorker pid=23222)[0;0m [33mWARNING[0m [90m12-23 09:01:57[0m [90m[platform.py:634][0m Model config is missing. Skipping Ascend-specific config updates.
+[0;36m(DiffusionWorker pid=23222)[0;0m [32mINFO[0m [90m12-23 09:01:57[0m [90m[compilation.py:393][0m Enabled custom fusions: norm_quant, act_quant
+[0;36m(DiffusionWorker pid=23222)[0;0m [32mINFO[0m [90m12-23 09:01:57[0m [90m[diffusion_worker.py:600][0m Final IR op priority after setting vLLM-Omni overrides: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['native'])
+[0;36m(DiffusionWorker pid=23221)[0;0m [32mINFO[0m [90m12-23 09:01:57[0m [90m[scheduler.py:354][0m Chunked prefill is enabled with max_num_batched_tokens=2048.
+[0;36m(DiffusionWorker pid=23221)[0;0m [32mINFO[0m [90m12-23 09:01:57[0m [90m[kernel.py:517][0m Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['native'])
+[0;36m(DiffusionWorker pid=23221)[0;0m [33mWARNING[0m [90m12-23 09:01:57[0m [90m[platform.py:634][0m Model config is missing. Skipping Ascend-specific config updates.
+[0;36m(DiffusionWorker pid=23221)[0;0m [32mINFO[0m [90m12-23 09:01:57[0m [90m[compilation.py:393][0m Enabled custom fusions: norm_quant, act_quant
+[0;36m(DiffusionWorker pid=23221)[0;0m [32mINFO[0m [90m12-23 09:01:57[0m [90m[diffusion_worker.py:600][0m Final IR op priority after setting vLLM-Omni overrides: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['native'])
+[0;36m(DiffusionWorker pid=23224)[0;0m [32mINFO[0m [90m12-23 09:01:57[0m [90m[scheduler.py:354][0m Chunked prefill is enabled with max_num_batched_tokens=2048.
+[0;36m(DiffusionWorker pid=23224)[0;0m [32mINFO[0m [90m12-23 09:01:57[0m [90m[kernel.py:517][0m Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['native'])
+[0;36m(DiffusionWorker pid=23224)[0;0m [33mWARNING[0m [90m12-23 09:01:57[0m [90m[platform.py:634][0m Model config is missing. Skipping Ascend-specific config updates.
+[0;36m(DiffusionWorker pid=23224)[0;0m [32mINFO[0m [90m12-23 09:01:57[0m [90m[compilation.py:393][0m Enabled custom fusions: norm_quant, act_quant
+[0;36m(DiffusionWorker pid=23224)[0;0m [32mINFO[0m [90m12-23 09:01:57[0m [90m[diffusion_worker.py:600][0m Final IR op priority after setting vLLM-Omni overrides: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['native'])
+[0;36m(DiffusionWorker pid=23223)[0;0m [32mINFO[0m [90m12-23 09:01:57[0m [90m[scheduler.py:354][0m Chunked prefill is enabled with max_num_batched_tokens=2048.
+[0;36m(DiffusionWorker pid=23223)[0;0m [32mINFO[0m [90m12-23 09:01:57[0m [90m[kernel.py:517][0m Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['native'])
+[0;36m(DiffusionWorker pid=23223)[0;0m [33mWARNING[0m [90m12-23 09:01:57[0m [90m[platform.py:634][0m Model config is missing. Skipping Ascend-specific config updates.
+[0;36m(DiffusionWorker pid=23223)[0;0m [32mINFO[0m [90m12-23 09:01:57[0m [90m[compilation.py:393][0m Enabled custom fusions: norm_quant, act_quant
+[0;36m(DiffusionWorker pid=23223)[0;0m [32mINFO[0m [90m12-23 09:01:57[0m [90m[diffusion_worker.py:600][0m Final IR op priority after setting vLLM-Omni overrides: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['native'])
+[0;36m(DiffusionWorker pid=23222)[0;0m [33mWARNING[0m [90m12-23 09:01:58[0m [90m[patch_triton.py:69][0m NPU Triton causal_conv1d_update is unavailable (cannot import name 'causal_conv1d_update_npu' from 'vllm_ascend.ops.triton.mamba.causal_conv1d' (/vllm-workspace/vllm-ascend/vllm_ascend/ops/triton/mamba/causal_conv1d.py)); falling back to the PyTorch implementation, which syncs per request and therefore stalls ACL graph capture at decode-FULL.
+[0;36m(DiffusionWorker pid=23221)[0;0m [33mWARNING[0m [90m12-23 09:01:58[0m [90m[patch_triton.py:69][0m NPU Triton causal_conv1d_update is unavailable (cannot import name 'causal_conv1d_update_npu' from 'vllm_ascend.ops.triton.mamba.causal_conv1d' (/vllm-workspace/vllm-ascend/vllm_ascend/ops/triton/mamba/causal_conv1d.py)); falling back to the PyTorch implementation, which syncs per request and therefore stalls ACL graph capture at decode-FULL.
+[0;36m(DiffusionWorker pid=23224)[0;0m [33mWARNING[0m [90m12-23 09:01:58[0m [90m[patch_triton.py:69][0m NPU Triton causal_conv1d_update is unavailable (cannot import name 'causal_conv1d_update_npu' from 'vllm_ascend.ops.triton.mamba.causal_conv1d' (/vllm-workspace/vllm-ascend/vllm_ascend/ops/triton/mamba/causal_conv1d.py)); falling back to the PyTorch implementation, which syncs per request and therefore stalls ACL graph capture at decode-FULL.
+[0;36m(DiffusionWorker pid=23223)[0;0m [33mWARNING[0m [90m12-23 09:01:58[0m [90m[patch_triton.py:69][0m NPU Triton causal_conv1d_update is unavailable (cannot import name 'causal_conv1d_update_npu' from 'vllm_ascend.ops.triton.mamba.causal_conv1d' (/vllm-workspace/vllm-ascend/vllm_ascend/ops/triton/mamba/causal_conv1d.py)); falling back to the PyTorch implementation, which syncs per request and therefore stalls ACL graph capture at decode-FULL.
+[0;36m(DiffusionWorker pid=23222)[0;0m [32mINFO[0m [90m12-23 09:01:59[0m [90m[ascend_config.py:343][0m Dynamic EPLB is False
+[0;36m(DiffusionWorker pid=23222)[0;0m [32mINFO[0m [90m12-23 09:01:59[0m [90m[ascend_config.py:344][0m The number of redundant experts is 0
+[0;36m(DiffusionWorker pid=23222)[0;0m [32mINFO[0m [90m12-23 09:01:59[0m [90m[ascend_config.py:860][0m FlashComm1 is disabled. Using flashinfer_all2allv as the all2all backend.
+[0;36m(DiffusionWorker pid=23221)[0;0m [32mINFO[0m [90m12-23 09:01:59[0m [90m[ascend_config.py:343][0m Dynamic EPLB is False
+[0;36m(DiffusionWorker pid=23221)[0;0m [32mINFO[0m [90m12-23 09:01:59[0m [90m[ascend_config.py:344][0m The number of redundant experts is 0
+[0;36m(DiffusionWorker pid=23221)[0;0m [32mINFO[0m [90m12-23 09:01:59[0m [90m[ascend_config.py:860][0m FlashComm1 is disabled. Using flashinfer_all2allv as the all2all backend.
+[0;36m(DiffusionWorker pid=23224)[0;0m [32mINFO[0m [90m12-23 09:01:59[0m [90m[ascend_config.py:343][0m Dynamic EPLB is False
+[0;36m(DiffusionWorker pid=23224)[0;0m [32mINFO[0m [90m12-23 09:01:59[0m [90m[ascend_config.py:344][0m The number of redundant experts is 0
+[0;36m(DiffusionWorker pid=23224)[0;0m [32mINFO[0m [90m12-23 09:01:59[0m [90m[ascend_config.py:860][0m FlashComm1 is disabled. Using flashinfer_all2allv as the all2all backend.
+[0;36m(DiffusionWorker pid=23223)[0;0m [32mINFO[0m [90m12-23 09:01:59[0m [90m[ascend_config.py:343][0m Dynamic EPLB is False
+[0;36m(DiffusionWorker pid=23223)[0;0m [32mINFO[0m [90m12-23 09:01:59[0m [90m[ascend_config.py:344][0m The number of redundant experts is 0
+[0;36m(DiffusionWorker pid=23223)[0;0m [32mINFO[0m [90m12-23 09:01:59[0m [90m[ascend_config.py:860][0m FlashComm1 is disabled. Using flashinfer_all2allv as the all2all backend.
+[Gloo] Rank 0 is connected to 3 peer ranks. Expected number of connected peer ranks is : 3
+[Gloo] Rank 3 is connected to 3 peer ranks. Expected number of connected peer ranks is : 3
+[Gloo] Rank 1 is connected to 3 peer ranks. Expected number of connected peer ranks is : 3
+[Gloo] Rank 2 is connected to 3 peer ranks. Expected number of connected peer ranks is : 3
+[Gloo] Rank 0 is connected to 3 peer ranks. Expected number of connected peer ranks is : 3
+[Gloo] Rank 2 is connected to 3 peer ranks. Expected number of connected peer ranks is : 3
+[Gloo] Rank 1 is connected to 3 peer ranks. Expected number of connected peer ranks is : 3
+[Gloo] Rank 3 is connected to 3 peer ranks. Expected number of connected peer ranks is : 3
+[0;36m(DiffusionWorker pid=23221)[0;0m [32mINFO[0m [90m12-23 09:01:59[0m [90m[diffusion_worker.py:617][0m Worker 0: Initialized device and distributed environment.
+[0;36m(DiffusionWorker pid=23224)[0;0m [32mINFO[0m [90m12-23 09:01:59[0m [90m[diffusion_worker.py:617][0m Worker 3: Initialized device and distributed environment.
+[0;36m(DiffusionWorker pid=23222)[0;0m [32mINFO[0m [90m12-23 09:01:59[0m [90m[diffusion_worker.py:617][0m Worker 1: Initialized device and distributed environment.
+[0;36m(DiffusionWorker pid=23223)[0;0m [32mINFO[0m [90m12-23 09:01:59[0m [90m[diffusion_worker.py:617][0m Worker 2: Initialized device and distributed environment.
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[0;36m(DiffusionWorker pid=23224)[0;0m [32mINFO[0m [90m12-23 09:01:59[0m [90m[parallel_state.py:759][0m Building SP subgroups from explicit sp_group_ranks (sp_size=4, ulysses=4, ring=1, use_ulysses_low=True).
+[0;36m(DiffusionWorker pid=23223)[0;0m [32mINFO[0m [90m12-23 09:01:59[0m [90m[parallel_state.py:759][0m Building SP subgroups from explicit sp_group_ranks (sp_size=4, ulysses=4, ring=1, use_ulysses_low=True).
+[0;36m(DiffusionWorker pid=23222)[0;0m [32mINFO[0m [90m12-23 09:01:59[0m [90m[parallel_state.py:759][0m Building SP subgroups from explicit sp_group_ranks (sp_size=4, ulysses=4, ring=1, use_ulysses_low=True).
+[0;36m(DiffusionWorker pid=23221)[0;0m [32mINFO[0m [90m12-23 09:01:59[0m [90m[parallel_state.py:759][0m Building SP subgroups from explicit sp_group_ranks (sp_size=4, ulysses=4, ring=1, use_ulysses_low=True).
+[0;36m(DiffusionWorker pid=23224)[0;0m [32mINFO[0m [90m12-23 09:01:59[0m [90m[parallel_state.py:801][0m SP group details for rank 3: sp_group=[0, 1, 2, 3], ulysses_group=[0, 1, 2, 3], ring_group=[3]
+[0;36m(DiffusionWorker pid=23222)[0;0m [32mINFO[0m [90m12-23 09:01:59[0m [90m[parallel_state.py:801][0m SP group details for rank 1: sp_group=[0, 1, 2, 3], ulysses_group=[0, 1, 2, 3], ring_group=[1]
+[0;36m(DiffusionWorker pid=23223)[0;0m [32mINFO[0m [90m12-23 09:01:59[0m [90m[parallel_state.py:801][0m SP group details for rank 2: sp_group=[0, 1, 2, 3], ulysses_group=[0, 1, 2, 3], ring_group=[2]
+[0;36m(DiffusionWorker pid=23221)[0;0m [32mINFO[0m [90m12-23 09:01:59[0m [90m[parallel_state.py:801][0m SP group details for rank 0: sp_group=[0, 1, 2, 3], ulysses_group=[0, 1, 2, 3], ring_group=[0]
+[Gloo] Rank 0 is connected to 3 peer ranks. Expected number of connected peer ranks is : 3
+[Gloo] Rank 2 is connected to 3 peer ranks. Expected number of connected peer ranks is : 3
+[Gloo] Rank 1 is connected to 3 peer ranks. Expected number of connected peer ranks is : 3
+[Gloo] Rank 3 is connected to 3 peer ranks. Expected number of connected peer ranks is : 3
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:01:59[0m [90m[omni_torch_profiler.py:76][0m Omni torch profiling enabled. Traces will be saved to: /mnt/nvme3n1/w00889129/H3-case/bench_20261215/cleanup_4card_20261223/default_omni/traces
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:02:00[0m [90m[selector.py:84][0m Resolved diffusion attention backend 'FASTVIDEO_VSA' for role='minimax_h3.token_refiner' (role_category='self') via attention_config.default
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:02:00[0m [90m[selector.py:84][0m Resolved diffusion attention backend 'FASTVIDEO_VSA' for role='minimax_h3.token_refiner' (role_category='self') via attention_config.default
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:02:00[0m [90m[selector.py:93][0m Resolved diffusion attention backend 'FASTVIDEO_VSA' for role='self' via attention_config.default
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:02:00[0m [90m[selector.py:93][0m Resolved diffusion attention backend 'FASTVIDEO_VSA' for role='self' via attention_config.default
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:02:00[0m [90m[selector.py:84][0m Resolved diffusion attention backend 'FASTVIDEO_VSA' for role='minimax_h3.token_refiner' (role_category='self') via attention_config.default
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:02:00[0m [90m[selector.py:93][0m Resolved diffusion attention backend 'FASTVIDEO_VSA' for role='self' via attention_config.default
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:02:00[0m [90m[selector.py:84][0m Resolved diffusion attention backend 'FASTVIDEO_VSA' for role='minimax_h3.token_refiner' (role_category='self') via attention_config.default
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:02:00[0m [90m[selector.py:93][0m Resolved diffusion attention backend 'FASTVIDEO_VSA' for role='self' via attention_config.default
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:02:00[0m [90m[pipeline_minimax_h3.py:1429][0m pre-fused FastH3 VSA: gates enabled (partition=ref2va, tile=128, sparsity=0.9)
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:02:00[0m [90m[pipeline_minimax_h3.py:1429][0m pre-fused FastH3 VSA: gates enabled (partition=ref2va, tile=128, sparsity=0.9)
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:02:00[0m [90m[pipeline_minimax_h3.py:1429][0m pre-fused FastH3 VSA: gates enabled (partition=ref2va, tile=128, sparsity=0.9)
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:02:00[0m [90m[pipeline_minimax_h3.py:1429][0m pre-fused FastH3 VSA: gates enabled (partition=ref2va, tile=128, sparsity=0.9)
+[Gloo] Rank 0 is connected to 3 peer ranks. Expected number of connected peer ranks is : 3
+[Gloo] Rank 1 is connected to 3 peer ranks. Expected number of connected peer ranks is : 3
+[Gloo] Rank 3 is connected to 3 peer ranks. Expected number of connected peer ranks is : 3
+[Gloo] Rank 2 is connected to 3 peer ranks. Expected number of connected peer ranks is : 3
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:02:05[0m [90m[encoder.py:1201][0m MiniMax H3 Qwen3-VL encoder: 50 retained decoder layers, text_encoder_tp_size=4, vision replicated
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:02:05[0m [90m[encoder.py:1201][0m MiniMax H3 Qwen3-VL encoder: 50 retained decoder layers, text_encoder_tp_size=4, vision replicated
+The config attributes {'vae_ratio': 16, 'vae_ratio_t': 4} were passed to AutoencoderKLLegacy, but are not expected and will be ignored. Please verify your config.json configuration file.
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:02:05[0m [90m[encoder.py:1201][0m MiniMax H3 Qwen3-VL encoder: 50 retained decoder layers, text_encoder_tp_size=4, vision replicated
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:02:05[0m [90m[encoder.py:1201][0m MiniMax H3 Qwen3-VL encoder: 50 retained decoder layers, text_encoder_tp_size=4, vision replicated
+There are modules in ViT3DDecoder that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:02:39[0m [90m[vae_temporal.py:280][0m MiniMax-H3 VAE encode_temporal tail-padding patch installed
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:02:39[0m [90m[vae_temporal.py:289][0m MiniMax-H3 VAE streaming uint8 decode patch installed
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:02:39[0m [90m[vae_temporal.py:280][0m MiniMax-H3 VAE encode_temporal tail-padding patch installed
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:02:39[0m [90m[vae_temporal.py:289][0m MiniMax-H3 VAE streaming uint8 decode patch installed
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:02:40[0m [90m[vae_temporal.py:280][0m MiniMax-H3 VAE encode_temporal tail-padding patch installed
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:02:40[0m [90m[vae_temporal.py:289][0m MiniMax-H3 VAE streaming uint8 decode patch installed
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:02:40[0m [90m[vae_temporal.py:280][0m MiniMax-H3 VAE encode_temporal tail-padding patch installed
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:02:40[0m [90m[vae_temporal.py:289][0m MiniMax-H3 VAE streaming uint8 decode patch installed
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:02:49[0m [90m[registry.py:740][0m Applying sequence parallelism to MiniMaxH3DiTModel (transformer) (sp_size=4, ulysses=4, ring=1, allgather=1)
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:02:49[0m [90m[registry.py:740][0m Applying sequence parallelism to MiniMaxH3DiTModel (transformer) (sp_size=4, ulysses=4, ring=1, allgather=1)
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:02:49[0m [90m[host_weight_plan.py:207][0m Indexed 585 runtime tensor names from 585 checkpoint keys for checkpoint preflight
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:02:49[0m [90m[diffusers_loader.py:914][0m DLO direct checkpoint mmap unavailable; using ordinary loader: dtype mismatch for 'transformer.video_patch_proj.weight': checkpoint=BF16, transformed=torch.bfloat16, runtime=torch.float32
+Multi-thread loading shards:   0% Completed | 0/13 [00:00<?, ?it/s]
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:02:49[0m [90m[host_weight_plan.py:207][0m Indexed 585 runtime tensor names from 585 checkpoint keys for checkpoint preflight
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:02:49[0m [90m[diffusers_loader.py:914][0m DLO direct checkpoint mmap unavailable; using ordinary loader: dtype mismatch for 'transformer.video_patch_proj.weight': checkpoint=BF16, transformed=torch.bfloat16, runtime=torch.float32
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:02:49[0m [90m[registry.py:740][0m Applying sequence parallelism to MiniMaxH3DiTModel (transformer) (sp_size=4, ulysses=4, ring=1, allgather=1)
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:02:49[0m [90m[host_weight_plan.py:207][0m Indexed 585 runtime tensor names from 585 checkpoint keys for checkpoint preflight
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:02:49[0m [90m[diffusers_loader.py:914][0m DLO direct checkpoint mmap unavailable; using ordinary loader: dtype mismatch for 'transformer.video_patch_proj.weight': checkpoint=BF16, transformed=torch.bfloat16, runtime=torch.float32
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:02:50[0m [90m[registry.py:740][0m Applying sequence parallelism to MiniMaxH3DiTModel (transformer) (sp_size=4, ulysses=4, ring=1, allgather=1)
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:02:50[0m [90m[host_weight_plan.py:207][0m Indexed 585 runtime tensor names from 585 checkpoint keys for checkpoint preflight
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:02:50[0m [90m[diffusers_loader.py:914][0m DLO direct checkpoint mmap unavailable; using ordinary loader: dtype mismatch for 'transformer.video_patch_proj.weight': checkpoint=BF16, transformed=torch.bfloat16, runtime=torch.float32
+Multi-thread loading shards:   8% Completed | 1/13 [00:01<00:13,  1.17s/it]
+Multi-thread loading shards:  15% Completed | 2/13 [00:02<00:13,  1.26s/it]
+Multi-thread loading shards:  23% Completed | 3/13 [00:03<00:12,  1.28s/it]
+Multi-thread loading shards:  31% Completed | 4/13 [00:05<00:13,  1.53s/it]
+Multi-thread loading shards:  38% Completed | 5/13 [00:07<00:13,  1.65s/it]
+Multi-thread loading shards:  46% Completed | 6/13 [00:11<00:17,  2.43s/it]
+Multi-thread loading shards:  54% Completed | 7/13 [00:15<00:17,  2.96s/it]
+Multi-thread loading shards:  62% Completed | 8/13 [00:19<00:16,  3.37s/it]
+Multi-thread loading shards:  69% Completed | 9/13 [00:24<00:14,  3.64s/it]
+Multi-thread loading shards:  77% Completed | 10/13 [00:27<00:11,  3.69s/it]
+Multi-thread loading shards:  85% Completed | 11/13 [00:32<00:07,  3.90s/it]
+Multi-thread loading shards:  92% Completed | 12/13 [00:36<00:04,  4.15s/it]
+Multi-thread loading shards: 100% Completed | 13/13 [00:37<00:00,  3.13s/it]
+Multi-thread loading shards: 100% Completed | 13/13 [00:37<00:00,  2.90s/it]
+
+Multi-thread loading shards:   0% Completed | 0/14 [00:00<?, ?it/s]
+Multi-thread loading shards:   7% Completed | 1/14 [00:01<00:14,  1.10s/it]
+Multi-thread loading shards:  14% Completed | 2/14 [00:01<00:10,  1.19it/s]
+Multi-thread loading shards:  21% Completed | 3/14 [00:02<00:08,  1.31it/s]
+Multi-thread loading shards:  29% Completed | 4/14 [00:03<00:06,  1.43it/s]
+Multi-thread loading shards:  36% Completed | 5/14 [00:03<00:05,  1.55it/s]
+Multi-thread loading shards:  43% Completed | 6/14 [00:04<00:04,  1.63it/s]
+Multi-thread loading shards:  50% Completed | 7/14 [00:04<00:04,  1.71it/s]
+Multi-thread loading shards:  57% Completed | 8/14 [00:05<00:03,  1.94it/s]
+Multi-thread loading shards:  64% Completed | 9/14 [00:05<00:02,  2.04it/s]
+Multi-thread loading shards:  71% Completed | 10/14 [00:05<00:01,  2.12it/s]
+Multi-thread loading shards:  86% Completed | 12/14 [00:06<00:00,  3.43it/s]
+Multi-thread loading shards: 100% Completed | 14/14 [00:06<00:00,  4.59it/s]
+Multi-thread loading shards: 100% Completed | 14/14 [00:06<00:00,  2.23it/s]
+
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:03:33[0m [90m[diffusers_loader.py:1240][0m Loading weights took 44.08 seconds
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:03:33[0m [90m[diffusion_model_runner.py:448][0m Model loading took 5.7500 GiB and 93.923433 seconds
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:03:33[0m [90m[diffusion_model_runner.py:454][0m Model runner: Model loaded successfully.
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:03:34[0m [90m[__init__.py:179][0m Enabling offloader backend: DistributedLayerwiseOffloadBackend
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:03:34[0m [90m[distributed_layerwise_backend.py:1545][0m Distributed layerwise offload: DP=1, using SP group (world_size=4) for weight sharding
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:03:34[0m [90m[distributed_layerwise_backend.py:1554][0m Distributed layerwise offload: dp_size=4, rank_in_group=3, global_rank=3, group_ranks=[0, 1, 2, 3]
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:03:34[0m [90m[diffusion_model_runner.py:448][0m Model loading took 5.7500 GiB and 93.978529 seconds
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:03:34[0m [90m[diffusion_model_runner.py:454][0m Model runner: Model loaded successfully.
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:03:34[0m [90m[distributed_layerwise_backend.py:1837][0m DLO is using host tensors materialized by the ordinary loader
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:03:34[0m [90m[__init__.py:179][0m Enabling offloader backend: DistributedLayerwiseOffloadBackend
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:03:34[0m [90m[distributed_layerwise_backend.py:1545][0m Distributed layerwise offload: DP=1, using SP group (world_size=4) for weight sharding
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:03:34[0m [90m[distributed_layerwise_backend.py:1554][0m Distributed layerwise offload: dp_size=4, rank_in_group=0, global_rank=0, group_ranks=[0, 1, 2, 3]
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:03:34[0m [90m[distributed_layerwise_backend.py:1837][0m DLO is using host tensors materialized by the ordinary loader
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:03:34[0m [90m[diffusion_model_runner.py:448][0m Model loading took 5.7500 GiB and 94.139218 seconds
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:03:34[0m [90m[diffusion_model_runner.py:454][0m Model runner: Model loaded successfully.
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:03:34[0m [90m[__init__.py:179][0m Enabling offloader backend: DistributedLayerwiseOffloadBackend
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:03:34[0m [90m[distributed_layerwise_backend.py:1545][0m Distributed layerwise offload: DP=1, using SP group (world_size=4) for weight sharding
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:03:34[0m [90m[distributed_layerwise_backend.py:1554][0m Distributed layerwise offload: dp_size=4, rank_in_group=1, global_rank=1, group_ranks=[0, 1, 2, 3]
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:03:34[0m [90m[distributed_layerwise_backend.py:1837][0m DLO is using host tensors materialized by the ordinary loader
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:03:36[0m [90m[diffusion_model_runner.py:448][0m Model loading took 5.7500 GiB and 96.196849 seconds
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:03:36[0m [90m[diffusion_model_runner.py:454][0m Model runner: Model loaded successfully.
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:03:36[0m [90m[__init__.py:179][0m Enabling offloader backend: DistributedLayerwiseOffloadBackend
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:03:36[0m [90m[distributed_layerwise_backend.py:1545][0m Distributed layerwise offload: DP=1, using SP group (world_size=4) for weight sharding
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:03:36[0m [90m[distributed_layerwise_backend.py:1554][0m Distributed layerwise offload: dp_size=4, rank_in_group=2, global_rank=2, group_ranks=[0, 1, 2, 3]
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:03:36[0m [90m[distributed_layerwise_backend.py:1837][0m DLO is using host tensors materialized by the ordinary loader
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:03:37[0m [90m[distributed_layerwise_backend.py:1650][0m Enabled rank-local DLO transfer for text encoder text_encoder (77 blocks across 2 stacks, group_size=1)
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:03:37[0m [90m[distributed_layerwise_backend.py:1650][0m Enabled rank-local DLO transfer for text encoder text_encoder (77 blocks across 2 stacks, group_size=1)
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:03:37[0m [90m[component_utils.py:153][0m Prepared text_encoder for pipeline-managed staged offload
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:03:37[0m [90m[distributed_layerwise_backend.py:1650][0m Enabled rank-local DLO transfer for text encoder text_encoder (77 blocks across 2 stacks, group_size=1)
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:03:37[0m [90m[component_utils.py:153][0m Prepared text_encoder for pipeline-managed staged offload
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:03:37[0m [90m[component_utils.py:153][0m Prepared text_encoder for pipeline-managed staged offload
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:03:37[0m [90m[component_utils.py:153][0m Prepared video_vae for pipeline-managed staged offload
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:03:38[0m [90m[component_utils.py:153][0m Prepared video_vae for pipeline-managed staged offload
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:03:38[0m [90m[component_utils.py:153][0m Prepared audio_vae for pipeline-managed staged offload
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:03:38[0m [90m[distributed_layerwise_backend.py:1849][0m Applying distributed layer-wise offloading on ['transformer']
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:03:38[0m [90m[component_utils.py:84][0m Applying hooks on transformer (MiniMaxH3DiTModel)
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:03:38[0m [90m[distributed_layerwise_backend.py:1663][0m Distributed layerwise offload for submodule 'transformer.token_refiner.blocks' (2 blocks, 1470 MB total, group_size=4)
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:03:38[0m [90m[component_utils.py:153][0m Prepared audio_vae for pipeline-managed staged offload
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:03:38[0m [90m[distributed_layerwise_backend.py:1849][0m Applying distributed layer-wise offloading on ['transformer']
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:03:38[0m [90m[component_utils.py:84][0m Applying hooks on transformer (MiniMaxH3DiTModel)
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:03:38[0m [90m[distributed_layerwise_backend.py:1663][0m Distributed layerwise offload for submodule 'transformer.token_refiner.blocks' (2 blocks, 1470 MB total, group_size=4)
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:03:38[0m [90m[component_utils.py:153][0m Prepared video_vae for pipeline-managed staged offload
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:03:38[0m [90m[component_utils.py:153][0m Prepared audio_vae for pipeline-managed staged offload
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:03:38[0m [90m[distributed_layerwise_backend.py:1849][0m Applying distributed layer-wise offloading on ['transformer']
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:03:38[0m [90m[component_utils.py:84][0m Applying hooks on transformer (MiniMaxH3DiTModel)
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:03:38[0m [90m[distributed_layerwise_backend.py:1663][0m Distributed layerwise offload for submodule 'transformer.token_refiner.blocks' (2 blocks, 1470 MB total, group_size=4)
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:03:39[0m [90m[distributed_layerwise_backend.py:1650][0m Enabled rank-local DLO transfer for text encoder text_encoder (77 blocks across 2 stacks, group_size=1)
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:03:39[0m [90m[component_utils.py:153][0m Prepared text_encoder for pipeline-managed staged offload
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:03:40[0m [90m[component_utils.py:153][0m Prepared video_vae for pipeline-managed staged offload
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:03:40[0m [90m[component_utils.py:153][0m Prepared audio_vae for pipeline-managed staged offload
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:03:40[0m [90m[distributed_layerwise_backend.py:1849][0m Applying distributed layer-wise offloading on ['transformer']
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:03:40[0m [90m[component_utils.py:84][0m Applying hooks on transformer (MiniMaxH3DiTModel)
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:03:40[0m [90m[distributed_layerwise_backend.py:1663][0m Distributed layerwise offload for submodule 'transformer.token_refiner.blocks' (2 blocks, 1470 MB total, group_size=4)
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:03:43[0m [90m[distributed_layerwise_backend.py:2180][0m Allocated 2 shared device buffers (max block size: {'torch.bfloat16': '1304.8MB'})
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:03:43[0m [90m[distributed_layerwise_backend.py:2258][0m Allocated 2 shared shard buffers (max shard size: {'torch.bfloat16': '32.0MB'})
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:03:43[0m [90m[distributed_layerwise_backend.py:1950][0m Distributed layer-wise offloading enabled on 129 blocks across 4 group(s), transfers={dit: allgather}, unified shared_buffers=2
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [33mWARNING[0m [90m12-23 09:03:43[0m [90m[diffusion_model_runner.py:494][0m Model runner: Platform npu does not support torch inductor, skipping torch.compile.
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:03:43[0m [90m[diffusion_model_runner.py:542][0m Model runner: Initialization complete.
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [33mWARNING[0m [90m12-23 09:03:44[0m [90m[gpu_memory_utils.py:88][0m NVML init failed, will use profiling fallback: NVML Shared Library Not Found
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:03:44[0m [90m[manager.py:219][0m Initializing LoRAManager: device=npu:3, dtype=torch.bfloat16, max_cached_adapters=1, static_lora_path=None
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:03:44[0m [90m[diffusion_worker.py:545][0m Worker 3: Initialization complete.
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:03:44[0m [90m[diffusion_worker.py:2393][0m Worker 3: Scheduler loop started.
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:03:44[0m [90m[diffusion_worker.py:2220][0m Worker 3 ready to receive requests via shared memory
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:03:44[0m [90m[distributed_layerwise_backend.py:2180][0m Allocated 2 shared device buffers (max block size: {'torch.bfloat16': '1304.8MB'})
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:03:44[0m [90m[distributed_layerwise_backend.py:2258][0m Allocated 2 shared shard buffers (max shard size: {'torch.bfloat16': '32.0MB'})
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:03:44[0m [90m[distributed_layerwise_backend.py:1950][0m Distributed layer-wise offloading enabled on 129 blocks across 4 group(s), transfers={dit: allgather}, unified shared_buffers=2
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:03:44[0m [90m[distributed_layerwise_backend.py:2180][0m Allocated 2 shared device buffers (max block size: {'torch.bfloat16': '1304.8MB'})
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:03:44[0m [90m[distributed_layerwise_backend.py:2258][0m Allocated 2 shared shard buffers (max shard size: {'torch.bfloat16': '32.0MB'})
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:03:44[0m [90m[distributed_layerwise_backend.py:1950][0m Distributed layer-wise offloading enabled on 129 blocks across 4 group(s), transfers={dit: allgather}, unified shared_buffers=2
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [33mWARNING[0m [90m12-23 09:03:44[0m [90m[diffusion_model_runner.py:494][0m Model runner: Platform npu does not support torch inductor, skipping torch.compile.
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:03:44[0m [90m[diffusion_model_runner.py:542][0m Model runner: Initialization complete.
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [33mWARNING[0m [90m12-23 09:03:44[0m [90m[diffusion_model_runner.py:494][0m Model runner: Platform npu does not support torch inductor, skipping torch.compile.
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:03:44[0m [90m[diffusion_model_runner.py:542][0m Model runner: Initialization complete.
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [33mWARNING[0m [90m12-23 09:03:44[0m [90m[gpu_memory_utils.py:88][0m NVML init failed, will use profiling fallback: NVML Shared Library Not Found
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:03:44[0m [90m[manager.py:219][0m Initializing LoRAManager: device=npu:0, dtype=torch.bfloat16, max_cached_adapters=1, static_lora_path=None
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:03:44[0m [90m[diffusion_worker.py:545][0m Worker 0: Initialization complete.
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:03:44[0m [90m[diffusion_worker.py:2393][0m Worker 0: Scheduler loop started.
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:03:44[0m [90m[diffusion_worker.py:2220][0m Worker 0 ready to receive requests via shared memory
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [33mWARNING[0m [90m12-23 09:03:45[0m [90m[gpu_memory_utils.py:88][0m NVML init failed, will use profiling fallback: NVML Shared Library Not Found
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:03:45[0m [90m[manager.py:219][0m Initializing LoRAManager: device=npu:1, dtype=torch.bfloat16, max_cached_adapters=1, static_lora_path=None
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:03:45[0m [90m[diffusion_worker.py:545][0m Worker 1: Initialization complete.
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:03:45[0m [90m[diffusion_worker.py:2393][0m Worker 1: Scheduler loop started.
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:03:45[0m [90m[diffusion_worker.py:2220][0m Worker 1 ready to receive requests via shared memory
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:03:46[0m [90m[distributed_layerwise_backend.py:2180][0m Allocated 2 shared device buffers (max block size: {'torch.bfloat16': '1304.8MB'})
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:03:46[0m [90m[distributed_layerwise_backend.py:2258][0m Allocated 2 shared shard buffers (max shard size: {'torch.bfloat16': '32.0MB'})
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:03:46[0m [90m[distributed_layerwise_backend.py:1950][0m Distributed layer-wise offloading enabled on 129 blocks across 4 group(s), transfers={dit: allgather}, unified shared_buffers=2
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [33mWARNING[0m [90m12-23 09:03:46[0m [90m[diffusion_model_runner.py:494][0m Model runner: Platform npu does not support torch inductor, skipping torch.compile.
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:03:46[0m [90m[diffusion_model_runner.py:542][0m Model runner: Initialization complete.
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [33mWARNING[0m [90m12-23 09:03:47[0m [90m[gpu_memory_utils.py:88][0m NVML init failed, will use profiling fallback: NVML Shared Library Not Found
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:03:47[0m [90m[manager.py:219][0m Initializing LoRAManager: device=npu:2, dtype=torch.bfloat16, max_cached_adapters=1, static_lora_path=None
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:03:47[0m [90m[diffusion_worker.py:545][0m Worker 2: Initialization complete.
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:03:47[0m [90m[diffusion_worker.py:2393][0m Worker 2: Scheduler loop started.
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:03:47[0m [90m[diffusion_worker.py:2220][0m Worker 2 ready to receive requests via shared memory
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:47[0m [90m[multiproc_executor.py:953][0m Async result pump started for 4 worker queue(s)
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:47[0m [90m[diffusion_engine.py:519][0m [RequestBatch] engine init max_num_seqs=1 max_wait_ms=0.0
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:47[0m [90m[diffusion_engine.py:2045][0m Skipping dummy warmup run (num_frames=0)
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:47[0m [90m[inline_stage_diffusion_client.py:83][0m [InlineStageDiffusionClient] stage-0 [rep-0] initialized inline (max_num_seqs=1)
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:47[0m [90m[stage_runtime.py:1452][0m [StageRuntime] Stage 0 replica 0 initialized (diffusion)
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:47[0m [90m[orchestrator.py:620][0m [Orchestrator] Starting event loop
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:47[0m [90m[orchestrator.py:1586][0m [Orchestrator] Event-driven orchestration loop enabled (VLLM_OMNI_EVENT_DRIVEN_ORCH): 0 LLM replica readers, 1 diffusion pollers
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:47[0m [90m[omni_engine_base.py:401][0m [OmniEngine] Orchestrator ready with 1 stages
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:47[0m [90m[omni_base.py:238][0m [AsyncOmni] AsyncOmniEngine initialized in 126.54 seconds
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:47[0m [90m[omni_base.py:257][0m [AsyncOmni] Initialized with 1 stages for model /mnt/nvme3n1/models/FastH3-Omni-8-Step-Fused/Ref2VA
+[0;36m(APIServer pid=23055)[0;0m [33mWARNING[0m [90m12-23 09:03:47[0m [90m[api_router.py:63][0m Profiler with mode 'torch' is enabled in the API server. This should ONLY be used for local development!
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[api_server.py:1035][0m Detected diffusion mode (1 diffusion stage(s))
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[api_server.py:1041][0m Supported tasks: {'x2v'}
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[serving_video.py:185][0m Video response frame conversion pool configured: workers=8
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[serving.py:108][0m Robot OpenPI serving disabled for model fasth3-omni
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[api_server.py:1159][0m Pure diffusion API server initialized for model: fasth3-omni
+[0;36m(APIServer pid=23055)[0;0m [33mWARNING[0m [90m12-23 09:03:48[0m [90m[api_server.py:518][0m Profiler endpoints are enabled. This should ONLY be used for local development!
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[api_server.py:543][0m Starting vLLM API server (pure diffusion mode) on http://0.0.0.0:58131
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:188][0m Available routes are:
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /openapi.json, Methods: HEAD, GET
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /docs, Methods: HEAD, GET
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /docs/oauth2-redirect, Methods: HEAD, GET
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /redoc, Methods: HEAD, GET
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /load, Methods: GET
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /version, Methods: GET
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /kv_event_sources, Methods: GET
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /metrics, Methods: GET
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /set_metrics_level, Methods: POST
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /v1/systemone, Methods: POST
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /v1/decisions, Methods: POST
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /ping, Methods: GET
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /ping, Methods: POST
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /invocations, Methods: POST
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /v1/chat/completions, Methods: POST
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /v1/chat/completions/batch, Methods: POST
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /v1/audio/speech, Methods: POST
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /v1/audio/speech/batch, Methods: POST
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /v1/audio/generate, Methods: POST
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /v1/audio/voices, Methods: GET
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /v1/audio/voices, Methods: POST
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /v1/audio/voices/{name}, Methods: DELETE
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /v1/realtime/sessions, Methods: POST
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /v1/realtime/sessions/{session_id}/step, Methods: POST
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /v1/realtime/sessions/{session_id}/reset, Methods: POST
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /v1/realtime/sessions/{session_id}/close, Methods: POST
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /v1/realtime/sessions/{session_id}/status, Methods: GET
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /health, Methods: GET
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /v1/models, Methods: GET
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /v1/images/generations, Methods: POST
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /v1/images/edits, Methods: POST
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /v1/images/segmentations, Methods: POST
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /v1/videos/segmentations, Methods: POST
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /v1/videos/depth, Methods: POST
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /v1/videos, Methods: POST
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /v1/videos/sync, Methods: POST
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /v1/videos, Methods: GET
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /v1/videos/{video_id}, Methods: GET
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /v1/videos/{video_id}, Methods: DELETE
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /v1/videos/{video_id}/content, Methods: GET
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /v1/omni/sleep, Methods: POST
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /v1/omni/wakeup, Methods: POST
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /v1/run, Methods: POST
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /start_profile, Methods: POST
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:197][0m Route: /stop_profile, Methods: POST
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:208][0m Route: /v1/audio/speech/stream, Endpoint: streaming_speech
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:208][0m Route: /v1/video/chat/stream, Endpoint: streaming_video_chat
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:208][0m Route: /v1/realtime/video, Endpoint: streaming_video_output
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:208][0m Route: /v1/realtime, Endpoint: realtime_websocket
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:208][0m Route: /v1/duplex, Endpoint: duplex_websocket
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:48[0m [90m[launcher.py:208][0m Route: /v1/realtime/robot/openpi, Endpoint: realtime_robot_openpi
+INFO:     Started server process [23055]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:37538 - "GET /health HTTP/1.1" 200 OK
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:49[0m [90m[helpers.py:1245][0m Video generation handler: OmniOpenAIServingVideo
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:50[0m [90m[serving_video.py:534][0m Boundary ratio parse: request=None gen_params=None
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:50[0m [90m[serving_video.py:581][0m Applied extra_params: {'task': 'ref2va', 'preencode_mp4': True}
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:03:50[0m [90m[serving_video.py:590][0m Video sampling params: steps=8 guidance=1.0 guidance_2=None seed=48
+[rank3]:[W1223 09:03:55.030374680 TensorFactories.cpp:437] Warning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (function operator())
+[rank1]:[W1223 09:03:55.048099869 TensorFactories.cpp:437] Warning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (function operator())
+[rank2]:[W1223 09:03:55.059330264 TensorFactories.cpp:437] Warning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (function operator())
+[rank0]:[W1223 09:03:55.066071510 TensorFactories.cpp:437] Warning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (function operator())
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:03:56[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.encode_prompt took 3.645071s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:03:56[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.encode_prompt took 3.646474s
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:03:56[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.encode_prompt took 3.644856s
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:03:56[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.encode_prompt took 3.645125s
+There are modules in ViT3DDecoder that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:03:57[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline._encode_local_media took 1.144072s
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:03:57[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline._encode_local_media took 1.144041s
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:03:57[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline._encode_local_media took 1.143650s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:03:57[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline._encode_local_media took 1.142600s
+  0%|          | 0/8 [00:00<?, ?it/s][0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [33mWARNING[0m [90m12-23 09:03:58[0m [90m[h3_head_chunk_overlap.py:36][0m FastH3 head-chunk overlap skipped: parallel strategy is 'none'
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [33mWARNING[0m [90m12-23 09:03:58[0m [90m[h3_head_chunk_overlap.py:36][0m FastH3 head-chunk overlap skipped: parallel strategy is 'none'
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [33mWARNING[0m [90m12-23 09:03:58[0m [90m[h3_head_chunk_overlap.py:36][0m FastH3 head-chunk overlap skipped: parallel strategy is 'none'
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [33mWARNING[0m [90m12-23 09:03:58[0m [90m[h3_head_chunk_overlap.py:36][0m FastH3 head-chunk overlap skipped: parallel strategy is 'none'
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [33mWARNING[0m [90m12-23 09:03:58[0m [90m[h3_head_chunk_overlap.py:1248][0m FastH3 uneven-chunk attention active: world=4 heads=56 counts=[14, 14, 14, 14] chunks=([7, 7, 7, 7], [7, 7, 7, 7]) rank=3 own=(7, 7) s_local=12576 defer_gate=True
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [33mWARNING[0m [90m12-23 09:03:58[0m [90m[h3_head_chunk_overlap.py:1248][0m FastH3 uneven-chunk attention active: world=4 heads=56 counts=[14, 14, 14, 14] chunks=([7, 7, 7, 7], [7, 7, 7, 7]) rank=2 own=(7, 7) s_local=12576 defer_gate=True
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [33mWARNING[0m [90m12-23 09:03:58[0m [90m[h3_head_chunk_overlap.py:1248][0m FastH3 uneven-chunk attention active: world=4 heads=56 counts=[14, 14, 14, 14] chunks=([7, 7, 7, 7], [7, 7, 7, 7]) rank=1 own=(7, 7) s_local=12576 defer_gate=True
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [33mWARNING[0m [90m12-23 09:03:58[0m [90m[h3_head_chunk_overlap.py:1248][0m FastH3 uneven-chunk attention active: world=4 heads=56 counts=[14, 14, 14, 14] chunks=([7, 7, 7, 7], [7, 7, 7, 7]) rank=0 own=(7, 7) s_local=12576 defer_gate=True
+[rank2]:[W1223 09:03:59.430412547 ArgSortKernelNpuOpApi.cpp:25] Warning: Warning: kernel [ArgSort] can not support dtype int32 or int64 on AiCore, Now this kernel is running on AiCpu.If you are more concerned about high-performance execution,please cast dtype to float32. (function operator())
+[rank3]:[W1223 09:03:59.434527045 ArgSortKernelNpuOpApi.cpp:25] Warning: Warning: kernel [ArgSort] can not support dtype int32 or int64 on AiCore, Now this kernel is running on AiCpu.If you are more concerned about high-performance execution,please cast dtype to float32. (function operator())
+[rank1]:[W1223 09:03:59.437590885 ArgSortKernelNpuOpApi.cpp:25] Warning: Warning: kernel [ArgSort] can not support dtype int32 or int64 on AiCore, Now this kernel is running on AiCpu.If you are more concerned about high-performance execution,please cast dtype to float32. (function operator())
+[rank0]:[W1223 09:03:59.437938858 ArgSortKernelNpuOpApi.cpp:25] Warning: Warning: kernel [ArgSort] can not support dtype int32 or int64 on AiCore, Now this kernel is running on AiCpu.If you are more concerned about high-performance execution,please cast dtype to float32. (function operator())
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:03:59[0m [90m[fastvideo_h3.py:572][0m FASTVIDEO_VSA H3 NPU routing (zero-pad BSA-128 index_select): seq_len=51200, prefix_segments=(6434, 2040, 2040, 2040, 414), video_shape=(37, 24, 42), prefix_blocks=103, video_blocks=297, video_topk_by_region=(30,), logical_blocks=400, kernel_blocks=400
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:03:59[0m [90m[fastvideo_h3.py:601][0m H3 QTrim KV256 active: blocks=400
+ 12%|█▎        | 1/8 [00:05<00:38,  5.44s/it] 25%|██▌       | 2/8 [00:09<00:26,  4.39s/it] 38%|███▊      | 3/8 [00:12<00:20,  4.06s/it] 50%|█████     | 4/8 [00:16<00:15,  3.91s/it] 62%|██████▎   | 5/8 [00:20<00:11,  3.83s/it] 75%|███████▌  | 6/8 [00:23<00:07,  3.79s/it] 88%|████████▊ | 7/8 [00:27<00:03,  3.75s/it]100%|██████████| 8/8 [00:31<00:00,  3.74s/it]100%|██████████| 8/8 [00:31<00:00,  3.90s/it]
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:04:28[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.diffuse took 31.246824s
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:04:28[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.diffuse took 31.247243s
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:04:28[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.diffuse took 31.247339s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:04:28[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.diffuse took 31.247662s
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:04:35[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.audio_vae.decode_latent took 6.001005s
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:04:35[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.audio_vae.decode_latent took 6.007008s
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:04:35[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.audio_vae.decode_latent took 6.011754s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:04:35[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.audio_vae.decode_latent took 6.009742s
+There are modules in ViT3DDecoder that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/functional.py:2954: UserWarning: Mismatch dtype between input and weight: input dtype = float, weight dtype = c10::Half, Cannot dispatch to fused implementation. (Triggered internally at /pytorch/aten/src/ATen/native/layer_norm.cpp:344.)
+  return torch.rms_norm(input, normalized_shape, weight, eps)
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/functional.py:2954: UserWarning: Mismatch dtype between input and weight: input dtype = float, weight dtype = c10::Half, Cannot dispatch to fused implementation. (Triggered internally at /pytorch/aten/src/ATen/native/layer_norm.cpp:344.)
+  return torch.rms_norm(input, normalized_shape, weight, eps)
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/functional.py:2954: UserWarning: Mismatch dtype between input and weight: input dtype = float, weight dtype = c10::Half, Cannot dispatch to fused implementation. (Triggered internally at /pytorch/aten/src/ATen/native/layer_norm.cpp:344.)
+  return torch.rms_norm(input, normalized_shape, weight, eps)
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch/nn/functional.py:2954: UserWarning: Mismatch dtype between input and weight: input dtype = float, weight dtype = c10::Half, Cannot dispatch to fused implementation. (Triggered internally at /pytorch/aten/src/ATen/native/layer_norm.cpp:344.)
+  return torch.rms_norm(input, normalized_shape, weight, eps)
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:04:37[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.forward took 47.616540s
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:04:37[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.forward took 47.616587s
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:04:37[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.forward took 47.616667s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:04:37[0m [90m[pipeline_minimax_h3.py:2773][0m H3 decode wall breakdown: {'audio_decode_wall_s': 6.0102, 'audio_host_copy_s': 0.0004, 'video_decode_to_mp4_wall_s': 2.8234, 'decode_to_mp4_wall_s': 8.9286}
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:04:37[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.forward took 47.705686s
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:04:37[0m [90m[stats.py:957][0m [OmniTiming] req=video_sync-bb82eb92b37e9a9c-8ca3baee total=47.77s engine=47.77s stages=[0:47.77s]
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:04:37[0m [90m[serving_video.py:736][0m Video response received pre-encoded MP4 bytes: 0.00 ms
+INFO:     127.0.0.1:37544 - "POST /v1/videos/sync HTTP/1.1" 200 OK
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:04:37[0m [90m[helpers.py:1245][0m Video generation handler: OmniOpenAIServingVideo
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:04:38[0m [90m[serving_video.py:534][0m Boundary ratio parse: request=None gen_params=None
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:04:38[0m [90m[serving_video.py:581][0m Applied extra_params: {'task': 'ref2va', 'preencode_mp4': True}
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:04:38[0m [90m[serving_video.py:590][0m Video sampling params: steps=8 guidance=1.0 guidance_2=None seed=48
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:04:38[0m [90m[pipeline_minimax_h3.py:3440][0m MiniMax-H3 prompt conditioning cache hit
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:04:38[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline._encode_local_media took 0.035574s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:04:38[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline._encode_local_media took 0.035550s
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:04:38[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline._encode_local_media took 0.036671s
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:04:38[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline._encode_local_media took 0.036405s
+  0%|          | 0/8 [00:00<?, ?it/s] 12%|█▎        | 1/8 [00:03<00:25,  3.71s/it] 25%|██▌       | 2/8 [00:07<00:22,  3.72s/it] 38%|███▊      | 3/8 [00:11<00:18,  3.72s/it] 50%|█████     | 4/8 [00:14<00:14,  3.73s/it] 62%|██████▎   | 5/8 [00:18<00:11,  3.73s/it] 75%|███████▌  | 6/8 [00:22<00:07,  3.73s/it] 88%|████████▊ | 7/8 [00:26<00:03,  3.74s/it]100%|██████████| 8/8 [00:29<00:00,  3.74s/it]100%|██████████| 8/8 [00:29<00:00,  3.73s/it]
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:05:08[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.diffuse took 29.887267s
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:05:08[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.diffuse took 29.887247s
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:05:08[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.diffuse took 29.887390s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:05:08[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.diffuse took 29.887585s
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:05:09[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.audio_vae.decode_latent took 0.908541s
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:05:09[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.audio_vae.decode_latent took 0.909342s
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:05:09[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.audio_vae.decode_latent took 0.909767s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:05:09[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.audio_vae.decode_latent took 0.910434s
+There are modules in ViT3DDecoder that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:05:11[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.forward took 33.503414s
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:05:11[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.forward took 33.503538s
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:05:11[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.forward took 33.503535s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:05:11[0m [90m[pipeline_minimax_h3.py:2773][0m H3 decode wall breakdown: {'audio_decode_wall_s': 0.9108, 'audio_host_copy_s': 0.0006, 'video_decode_to_mp4_wall_s': 2.6446, 'decode_to_mp4_wall_s': 3.5807}
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:05:11[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.forward took 33.589284s
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:05:11[0m [90m[stats.py:957][0m [OmniTiming] req=video_sync-907cca6fbd8f7df0-8e71043f total=33.65s engine=33.65s stages=[0:33.65s]
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:05:11[0m [90m[serving_video.py:736][0m Video response received pre-encoded MP4 bytes: 0.00 ms
+INFO:     127.0.0.1:37464 - "POST /v1/videos/sync HTTP/1.1" 200 OK
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:05:11[0m [90m[helpers.py:1245][0m Video generation handler: OmniOpenAIServingVideo
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:05:12[0m [90m[serving_video.py:534][0m Boundary ratio parse: request=None gen_params=None
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:05:12[0m [90m[serving_video.py:581][0m Applied extra_params: {'task': 'ref2va', 'preencode_mp4': True}
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:05:12[0m [90m[serving_video.py:590][0m Video sampling params: steps=8 guidance=1.0 guidance_2=None seed=48
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:05:12[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline._encode_local_media took 0.038530s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:05:12[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline._encode_local_media took 0.038852s
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:05:12[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline._encode_local_media took 0.036552s
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:05:12[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline._encode_local_media took 0.039852s
+  0%|          | 0/8 [00:00<?, ?it/s][0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:05:12[0m [90m[fastvideo_h3.py:572][0m FASTVIDEO_VSA H3 NPU routing (zero-pad BSA-128 index_select): seq_len=86272, prefix_segments=(6434, 2040, 2040, 2040, 810), video_shape=(72, 24, 42), prefix_blocks=106, video_blocks=567, video_topk_by_region=(57,), logical_blocks=673, kernel_blocks=674
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:05:12[0m [90m[fastvideo_h3.py:601][0m H3 QTrim KV256 active: blocks=674
+ 12%|█▎        | 1/8 [00:06<00:48,  6.95s/it] 25%|██▌       | 2/8 [00:13<00:41,  6.93s/it] 38%|███▊      | 3/8 [00:20<00:34,  6.92s/it] 50%|█████     | 4/8 [00:27<00:27,  6.92s/it] 62%|██████▎   | 5/8 [00:34<00:20,  6.92s/it] 75%|███████▌  | 6/8 [00:41<00:13,  6.92s/it] 88%|████████▊ | 7/8 [00:48<00:06,  6.92s/it]100%|██████████| 8/8 [00:55<00:00,  6.93s/it]100%|██████████| 8/8 [00:55<00:00,  6.92s/it]
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:06:07[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.diffuse took 55.412141s
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:06:07[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.diffuse took 55.412380s
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:06:07[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.diffuse took 55.412350s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:06:07[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.diffuse took 55.412722s
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:06:10[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.audio_vae.decode_latent took 2.020630s
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:06:10[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.audio_vae.decode_latent took 2.020085s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:06:10[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.audio_vae.decode_latent took 2.022173s
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:06:10[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.audio_vae.decode_latent took 2.022116s
+There are modules in ViT3DDecoder that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:06:15[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.forward took 62.919271s
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:06:15[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.forward took 62.919307s
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:06:15[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.forward took 62.919634s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:06:15[0m [90m[pipeline_minimax_h3.py:2773][0m H3 decode wall breakdown: {'audio_decode_wall_s': 2.0226, 'audio_host_copy_s': 0.001, 'video_decode_to_mp4_wall_s': 5.1887, 'decode_to_mp4_wall_s': 7.2373}
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:06:15[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.forward took 63.008729s
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:06:15[0m [90m[stats.py:957][0m [OmniTiming] req=video_sync-9edf6c4c979eac7c-952d8c27 total=63.08s engine=63.08s stages=[0:63.08s]
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:06:15[0m [90m[serving_video.py:736][0m Video response received pre-encoded MP4 bytes: 0.00 ms
+INFO:     127.0.0.1:55904 - "POST /v1/videos/sync HTTP/1.1" 200 OK
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:06:15[0m [90m[helpers.py:1245][0m Video generation handler: OmniOpenAIServingVideo
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:06:15[0m [90m[serving_video.py:534][0m Boundary ratio parse: request=None gen_params=None
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:06:15[0m [90m[serving_video.py:581][0m Applied extra_params: {'task': 'ref2va', 'preencode_mp4': True}
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:06:15[0m [90m[serving_video.py:590][0m Video sampling params: steps=8 guidance=1.0 guidance_2=None seed=48
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:06:15[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline._encode_local_media took 0.039376s
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:06:15[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline._encode_local_media took 0.037119s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:06:15[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline._encode_local_media took 0.039721s
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:06:15[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline._encode_local_media took 0.038605s
+  0%|          | 0/8 [00:00<?, ?it/s][0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:06:16[0m [90m[fastvideo_h3.py:572][0m FASTVIDEO_VSA H3 NPU routing (zero-pad BSA-128 index_select): seq_len=122368, prefix_segments=(6434, 2040, 2040, 2040, 1206), video_shape=(107, 24, 42), prefix_blocks=109, video_blocks=846, video_topk_by_region=(85,), logical_blocks=955, kernel_blocks=956
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:06:16[0m [90m[fastvideo_h3.py:601][0m H3 QTrim KV256 active: blocks=956
+ 12%|█▎        | 1/8 [00:10<01:16, 10.95s/it] 25%|██▌       | 2/8 [00:21<01:05, 10.92s/it] 38%|███▊      | 3/8 [00:32<00:54, 10.92s/it] 50%|█████     | 4/8 [00:43<00:43, 10.92s/it] 62%|██████▎   | 5/8 [00:54<00:32, 10.92s/it] 75%|███████▌  | 6/8 [01:05<00:21, 10.93s/it] 88%|████████▊ | 7/8 [01:16<00:10, 10.93s/it]100%|██████████| 8/8 [01:27<00:00, 10.93s/it]100%|██████████| 8/8 [01:27<00:00, 10.93s/it]
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:07:43[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.diffuse took 87.426705s
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:07:43[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.diffuse took 87.426909s
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:07:43[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.diffuse took 87.427159s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:07:43[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.diffuse took 87.427437s
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:07:46[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.audio_vae.decode_latent took 3.003435s
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:07:46[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.audio_vae.decode_latent took 3.005138s
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:07:46[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.audio_vae.decode_latent took 3.005618s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:07:46[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.audio_vae.decode_latent took 3.005809s
+There are modules in ViT3DDecoder that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:07:54[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.forward took 98.527192s
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:07:54[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.forward took 98.527487s
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:07:54[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.forward took 98.527587s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:07:54[0m [90m[pipeline_minimax_h3.py:2773][0m H3 decode wall breakdown: {'audio_decode_wall_s': 3.0062, 'audio_host_copy_s': 0.0008, 'video_decode_to_mp4_wall_s': 7.7397, 'decode_to_mp4_wall_s': 10.7741}
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:07:54[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.forward took 98.617835s
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:07:54[0m [90m[stats.py:957][0m [OmniTiming] req=video_sync-b72ee738d366fad3-b034f7ef total=98.71s engine=98.71s stages=[0:98.70s]
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:07:54[0m [90m[serving_video.py:736][0m Video response received pre-encoded MP4 bytes: 0.00 ms
+INFO:     127.0.0.1:60412 - "POST /v1/videos/sync HTTP/1.1" 200 OK
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:07:54[0m [90m[helpers.py:1245][0m Video generation handler: OmniOpenAIServingVideo
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:07:54[0m [90m[serving_video.py:534][0m Boundary ratio parse: request=None gen_params=None
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:07:54[0m [90m[serving_video.py:581][0m Applied extra_params: {'task': 'ref2va', 'audio_flow_shift': 3.0, 'preencode_mp4': True}
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:07:54[0m [90m[serving_video.py:590][0m Video sampling params: steps=8 guidance=1.0 guidance_2=None seed=48
+[transformers] Qwen3VL video processing does not apply the per-frame pixel cap the reference implementation (qwen-vl-utils) applies, so some videos cost far more tokens than they would there. In v5.22 the capped behavior will become the default and `cap_pixels_per_frame` will be removed. Pass `cap_pixels_per_frame=True` to adopt the reference behavior now, or `False` to keep the current behavior and silence this warning.
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:07:58[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.encode_prompt took 1.161621s
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:07:58[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.encode_prompt took 1.161576s
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:07:58[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.encode_prompt took 1.161526s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:07:58[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.encode_prompt took 1.162168s
+There are modules in ViT3DDecoder that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:08:05[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline._encode_local_media took 6.562989s
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:08:05[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline._encode_local_media took 6.561584s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:08:05[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline._encode_local_media took 6.561742s
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:08:05[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline._encode_local_media took 6.561466s
+  0%|          | 0/8 [00:00<?, ?it/s][0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:08:05[0m [90m[fastvideo_h3.py:572][0m FASTVIDEO_VSA H3 NPU routing (zero-pad BSA-128 index_select): seq_len=84224, prefix_segments=(6402, 414, 37296, 414, 414), video_shape=(37, 24, 42), prefix_blocks=63, video_blocks=594, video_topk_by_region=(30, 30), logical_blocks=657, kernel_blocks=658
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:08:05[0m [90m[fastvideo_h3.py:601][0m H3 QTrim KV256 active: blocks=658
+ 12%|█▎        | 1/8 [00:05<00:40,  5.84s/it] 25%|██▌       | 2/8 [00:11<00:34,  5.81s/it] 38%|███▊      | 3/8 [00:17<00:29,  5.82s/it] 50%|█████     | 4/8 [00:23<00:23,  5.81s/it] 62%|██████▎   | 5/8 [00:29<00:17,  5.80s/it] 75%|███████▌  | 6/8 [00:34<00:11,  5.80s/it] 88%|████████▊ | 7/8 [00:40<00:05,  5.80s/it]100%|██████████| 8/8 [00:46<00:00,  5.80s/it]100%|██████████| 8/8 [00:46<00:00,  5.80s/it]
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:08:51[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.diffuse took 46.449852s
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:08:51[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.diffuse took 46.449832s
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:08:51[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.diffuse took 46.449895s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:08:51[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.diffuse took 46.450150s
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:08:52[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.audio_vae.decode_latent took 0.909626s
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:08:52[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.audio_vae.decode_latent took 0.909428s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:08:52[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.audio_vae.decode_latent took 0.911082s
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:08:52[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.audio_vae.decode_latent took 0.911289s
+There are modules in ViT3DDecoder that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:08:55[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.forward took 60.985420s
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:08:55[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.forward took 60.985386s
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:08:55[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.forward took 60.985591s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:08:55[0m [90m[pipeline_minimax_h3.py:2773][0m H3 decode wall breakdown: {'audio_decode_wall_s': 0.9114, 'audio_host_copy_s': 0.0006, 'video_decode_to_mp4_wall_s': 2.6442, 'decode_to_mp4_wall_s': 3.5812}
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:08:55[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.forward took 61.073283s
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:08:55[0m [90m[stats.py:957][0m [OmniTiming] req=video_sync-b088b946a72f6174-89c90f81 total=61.10s engine=61.10s stages=[0:61.09s]
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:08:55[0m [90m[serving_video.py:736][0m Video response received pre-encoded MP4 bytes: 0.00 ms
+INFO:     127.0.0.1:38244 - "POST /v1/videos/sync HTTP/1.1" 200 OK
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:08:55[0m [90m[helpers.py:1245][0m Video generation handler: OmniOpenAIServingVideo
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:08:55[0m [90m[serving_video.py:534][0m Boundary ratio parse: request=None gen_params=None
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:08:55[0m [90m[serving_video.py:581][0m Applied extra_params: {'task': 'ref2va', 'audio_flow_shift': 3.0, 'preencode_mp4': True}
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:08:55[0m [90m[serving_video.py:590][0m Video sampling params: steps=8 guidance=1.0 guidance_2=None seed=48
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:08:55[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline._encode_local_media took 0.064481s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:08:55[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline._encode_local_media took 0.064959s
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:08:55[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline._encode_local_media took 0.064285s
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:08:55[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline._encode_local_media took 0.063101s
+  0%|          | 0/8 [00:00<?, ?it/s] 12%|█▎        | 1/8 [00:05<00:40,  5.78s/it] 25%|██▌       | 2/8 [00:11<00:34,  5.80s/it] 38%|███▊      | 3/8 [00:17<00:29,  5.81s/it] 50%|█████     | 4/8 [00:23<00:23,  5.81s/it] 62%|██████▎   | 5/8 [00:29<00:17,  5.81s/it] 75%|███████▌  | 6/8 [00:34<00:11,  5.82s/it] 88%|████████▊ | 7/8 [00:40<00:05,  5.82s/it]100%|██████████| 8/8 [00:46<00:00,  5.82s/it]100%|██████████| 8/8 [00:46<00:00,  5.82s/it]
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:09:42[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.diffuse took 46.542550s
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:09:42[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.diffuse took 46.542513s
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:09:42[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.diffuse took 46.542622s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:09:42[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.diffuse took 46.542808s
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:09:43[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.audio_vae.decode_latent took 0.909036s
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:09:43[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.audio_vae.decode_latent took 0.909909s
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:09:43[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.audio_vae.decode_latent took 0.909660s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:09:43[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.audio_vae.decode_latent took 0.911081s
+There are modules in ViT3DDecoder that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:09:45[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.forward took 50.173534s
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:09:45[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.forward took 50.173539s
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:09:45[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.forward took 50.173492s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:09:45[0m [90m[pipeline_minimax_h3.py:2773][0m H3 decode wall breakdown: {'audio_decode_wall_s': 0.9114, 'audio_host_copy_s': 0.0004, 'video_decode_to_mp4_wall_s': 2.6488, 'decode_to_mp4_wall_s': 3.5856}
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:09:45[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.forward took 50.259340s
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:09:45[0m [90m[stats.py:957][0m [OmniTiming] req=video_sync-91e96425761b3a41-a9db1748 total=50.27s engine=50.27s stages=[0:50.27s]
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:09:45[0m [90m[serving_video.py:736][0m Video response received pre-encoded MP4 bytes: 0.00 ms
+INFO:     127.0.0.1:54262 - "POST /v1/videos/sync HTTP/1.1" 200 OK
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:09:45[0m [90m[helpers.py:1245][0m Video generation handler: OmniOpenAIServingVideo
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:09:45[0m [90m[serving_video.py:534][0m Boundary ratio parse: request=None gen_params=None
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:09:45[0m [90m[serving_video.py:581][0m Applied extra_params: {'task': 'ref2va', 'audio_flow_shift': 3.0, 'preencode_mp4': True}
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:09:45[0m [90m[serving_video.py:590][0m Video sampling params: steps=8 guidance=1.0 guidance_2=None seed=48
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:09:47[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.encode_prompt took 1.202544s
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:09:47[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.encode_prompt took 1.202565s
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:09:47[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.encode_prompt took 1.202538s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:09:47[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.encode_prompt took 1.203135s
+There are modules in ViT3DDecoder that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:09:49[0m [90m[vae.py:1198][0m H3 video clip cache: hits=7 misses=2 clips=9
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:09:49[0m [90m[vae.py:1198][0m H3 video clip cache: hits=7 misses=2 clips=9
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:09:49[0m [90m[vae.py:1198][0m H3 video clip cache: hits=7 misses=2 clips=9
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:09:49[0m [90m[vae.py:1198][0m H3 video clip cache: hits=7 misses=2 clips=9
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:09:49[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline._encode_local_media took 2.008921s
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:09:49[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline._encode_local_media took 2.008185s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:09:49[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline._encode_local_media took 2.008272s
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:09:49[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline._encode_local_media took 2.008402s
+  0%|          | 0/8 [00:00<?, ?it/s][0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:09:49[0m [90m[fastvideo_h3.py:572][0m FASTVIDEO_VSA H3 NPU routing (zero-pad BSA-128 index_select): seq_len=124928, prefix_segments=(7418, 484, 42336, 682, 810), video_shape=(72, 24, 42), prefix_blocks=75, video_blocks=900, video_topk_by_region=(34, 57), logical_blocks=975, kernel_blocks=976
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:09:49[0m [90m[fastvideo_h3.py:601][0m H3 QTrim KV256 active: blocks=976
+ 12%|█▎        | 1/8 [00:10<01:10, 10.01s/it] 25%|██▌       | 2/8 [00:19<00:59,  9.99s/it] 38%|███▊      | 3/8 [00:29<00:49,  9.98s/it] 50%|█████     | 4/8 [00:39<00:39,  9.97s/it] 62%|██████▎   | 5/8 [00:49<00:29,  9.97s/it] 75%|███████▌  | 6/8 [00:59<00:19,  9.96s/it] 88%|████████▊ | 7/8 [01:09<00:09,  9.97s/it]100%|██████████| 8/8 [01:19<00:00,  9.97s/it]100%|██████████| 8/8 [01:19<00:00,  9.97s/it]
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:11:09[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.diffuse took 79.784015s
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:11:09[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.diffuse took 79.784195s
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:11:09[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.diffuse took 79.784203s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:11:09[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.diffuse took 79.784438s
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:11:11[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.audio_vae.decode_latent took 2.020157s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:11:11[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.audio_vae.decode_latent took 2.022212s
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:11:11[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.audio_vae.decode_latent took 2.021509s
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:11:11[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.audio_vae.decode_latent took 2.021767s
+There are modules in ViT3DDecoder that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:11:16[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.forward took 90.569487s
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:11:16[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.forward took 90.569533s
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:11:16[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.forward took 90.569576s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:11:16[0m [90m[pipeline_minimax_h3.py:2773][0m H3 decode wall breakdown: {'audio_decode_wall_s': 2.0225, 'audio_host_copy_s': 0.0009, 'video_decode_to_mp4_wall_s': 5.2044, 'decode_to_mp4_wall_s': 7.2538}
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:11:16[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.forward took 90.659832s
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:11:16[0m [90m[stats.py:957][0m [OmniTiming] req=video_sync-bb4e8b125b84a78b-b1ae9fb5 total=90.69s engine=90.69s stages=[0:90.68s]
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:11:16[0m [90m[serving_video.py:736][0m Video response received pre-encoded MP4 bytes: 0.00 ms
+INFO:     127.0.0.1:39808 - "POST /v1/videos/sync HTTP/1.1" 200 OK
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:11:16[0m [90m[helpers.py:1245][0m Video generation handler: OmniOpenAIServingVideo
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:11:16[0m [90m[serving_video.py:534][0m Boundary ratio parse: request=None gen_params=None
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:11:16[0m [90m[serving_video.py:581][0m Applied extra_params: {'task': 'ref2va', 'audio_flow_shift': 3.0, 'preencode_mp4': True}
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:11:16[0m [90m[serving_video.py:590][0m Video sampling params: steps=8 guidance=1.0 guidance_2=None seed=48
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:11:17[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline._encode_local_media took 0.080178s
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:11:17[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline._encode_local_media took 0.081132s
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:11:17[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline._encode_local_media took 0.082571s
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:11:17[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline._encode_local_media took 0.080701s
+  0%|          | 0/8 [00:00<?, ?it/s][0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:11:17[0m [90m[fastvideo_h3.py:572][0m FASTVIDEO_VSA H3 NPU routing (zero-pad BSA-128 index_select): seq_len=161024, prefix_segments=(7418, 484, 42336, 682, 1206), video_shape=(107, 24, 42), prefix_blocks=78, video_blocks=1179, video_topk_by_region=(34, 85), logical_blocks=1257, kernel_blocks=1258
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:11:17[0m [90m[fastvideo_h3.py:601][0m H3 QTrim KV256 active: blocks=1258
+ 12%|█▎        | 1/8 [00:13<01:37, 13.89s/it] 25%|██▌       | 2/8 [00:27<01:23, 13.90s/it] 38%|███▊      | 3/8 [00:41<01:09, 13.90s/it] 50%|█████     | 4/8 [00:55<00:55, 13.91s/it] 62%|██████▎   | 5/8 [01:09<00:41, 13.92s/it] 75%|███████▌  | 6/8 [01:23<00:27, 13.92s/it] 88%|████████▊ | 7/8 [01:37<00:13, 13.92s/it]100%|██████████| 8/8 [01:51<00:00, 13.91s/it]100%|██████████| 8/8 [01:51<00:00, 13.91s/it]
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:13:08[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.diffuse took 111.302481s
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:13:08[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.diffuse took 111.302559s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:13:08[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.diffuse took 111.302757s
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:13:08[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.diffuse took 111.302781s
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:13:11[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.audio_vae.decode_latent took 3.005341s
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:13:11[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.audio_vae.decode_latent took 3.005567s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:13:11[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.audio_vae.decode_latent took 3.005700s
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:13:11[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.audio_vae.decode_latent took 3.003748s
+There are modules in ViT3DDecoder that should be kept in float32: []. Casting directly with `to()` can lead to inconsistent results; set `torch_dtype` in `from_pretrained()` instead to keep these modules in float32.
+/usr/local/python3.12.13/lib/python3.12/site-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:13:19[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.forward took 122.460135s
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:13:19[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.forward took 122.460135s
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:13:19[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.forward took 122.460238s
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:13:19[0m [90m[pipeline_minimax_h3.py:2773][0m H3 decode wall breakdown: {'audio_decode_wall_s': 3.006, 'audio_host_copy_s': 0.001, 'video_decode_to_mp4_wall_s': 7.8005, 'decode_to_mp4_wall_s': 10.8311}
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:13:19[0m [90m[diffusion_pipeline_profiler.py:41][0m [DiffusionPipelineProfiler] MiniMaxH3Pipeline.forward took 122.574930s
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:13:19[0m [90m[stats.py:957][0m [OmniTiming] req=video_sync-b73a5d76db96c6ea-8d04b3ac total=122.61s engine=122.61s stages=[0:122.61s]
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:13:19[0m [90m[serving_video.py:736][0m Video response received pre-encoded MP4 bytes: 0.00 ms
+INFO:     127.0.0.1:60178 - "POST /v1/videos/sync HTTP/1.1" 200 OK
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:13:19[0m [90m[launcher.py:256][0m [shutdown] API server: shutdown triggered
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:13:19[0m [90m[launcher.py:269][0m [shutdown] API server: stopping engine client mode=abort timeout=0.0s
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:13:19[0m [90m[omni_base.py:789][0m [AsyncOmni] Shutting down
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:13:19[0m [90m[omni_engine_base.py:992][0m [OmniEngine] Shutting down Orchestrator
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:13:19[0m [90m[orchestrator.py:817][0m [Orchestrator] Received shutdown signal
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:13:19[0m [90m[orchestrator.py:4006][0m [Orchestrator] Shutting down all 1 client(s)
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:13:19[0m [90m[diffusion_worker.py:2309][0m Worker 0: Received shutdown message
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:13:19[0m [90m[diffusion_worker.py:2309][0m Worker 1: Received shutdown message
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:13:19[0m [90m[diffusion_worker.py:2309][0m Worker 2: Received shutdown message
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:13:19[0m [90m[diffusion_worker.py:2333][0m event loop terminated.
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:13:19[0m [90m[diffusion_worker.py:2333][0m event loop terminated.
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:13:19[0m [90m[diffusion_worker.py:2333][0m event loop terminated.
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:13:19[0m [90m[diffusion_worker.py:2309][0m Worker 3: Received shutdown message
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:13:19[0m [90m[diffusion_worker.py:2333][0m event loop terminated.
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:13:20[0m [90m[distributed_layerwise_backend.py:2129][0m Distributed layer-wise offloading disabled
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:13:21[0m [90m[distributed_layerwise_backend.py:2129][0m Distributed layer-wise offloading disabled
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:13:21[0m [90m[distributed_layerwise_backend.py:2129][0m Distributed layer-wise offloading disabled
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:13:22[0m [90m[distributed_layerwise_backend.py:2129][0m Distributed layer-wise offloading disabled
+[0;36m(DiffusionWorker_SP1 pid=23222)[0;0m [32mINFO[0m [90m12-23 09:13:22[0m [90m[diffusion_worker.py:2416][0m Worker 1: Shutdown complete.
+[0;36m(DiffusionWorker_SP2 pid=23223)[0;0m [32mINFO[0m [90m12-23 09:13:22[0m [90m[diffusion_worker.py:2416][0m Worker 2: Shutdown complete.
+[0;36m(DiffusionWorker_SP3 pid=23224)[0;0m [32mINFO[0m [90m12-23 09:13:23[0m [90m[diffusion_worker.py:2416][0m Worker 3: Shutdown complete.
+[2026-12-23 09:13:23] [WARNING] [23221] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-12-23 09:13:23] [WARNING] [23221] profiler.py: Profiler is not initialized. Skip this metadata.
+[2026-12-23 09:13:23] [WARNING] [23221] profiler.py: Profiling data parsing failed, error: Input path is empty, please check. ErrorType: resource unavailable
+[0;36m(DiffusionWorker_SP0 pid=23221)[0;0m [32mINFO[0m [90m12-23 09:13:23[0m [90m[diffusion_worker.py:2416][0m Worker 0: Shutdown complete.
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:13:32[0m [90m[multiproc_executor.py:151][0m Diffusion worker exit codes: [(23221, 0), (23222, 0), (23223, 0), (23224, 0)]
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:13:32[0m [90m[stage_pool.py:2230][0m [StagePool] Stage 0 replica 0 shut down
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:13:32[0m [90m[launcher.py:278][0m [shutdown] API server: engine client stopped
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:13:32[0m [90m[launcher.py:281][0m [shutdown] API server: signalling HTTP server shutdown
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:13:32[0m [90m[launcher.py:304][0m [shutdown] API server: shutting down FastAPI HTTP server
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+[0;36m(APIServer pid=23055)[0;0m [32mINFO[0m [90m12-23 09:13:32[0m [90m[omni_base.py:789][0m [AsyncOmni] Shutting down

@@ -1,0 +1,4 @@
+[2026-12-23T01:44:37Z] warmup_mxfp8 frames=124 steps=4 curl='200 16.164968 0.000159' wall=16.181
+[2026-12-23T01:44:51Z] t2va_f362_mxfp8_1 frames=362 steps=4 curl='200 13.487672 0.000192' wall=13.503
+[2026-12-23T01:45:04Z] t2va_f362_mxfp8_2 frames=362 steps=4 curl='200 13.403901 0.000214' wall=13.419
+[2026-12-23T01:45:18Z] t2va_f362_mxfp8_3 frames=362 steps=4 curl='200 13.487080 0.000230' wall=13.502

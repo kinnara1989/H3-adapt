@@ -1,0 +1,20 @@
+--- a/vllm_omni/diffusion/layers/fused_qk_norm_rope.py
++++ b/vllm_omni/diffusion/layers/fused_qk_norm_rope.py
+@@ -601,7 +601,16 @@
+     eps: float,
+     rotary_dim: int,
+ ) -> tuple[torch.Tensor, torch.Tensor]:
+-    """Use Ascend RMSNorm and RoPE fused primitives for MiniMax-H3 DiT."""
++    """Use fused Ascend Triton RMSNorm+RoPE (A7) with native fallback."""
++    import os
++
++    if os.environ.get("FASTH3_FUSED_QK_ROPE", "1") == "1" and rotary_dim == 96:
++        try:
++            from vllm_omni.diffusion.attention.ops.h3_fused_qk_norm_rope import qk_norm_rope
++
++            return qk_norm_rope(q, k, q_weight, k_weight, rope_table, eps)
++        except Exception:
++            pass
+     import torch_npu
+ 
+     q_norm = torch_npu.npu_rms_norm(q, q_weight, epsilon=eps)[0]
